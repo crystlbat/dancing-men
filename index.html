@@ -39,9 +39,6 @@ h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(
 <p id="mark">Made with Glyph Engine™</p><p id="note" role="status"></p><div id="flash"></div>
 <script type="module">
 const {ascii,cellW,cellH,drop,font}=(()=>{
-// Picks characters by shape. Each printable character's ink was measured on a 3 by 4 grid
-// inside its 9 by 12 cell. Six bits per sample, base64 alphabet, from space to ~.
-// Rows are packed so capitals touch: drop centres them, and nothing dark shows between the lines.
 const cellW=9,cellH=12,drop=1,font='bold 16px Menlo, monospace'
 const code='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 const measured='AAAAAAAAAAAAAuAAtAAUAAhAhXgJGJAAAAAAKqritpzzjcbBVxVnsHGmsZyVqfAgkTQepAShfiKkrJxh1grmAsAAMAAAAAAAAsBFrAFrAAtBBsAArFArFBtAAOAftefweASAASASwSVxVAUAAAAAAAAPABzAAAALNMdigAAAAAAAAAAQAApAAIfAiFFiAfIAlplxfyuXuRuRY5AAxAAxActnZglAcbVjAlteWhmFybCGvitWByddhdtyvAOUnhRjuXBGugtSghTwsftIxRsYYopAjRCyBNYAngnexeuGuXsXrhjwaxKcsarOAFAAzAAQAApAAFAAzAAQAB2AAAMbpadoXABPAAAkpklplAAAMAAapbXodPBAUfnAnPAhAAgAakhlmwjkooYaL9LclctstkAkxetyslxB0jpbbrbsJAoQEKshwplwD1wLyiqOrjYrubrJBftjplapvdpLBdHAhncyNWuRvNtiwFwwvwwFwiDiV5VAzAAzAeteGoiARiHThjuNzZh07DzedkCmiRAiRAiRAYtp4f4u5usNsfAfzUtulttfxgIkomp0A0yHyTvTsjwshxsUEfFAomp0A0yHyT0gxkqxljxdhjCmsdWgvOGLxgsYc5cAzAAzAAkAzAzzAzyDyYvYxCxkYkVzVGtGpJor5qwrxfPgncoH+HX0YkEkuQvQ8QA0AAkAYoyBvMdeAltqCvDCtACtACvCgIAFiAAiFAIgCrIAnIAnICqIZvZNANAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAHSFVktyayfkjuRGuhwuIzhobBRJgjUpMCNscGRuwhuzIubohDSEsgu1gfVqgK4XQ3SAyAAjAGOMugwyJwUnwqUGqkqqNseJfIdAN3AAyAdrlHbELyIAqIArIqJNqvSqwSeJjTrAHrAHtAAmeNONvyuqpqeddKOGqkqqNseJfDSDsdsyDyVsVLNGuhwuIzuqbGNLvhuzIubquGLQXvZXcAQTAESHnhOMmjZoXRxLX0RFtABmcLDKtNqsQqZpeMAMrMrXvYEtFJAJoXor2rdWdNDNZyZL8LhOhNANrQtT3VB4CKPLPqkOsBfocAwHIwARtAAwAAoAAoAAoAAoAHwAAwIAtRAvAAAAdQFSinAAA'
@@ -50,14 +47,12 @@ const ink=Float32Array.from(measured,c=>code.indexOf(c)/63)
 const mean=g=>{let t=0;for(let s=0;s<S;s++)t+=ink[g*S+s];return t/S}
 const order=Array.from({length:95},(_,g)=>g).sort((a,b)=>mean(a)-mean(b))
 const cover=Float32Array.from(order,mean)
-// Each character's shape as a direction: how its ink leans away from an even tone, and how far.
 const spread=new Float32Array(95)
 const lean=Float32Array.from(order.flatMap((g,k)=>{
  const d=Array.from(ink.subarray(g*S,g*S+S),v=>v-cover[k]),size=spread[k]=Math.hypot(...d)
  return d.map(v=>v/(size||1))
 }))
 const full=cover[94]
-// Average over a square around each cell, by running sums.
 function around(m,W,H,r){
  const pass=(from,n,lines,step,jump)=>{
   const to=new Float32Array(from.length)
@@ -73,9 +68,6 @@ function around(m,W,H,r){
  }
  return pass(pass(m,W,H,1,W),H,W,W,1)
 }
-// Half of a tone goes into how much ink the character has, half into how bright it is coloured,
-// so the plain text still reads as a picture and the coloured one keeps smooth gradients.
-// rgba holds 3 by 4 samples for each cell. Paper draws dark ink on white.
 function ascii(rgba,W,H,{paper=false,crisp=1.5,clarity=.7,grain=.10,seed=1}={}){
  const N=W*H,text=new Uint8Array(N).fill(32),rgb=new Uint8ClampedArray(N*3)
  const light=new Float32Array(N*S),tone=new Float32Array(N),mix=new Float32Array(N*3),stride=W*3*4
@@ -91,10 +83,8 @@ function ascii(rgba,W,H,{paper=false,crisp=1.5,clarity=.7,grain=.10,seed=1}={}){
  let noise=seed>>>0||1
  for(let i=0;i<N;i++){
   const l=tone[i]
-  // Lift what differs from its surroundings; characters soften contrast and this gives it back.
   const lift=Math.min(1.7,Math.max(.45,1+clarity*(1.4*l-.7*near[i]-.7*wide[i])/(l+.06)))
   const m=paper?1-Math.min(1,l*lift):Math.min(1,l*lift)
-  // the grain of a place never depends on how much black there was before it, so one thing more changes nothing elsewhere
   if(!(m>.012)){for(let s=0;s<S;s++)noise=Math.imul(noise,1664525)+1013904223>>>0;continue}
   const bright=paper?1:Math.sqrt(m),target=full*m/bright
   let edge=0
@@ -107,7 +97,6 @@ function ascii(rgba,W,H,{paper=false,crisp=1.5,clarity=.7,grain=.10,seed=1}={}){
   let lo=1,hi=94
   while(lo<hi){const k=lo+hi>>1;cover[k]<target?lo=k+1:hi=k}
   let best=1e9,pick=lo,up=lo,down=lo-1
-  // A shape can win back at most `edge`, so stop once the ink alone is too far off.
   while(up<95||down>0){
    const a=up<95?cover[up]-target:9,b=down>0?target-cover[down]:9
    const k=a<b?up++:down--,gap=Math.min(a,b),off=60*gap*gap
@@ -124,8 +113,6 @@ function ascii(rgba,W,H,{paper=false,crisp=1.5,clarity=.7,grain=.10,seed=1}={}){
  return {text,rgb}
 }
 
-// Keep the same ink weight in the sketch while leaving fine glyph choices open.
-// Each candidate belongs to one group, so the remaining counts stay exact.
 const weight=Uint8Array.from({length:95},(_,i)=>order.indexOf(i))
 function refinement(cells){
  const {W,text}=cells,rough=text.slice(),groups={edges:[],texture:[],light:[],shadow:[]}
@@ -153,7 +140,6 @@ function refinement(cells){
  return {counts,apply}
 }
 
-// Relative ink luminance accounts for both foreground RGB and character coverage.
 function measure(cells,before){
  const {W,H,text,rgb,paper}=cells
  let changed=0,colored=0,total=0
@@ -169,7 +155,6 @@ function measure(cells,before){
  return {W,H,inkBrightness:+(100*total/text.length).toFixed(3),changed,colored}
 }
 
-// Partition the original inks once. Recoloring never moves a glyph between masks.
 const pigments={gold:'#ffbc42',copper:'#ef7541',red:'#ef4250',rose:'#ff77ab',violet:'#ad82ff',blue:'#508dfc',cyan:'#43ddf2',green:'#41dc83',ivory:'#ffeacc',silver:'#b7c5da'}
 function inksOf(cells){
  const {rgb,text}=cells
@@ -200,7 +185,6 @@ function inksOf(cells){
 return {ascii,cellW,cellH,drop,font}})()
 const {columns,rows,blank,written,fromImage,unfold,apart,typeset}=(()=>{
 const columns=576,rows=270
-// What each style changes on the way. The model has already heard it as a constraint.
 const looks={
  Photo:{crisp:1.6,clarity:.5,grain:.03},
  Realistic:{},
@@ -209,10 +193,8 @@ const looks={
  Ink:{paper:true,crisp:1.9,clarity:1}
 }
 const set=(rgba,W,H,look,seed)=>({...ascii(look.paper?levels(rgba):brighten(rgba),W,H,{...look,seed}),W,H,paper:!!look.paper})
-// Characters cover less than half of the dark page, so the middle tones need a push to read as light.
 const push=Uint8ClampedArray.from({length:256},(_,v)=>255*(1-(1-v/255)**1.4))
 const brighten=rgba=>rgba.map((v,i)=>i%4===3?v:push[v])
-// Ink has no light of its own: stretch the picture until its bright parts are bare paper.
 function levels(rgba){
  const seen=new Uint32Array(256);for(let i=0;i<rgba.length;i+=16)seen[(rgba[i]*77+rgba[i+1]*151+rgba[i+2]*28)>>8]++
  const all=rgba.length/16,at=share=>{let n=0,v=0;while(v<255&&(n+=seen[v])<all*share)v++;return v}
@@ -232,12 +214,10 @@ function pixels(source,W,H,crop){
  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high'
  x.drawImage(source,...crop||[0,0,source.width,source.height],0,0,c.width,c.height);return x.getImageData(0,0,c.width,c.height).data
 }
-// A photo, cut to the page and set in the same characters.
 function fromImage(image,style,W=columns,H=rows){
  const page=columns*cellW/(rows*cellH),w=Math.min(image.width,image.height*page),h=w/page
  return set(pixels(image,W,H,[(image.width-w)/2,(image.height-h)/2,w,h]),W,H,looks[style]||{},1)
 }
-// Every picture it had in mind on one plate: what they share comes out clear, where they differ they show through each other.
 async function superimpose(scenes,style,weights){
  const W=160,H=75,look=looks[style]||{},sum=new Float32Array(W*3*H*4*4),each=[],all=weights.reduce((a,b)=>a+b)
  for(const [n,scene] of scenes.entries()){const px=await light(scene,W,H,look);for(let i=0;i<px.length;i++)sum[i]+=px[i]*weights[n]/all;each.push(set(px,W,H,look,scene.seed))}
@@ -246,7 +226,6 @@ async function superimpose(scenes,style,weights){
  return {each,all:set(pixels(plate,columns,rows),columns,rows,look,1)}
 }
 const blank=paper=>({text:new Uint8Array(columns*rows).fill(32),rgb:new Uint8ClampedArray(columns*rows*3),W:columns,H:rows,paper})
-// Before there is a picture there are words, and they are a string of characters too. Everything that was said runs across the page, line after line, every word in a light of its own.
 function written(words,paper){
  const cells=blank(paper),{W,H,text,rgb}=cells,said=words.join(' / ').replace(/[^\x20-\x7e]+/g,' ').trim().split(/\s+/).filter(Boolean);if(!said.length)return cells
  const line=said.join(' ')+' ',lit=[];let n=0;for(const w of said){let h=7;for(let i=0;i<w.length;i++)h=(h*31+w.charCodeAt(i))%997;for(let i=0;i<=w.length;i++)lit[n++]=.25+.75*(h%89)/88}
@@ -262,16 +241,12 @@ precision highp float;precision highp int;precision highp sampler2DArray;
 uniform sampler2DArray letters,stack;uniform sampler2D now,before;uniform vec2 grid,was,px;uniform vec4 crop,hits[32],pose[16],mid[16];uniform float t,noise,time,lod,push,swirl;uniform int many,sheets,strokes;uniform vec4 trail[24],mood;uniform vec3 paper;out vec4 result;
 float hash(ivec3 p){uvec3 q=uvec3(p)*uvec3(1597334673u,3812015801u,2798796415u);uint n=(q.x^q.y^q.z)*1597334673u;n^=n>>15;n*=2246822519u;n^=n>>13;return float(n)*2.3283064e-10;}
 vec3 ink(vec3 tone,vec2 f,float k,float shine){return mix(paper,paper.r>.5?mix(tone,vec3(.45,.22,.95),min(1.,shine)):tone*(1.+1.5*shine)+.1*shine,min(1.,textureLod(letters,vec3(f,k),lod).r*(1.+.4*shine)));}
-// A note is a drop: the characters it was read from light up, and a ring pushes the ones around it outwards.
 vec3 drops(vec2 g){vec3 o=vec3(0);for(int i=0;i<many;i++){vec4 h=hits[i];vec2 d=(g-h.xy)*vec2(.75,1);float r=length(d)+.001,ring=h.w*exp(-pow((r-h.z*52.)/(3.+9.*h.z),2.)-2.6*h.z);o+=vec3(-d/r*vec2(1.333,1)*ring*push,h.w*exp(-r*r/(30.+150.*h.w)-3.6*h.z)+.3*ring);}return o;}
-// The things of the picture as loose sheets, looked through from the front. pose: how far each has moved, its size, how much of it has come; mid: what it turns around, its lean, its light.
 bool loose(vec2 g,float shine,out vec3 o){for(int k=sheets-1;k>=0;k--){vec4 p=pose[k],m=mid[k];vec2 d=(g-m.xy-p.xy)*vec2(.75,1),q=m.xy+mat2(cos(m.z),-sin(m.z),sin(m.z),cos(m.z))*d/p.z/vec2(.75,1);ivec2 c=ivec2(floor(q));
  if(k==0)c=clamp(c,ivec2(0),ivec2(grid)-1);else if(any(lessThan(c,ivec2(0)))||any(greaterThanEqual(c,ivec2(grid))))continue;
  vec4 v=texelFetch(stack,ivec3(c,k),0);if(v.a>0.&&hash(ivec3(c,k+20))<p.w)return o=ink(v.rgb,fract(q),floor(v.a*255.+.5)-1.,shine+m.w),true;}return false;}
-// A hand strokes the page: the characters bend with it, their colours turn a little and settle again.
 vec3 stroke(vec2 u){vec3 o=vec3(0);for(int i=0;i<strokes;i++){vec4 h=trail[i];vec2 d=(u-h.xy)*vec2(px.x/px.y,1);float k=exp(-60.*dot(d,d));o+=vec3(-h.zw*k,length(h.zw)*k);}return o;}
 vec3 at(vec2 g,float shine){vec3 o;if(sheets>0&&loose(g,shine,o))return o;ivec2 c=ivec2(clamp(floor(g),vec2(0),grid-1.));float turn=hash(ivec3(c,1));vec4 v=turn<t?texelFetch(now,c,0):texelFetch(before,ivec2((vec2(c)+.5)/grid*was),0);float k=floor(v.a*255.+.5);
- // a character nobody has decided on yet keeps changing
  if(hash(ivec3(c,2))<noise){int beat=int(time*7.+turn*7.);k=1.+floor(hash(ivec3(c,beat+3))*94.);v.rgb=mix(v.rgb,mix(paper,abs(paper-vec3(.62,.55,.80)),.3+.7*hash(ivec3(c,beat+9))),.7);}
  return ink(v.rgb,fract(g),k,shine);}
 void main(){vec2 step_=grid*crop.zw/px,g=crop.xy*grid+vec2(gl_FragCoord.x,px.y-gl_FragCoord.y)*step_;if(swirl>0.){vec2 m=(crop.xy+crop.zw*.5)*grid,d=(g-m)*vec2(.75,1);float r=length(d)/grid.y,a=swirl*swirl*9.*exp(-2.2*r);d=mat2(cos(a),-sin(a),sin(a),cos(a))*d*(1.+5.*swirl*swirl*swirl);g=m+d/vec2(.75,1);}vec3 c=vec3(0),o=drops(g),h=vec3(0);g+=o.xy;vec2 u=vec2(gl_FragCoord.x,px.y-gl_FragCoord.y)/px;
@@ -290,11 +265,10 @@ function open(){
  for(const [type,text] of [[gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,setter]]){const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Type: '+gl.getShaderInfoLog(s));gl.attachShader(program,s)}
  gl.bindAttribLocation(program,0,'p');gl.linkProgram(program);gl.useProgram(program)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
- // One layer for each printable character, with smaller copies for when the page is seen from afar.
  letters=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,letters);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,7,gl.R8,cellW*K,cellH*K,95)
  const c=document.createElement('canvas');c.width=cellW*K;c.height=cellH*K;const x=c.getContext('2d',{willReadFrequently:true})
  x.scale(K,K);x.font=font;x.textAlign='center';x.textBaseline='middle';gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
- for(let i=0;i<95;i++){x.fillStyle='#000';x.fillRect(0,0,cellW,cellH);x.fillStyle=x.strokeStyle='#fff';x.lineWidth=.8;for(const set of ['fillText','strokeText'])x[set](String.fromCharCode(32+i),cellW/2,cellH/2+drop) // a heavier hand: more light from every character
+ for(let i=0;i<95;i++){x.fillStyle='#000';x.fillRect(0,0,cellW,cellH);x.fillStyle=x.strokeStyle='#fff';x.lineWidth=.8;for(const set of ['fillText','strokeText'])x[set](String.fromCharCode(32+i),cellW/2,cellH/2+drop)
   gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,c.width,c.height,1,gl.RED,gl.UNSIGNED_BYTE,c)}
  gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v)
@@ -309,8 +283,6 @@ function page(cells,slot){
  pages.set(cells,t);if(pages.size>6){const [old,gone]=pages.entries().next().value;gl.deleteTexture(gone);pages.delete(old)}
 }
 const paperOf=cells=>cells.paper?[1,1,1]:[.02,.0235,.039]
-// Sets the page at any size. t turns it over from `before`, noise is the share of characters still undecided.
-// hits: the notes that sound, [x, y, seconds ago, how loud] each. things: loose sheets (see apart) with their pose and mid.
 function typeset(cells,w,h,{before=cells,t=1,noise=0,time=0,crop=[0,0,1,1],hits=[],push=0,things,swirl=0,touch}={}){
  open();if(gl.canvas.width!==w||gl.canvas.height!==h){gl.canvas.width=w;gl.canvas.height=h}
  gl.viewport(0,0,w,h);page(cells,1);page(before,2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,letters)
@@ -329,16 +301,13 @@ function typeset(cells,w,h,{before=cells,t=1,noise=0,time=0,crop=[0,0,1,1],hits=
 function thumb(cells,w=360,quality=.74){
  return away(cells,w,Math.round(w*rows*cellH/(columns*cellW))).toDataURL('image/jpeg',quality)
 }
-// The page from a step away, as whoever looks at it sees it: every character first blends into one tone, as it does in the eye.
-// Drawn small right away it loses whole columns of characters and gets speckles that are not there.
 function away(cells,w,h){
  const step=(from,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(from,0,0,w,h);return c}
  const {W,H}=cells;return step(step(step(typeset(cells,W*4,H*4),W*2,H*2),W,H),w,h)
 }
-function rgbOf(cells,w,h){  // three numbers a point
+function rgbOf(cells,w,h){
  const d=away(cells,w,h).getContext('2d').getImageData(0,0,w,h).data,out=new Uint8Array(w*h*3);for(let i=0;i<w*h;i++){out[i*3]=d[i*4];out[i*3+1]=d[i*4+1];out[i*3+2]=d[i*4+2]}return out
 }
-// Pencil marks lie over the characters, so the picture underneath is never lost.
 function marked(cells,marks,inks){
  if(!marks)return cells
  const text=cells.text.slice(),rgb=cells.rgb.slice()
@@ -346,15 +315,13 @@ function marked(cells,marks,inks){
  return {...cells,text,rgb}
 }
 const toText=cells=>Array.from({length:cells.H},(_,y)=>String.fromCharCode(...cells.text.subarray(y*cells.W,(y+1)*cells.W)).trimEnd()).join('\n')
-// The whole drawing as one string of plain ASCII. A line break folds it into rows, a form feed folds it along Z.
 const how='A line break is the next row. A form feed is the next sheet, in front of the last one. A space lets through what lies behind it. After the tab: red, green and blue of every other character, from ! (none) to ~ (full).'
 const dim=v=>Math.round(v/255*93),lit=v=>Math.round((v-33)/93*255)
-// sheets: the picture as it is with ever more things in front. Each one only writes what it changes; a point in the colour of the paper covers with nothing.
 function fold(about,sheets){
  const {W,H,paper}=sheets[0].cells,bare=paper?93:0,top=new Uint8Array(W*H*4).map((_,i)=>i%4?bare:46)
  let out='GLYPH\n'+how+'\n'+JSON.stringify({...about,columns:W,rows:H,paper},null,1).replace(/[^ -~\n]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
  for(const [z,{name,cells:{text,rgb}}] of sheets.entries()){
-  const near=z<sheets.length-1?3:0  // what hardly wavers stays with the sheet behind, the last one puts it all right
+  const near=z<sheets.length-1?3:0
   out+='\n\f'+name.replace(/ *[^ -~]+ */g,' ')
   for(let y=0,i=0;y<H;y++){
    let row='',ink=''
@@ -368,7 +335,6 @@ function fold(about,sheets){
  }
  return out
 }
-// And back. on: where the sheet covers what lies behind it, all: the stack up to it.
 function unfold(string){
  const [cover,...pages]=string.replace(/\r\n?/g,'\n').split('\f'),about=JSON.parse(cover.slice(cover.indexOf('{'))),W=columns,H=rows,paper=!!about.paper,bare=paper?255:0
  if(!cover.startsWith('GLYPH')||about.columns!==W||about.rows!==H||!pages.length||pages.length>99)throw Error('it is not a string of '+W+' by '+H+' characters from Glyph')
@@ -388,22 +354,19 @@ function unfold(string){
  })
  return {about,sheets,cells:all}
 }
-// The things of a drawing as loose sheets over their background. The last sheet of a string only touches up, so its characters go to whichever sheet lies on top there.
 function apart({sheets,cells}){
  const {W,H,paper}=cells,n=Math.min(16,Math.max(1,sheets.length-1)),data=new Uint8Array(W*H*4*n),mid=[],share=[]
  const put=(k,i,{text,rgb})=>{const at=(k*W*H+i)*4;data[at]=rgb[i*3];data[at+1]=rgb[i*3+1];data[at+2]=rgb[i*3+2];data[at+3]=text[i]-31}
  for(let k=0;k<n;k++){let x=0,low=0,many=0;for(let i=0;i<W*H;i++)if(!k||sheets[k].on[i]){put(k,i,sheets[k].all);x+=i%W;many++;if(k)low=Math.floor(i/W)}
-  mid.push([many?x/many:W/2,k?low:H/2,0,0]);share.push(many/W/H)}  // each stands on its lowest row
+  mid.push([many?x/many:W/2,k?low:H/2,0,0]);share.push(many/W/H)}
  for(let i=0;i<W*H;i++){let k=n-1;while(k&&!sheets[k].on[i])k--;put(k,i,cells)}
  return {W,H,paper,n,data,mid,share,pose:mid.map(()=>[0,0,1,1]),names:sheets.slice(0,n).map(s=>s.name)}
 }
-// One sheet as a pane of glass: clear wherever nothing lies on it.
 function pane({cells,on},w=1152){
  const h=Math.round(w/1.6),c=document.createElement('canvas'),hole=document.createElement('canvas'),clear=new ImageData(cells.W,cells.H);c.width=w;c.height=h;hole.width=cells.W;hole.height=cells.H
  for(let i=0;i<on.length;i++)clear.data[i*4+3]=on[i]
  hole.getContext('2d').putImageData(clear,0,0);const x=c.getContext('2d');x.drawImage(away(cells,w,h),0,0);x.imageSmoothingEnabled=false;x.globalCompositeOperation='destination-in';x.drawImage(hole,0,0,w,h);return c
 }
-// Colours in sixteenths: neighbours then share one, which keeps the file small enough to open.
 function toHtml(cells){
  let body='',ink=''
  cells.text.forEach((c,i)=>{
@@ -440,13 +403,10 @@ function creature(me){
  const canvas=$('glyph'),spot=$('spot'),g=canvas.getContext('2d'),TAU=2*Math.PI,ramp='.:-=+*#%@',skin=[],any=(a,b)=>a+(b-a)*Math.random(),hold=(v,a,b)=>Math.min(b,Math.max(a,v)),fall=2600
  const wind=(mid,size,rings,part)=>{for(let r=0;r<rings;r++){const up=((r+.5)/rings-.5)*Math.PI,n=Math.max(5,Math.round(TAU*Math.cos(up)*size[0]/.1));for(let i=0;i<n;i++)skin.push({mid,size,part,r,i,n,up:Math.sin(up),out:Math.cos(up),a:(i/n+r*.037)*TAU,far:any(0,TAU),late:Math.random()})}}
  wind([0,0,0],[1,1,1],21,0);for(const s of [-1,1]){wind([s*.55,-.94,0],[.2,.25,.2],5,1);wind([s*.4,1,.1],[.28,.13,.3],3,2)}
- // me.magic, a time: from then on it is a magician, with a hat and a wand out of characters
  const hat=[];for(const [r,[y,far,flat]] of [[-1.6,.35],[-1.5,.34],[-1.4,.335],[-1.3,.335],[-1.2,.34],[-1.1,.345],[-1.03,.48,1],[-1,.62,1]].entries()){const n=Math.round(TAU*far/.1);for(let i=0;i<n;i++)hat.push({y,far,flat,r,i,n,a:i/n*TAU})}
  let waved=-1e9,glitter=[],spark=0;const lean=(X,Y,a=.17)=>[X*Math.cos(a)-(Y+1)*Math.sin(a),X*Math.sin(a)+(Y+1)*Math.cos(a)-1]
- // from its shade to its light, and a warm edge where the light does not reach
  const tones=Array.from({length:50},(_,i)=>{const l=i%10/9,edge=Math.floor(i/10)/4,mix=(a,b,c)=>Math.round((a+(b-a)*l)*(1-edge)+c*edge);return `rgb(${mix(108,252,255)},${mix(76,247,126)},${mix(222,255,206)})`})
  let on=false,last=0,born=0,gone=0,x=0,y=0,vx=0,vy=0,s=0,vs=0,yaw=0,pitch=0,spin=0,jump=null,blink=0,look=[0,0],looked=0,rested=0,slept=false,flying=[],ripples=[]
- // Whole words around each ring, with the room that is left shared out between them. Text without words runs on.
  let wound='',rings=new Map();const letter=(words,{n,r,i})=>{
   if(words!==wound){wound=words;rings.clear()}const key=n+' '+r;let t=rings.get(key)
   if(t==null){const all=words.trim().split(/\s+/),some=[];let left=n;if(all.every(w=>w.length<n))for(let k=r*3;all[k%all.length].length<left;k++){some.push(all[k%all.length]);left-=some.at(-1).length+1}
@@ -459,7 +419,6 @@ function creature(me){
   if(canvas.width!==Math.round(w*k)||canvas.height!==Math.round(h*k)){canvas.width=Math.round(w*k);canvas.height=Math.round(h*k)}
   g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);const box=spot.getBoundingClientRect(),R=box.height/2.7;if(R<12)return
   const home=box.left+box.width/2,floor=box.bottom-R*.05,quiet=still(),typing=now-me.typed<900,asleep=now-Math.max(me.moved,me.typed)>20000,D=Math.hypot(w,h)
-  // it moves: a crouch, a hop, and it lands like jelly
   if(now-born>540&&!gone){
    if(jump&&now>=jump.at){vy=jump.power;vx=jump.by*fall/2/jump.power;jump=null}
    if(y>0||vy>0){y+=vy*dt;vy-=fall*dt;x+=vx*dt;if(y<=0){vs+=vy/115;ripples.push({at:now,x:home+x});y=vy=vx=0}}
@@ -470,14 +429,12 @@ function creature(me){
    if(slept&&!asleep)hop(430);else if(!asleep&&Math.abs(way)>(to?120:8))hop(370,hold(way,-95,95));else if(!asleep&&now-rested>7000&&Math.random()<dt*.35)hop(any(300,520))
    if(jump)rested=now;slept=asleep
   }
-  // it looks: at what is typed, at the pointer, or around
   if(now>looked){look=[any(-.9,.9),any(-.35,.45)];looked=now+any(1300,3600)}
   const at=typing&&me.from?[me.from[0]-home-x,me.from[1]-floor+R]:me.mouse&&now-me.moved<6000?[me.mouse[0]-home-x,me.mouse[1]-floor+R]:null,aim=at?[hold(at[0]/360,-1,1),hold(at[1]/300,-1,1)]:look,soon=1-Math.exp(-9*dt)
   yaw+=(aim[0]*.6-yaw)*soon;pitch+=(aim[1]*.42-pitch)*soon;if(!quiet)spin-=dt*(typing?1.5:asleep?.07:.22)
   if(now>blink+170)blink=now+any(1900,5200)
   const formed=hold((now-born-320)/330,0,1),left=gone?hold((now-gone)/500,0,1):0,air=hold(Math.abs(vy)/4200,0,.2),tall=1+s+air+(quiet?0:Math.sin(now/620)*.012),wide=1-(s+air)*.55,mid=floor-y-1.13*R*tall,cx=home+x
   const cp=Math.cos(pitch),sp=Math.sin(pitch),cq=Math.cos(yaw),sq=Math.sin(yaw),turn=(X,Y,Z)=>{const b=Z*cp-Y*sp;return [X*cq+b*sq,Y*cp+Z*sp,b*cq-X*sq]}
-  // light around it, a floor under it, and a dark inside, so that it stands in front of its dreams
   const halo=g.createRadialGradient(cx,mid,R*.5,cx,mid,R*2.3);halo.addColorStop(0,'#a980ff52');halo.addColorStop(1,'#a980ff00');g.globalAlpha=formed*(1-left);g.fillStyle=halo;g.fillRect(cx-R*2.3,mid-R*2.3,R*4.6,R*4.6)
   g.globalAlpha=.9*formed*(1-left);g.fillStyle='#0e0b18';g.beginPath();g.ellipse(cx,mid,R*.99*wide,R*.99*tall,0,0,TAU);g.fill()
   g.textAlign='center';g.textBaseline='middle'
@@ -504,7 +461,6 @@ function creature(me){
    g.globalAlpha=.94*fade;g.fillStyle='#0e0b18';g.beginPath();for(const [X,Y] of [[-.34,-1.02],[-.35,-1.63],[.35,-1.63],[.34,-1.02]])g.lineTo(...spot_(X,Y,0).slice(0,2));g.fill()
    for(const p of hat){const a=p.a+spin*1.6,[X,Y,z]=spot_(p.far*Math.sin(a),p.y,p.far*Math.cos(a));if(z<(p.flat?-.1:0))continue
     const mark=p.flat||p.r===5?'=':cloth[(p.r*5+p.i)%cloth.length]||'#',l=hold((p.flat?.95:.8)-.3*Math.sin(a)-(1-Math.cos(a))*.3,0,1),out=gone?hold((now-gone)/800,0,1):0;g.globalAlpha=fade*(.5+.5*l);g.fillStyle=p.r===5?'#ffd27a':tones[Math.round(l*7)];g.fillText(mark,X+(X-cx)*out*3,Y-R*2*out)}
-   // the wand hangs in the air beside it and swings when it does magic
    const u=(now-waved)/900,swing=u>0&&u<1?Math.sin(u*Math.PI*2)*-.75*(1-u*.4):0,a=-1.05+swing+(quiet?0:Math.sin(now/760)*.07),hx=cx+R*1.32,hy=mid+R*(.42+(quiet?0:Math.sin(now/900)*.04)-down),size=R*.17
    g.save();g.translate(hx,hy);g.rotate(a);g.globalAlpha=fade;g.textAlign='left';g.font=`800 ${size}px Menlo,Consolas,monospace`;g.fillStyle='#cdbcff';g.shadowColor='#a980ff';g.shadowBlur=R*.12*k;g.fillText('======',0,0);const far=g.measureText('======').width;g.fillStyle='#fff';g.fillText('==',far,0);g.restore();g.textAlign='center'
    const long=far*1.36,tx=hx+Math.cos(a)*long,ty=hy+Math.sin(a)*long;g.save();g.globalAlpha=fade;g.fillStyle='#ffd27a';g.shadowColor='#ffb84a';g.shadowBlur=R*.3*k;g.font=`800 ${size*(1.9+(quiet?0:.25*Math.sin(now/180)))}px Menlo,Consolas,monospace`;g.fillText('*',tx,ty+size*.35);g.restore()
@@ -512,35 +468,27 @@ function creature(me){
    if(!quiet){if(waved>0&&u>.3&&u<1){fly(waved===spark?1:46,R*4.6);spark=waved}else if(Math.random()<dt*7)fly(1,R*.7)}
   }
   glitter=glitter.filter(p=>now-p.at<p.long);for(const p of glitter){const t=(now-p.at)/1000,left_=1-(now-p.at)/p.long;g.globalAlpha=Math.min(1,left_*1.6);g.fillStyle=p.tint;g.font=`700 ${R*p.size}px Menlo,Consolas,monospace`;g.fillText(p.mark,p.x+p.vx*t*(1-.3*t),p.y+p.vy*t+R*1.5*t*t)}
-  // two tall eyes: they blink, close when it sleeps and smile when you are about to press Draw
   const happy=gone||jump?.power>700||$('draw')?.matches(':hover:enabled'),dozing=asleep&&!happy,shut=now-blink,lid=shut>0&&shut<170?hold(Math.abs(shut-60)/70,.07,1):1,awake=hold((now-Math.max(born,me.woke||-1e9)-640)/120,.05,1)
   g.globalAlpha=formed*(1-left);g.fillStyle=g.strokeStyle='#fff';g.shadowColor='#d6c2ff';g.shadowBlur=R*.3*k;g.lineCap='round';g.lineWidth=R*.065
   for(const [ex,ey,ez] of eyes){const X=cx+ex*R*wide,Y=mid+ey*R*tall,slim=hold(ez+.12,.35,1);g.beginPath();if(happy)g.arc(X,Y+R*.05,R*.12*slim,Math.PI*1.08,Math.PI*1.92);else if(dozing)g.arc(X,Y,R*.12*slim,Math.PI*.12,Math.PI*.88);else g.ellipse(X,Y,R*.1*slim,R*.185*lid*awake,0,0,TAU);happy||dozing?g.stroke():g.fill()}
   g.shadowBlur=0;g.fillStyle='#e6dbff'
   if(dozing&&!quiet)for(let i=0;i<3;i++){const u=(now/3000+i/3)%1;g.globalAlpha=.8*Math.sin(u*Math.PI);g.font=`600 ${R*(.14+.16*u)}px Menlo,Consolas,monospace`;g.fillText('z',cx+R*(.75+.5*u),mid-R*(.9+.9*u))}
-  // letters on their way from the bar into its belly
   flying=flying.filter(f=>{const u=(now-f.at)/460;if(u>=1){vs+=1.5;return false}if(u>0){const e=u*u*(3-2*u);g.globalAlpha=Math.min(1,4*u);g.font=`700 ${22-8*u}px Menlo,Consolas,monospace`;g.fillStyle='#fff';g.fillText(f.mark,f.x+(cx-f.x)*e,f.y+(mid-f.y)*e-Math.sin(u*Math.PI)*46)}return true})
  }
  spot.onclick=()=>hop(620)
  return {
   show(want){on=want;if(on){last=performance.now();requestAnimationFrame(frame)}},
-  come(){born=still()?-1e9:performance.now();gone=x=vx=vy=s=vs=yaw=pitch=0;y=still()?0:70  // it hangs a little above the floor while its characters come together
+  come(){born=still()?-1e9:performance.now();gone=x=vx=vy=s=vs=yaw=pitch=0;y=still()?0:70
    ;jump=null;rested=born;slept=false;flying=[];ripples=[]},
   wave(){waved=performance.now()},
   talk(count){if(!still())for(let i=0;i<count;i++)setTimeout(()=>vs+=.9,i*90)},
-  feed(fresh,text){  // from the caret, a handful at most
+  feed(fresh,text){
    const p=$('prompt'),b=p.getBoundingClientRect();g.font=getComputedStyle(p).font;me.from=[b.left+12+Math.min(b.width-24,g.measureText(text).width),b.top+b.height/2]
    for(const [i,mark] of [...fresh.replace(/ /g,'')].slice(-14).entries())flying.push({mark,x:me.from[0],y:me.from[1],at:performance.now()+i*32})
   },
   leave(){setTimeout(()=>hop(760),760);setTimeout(()=>gone=performance.now(),1160)}
  }
 }
-// A small jazz band on worn tape, over a warm drone, a rave heard from the next room, a piano, a whole orchestra in their hall, or the tracks you stack up
-// yourself. Every player can play every instrument, and each of them has its own place in the room: the drums stand close and dry, the horn far back.
-// The browser makes every sound itself, there is nothing to load.
-// Everything that is struck or plucked and then left alone is a handful of tones that die away, each at its own speed. A string: at says where it is plucked, tilt how fast
-// the overtones get weaker, long how many seconds the middle c rings, soak from which pitch on the material swallows them, twin how far its double strings are apart, jaw how
-// much it buzzes on the bridge. Bars, bells and skins have crooked overtones instead: over lists how high, how loud and how much sooner gone. body is what the wood answers, click the pick.
 const skin=[[1,1,1],[1.59,.5,1.5],[2.14,.34,2],[2.3,.22,2.3],[2.65,.18,2.8],[2.92,.12,3.2],[3.6,.07,4]],metal=[[1,1,1],[1.51,.7,1.2],[2.32,.35,1.6],[3.1,.26,2],[4.9,.14,3]]
 const strikes={
  nylon:{at:.22,tilt:1.25,long:2.4,soak:1500,stiff:2e-5,body:[[98,.1,22],[196,.09,28],[392,.04,40]],click:.03,damp:1,place:-.28,wet:.3},
@@ -565,7 +513,6 @@ const strikes={
  steelpan:{over:[[1,1,1],[2,.5,1.3,.02],[3.01,.18,2.4],[4.07,.15,3],[5.2,.05,5]],long:1.9,fall:20,click:.03,place:.22,wet:.42},
  bell:{over:[[1,1,1],[2.01,.35,1.3],[3.02,.1,2],[4.16,.2,2.2],[5.43,.1,3],[6.79,.06,4],[8.2,.03,6]],long:4.6,fall:28,click:.01,place:.3,wet:.65},
  rin:{over:[[1,1,1],[1.004,.8,1],[2.76,.45,1.6],[2.768,.36,1.6],[5.2,.18,3],[8.3,.06,6]],long:7,fall:40,click:.01,place:-.24,wet:.7}}
-// Drums: one row per way to hit it, from the lowest: pitch, seconds, how much tone, how much crack. The first one is the touch in between, or the only one there is.
 const drums={
  conga:{over:skin,hits:[[200,.07,.35,.16],[156,.5,1,.06],[208,.44,1,.08],[330,.12,.5,.9]],crack:2300,place:-.3,wet:.24},
  bongo:{over:skin,hits:[[390,.05,.4,.14],[306,.22,1,.08],[330,.2,1,.1],[490,.16,1,.16]],crack:3200,place:.34,wet:.22},
@@ -589,7 +536,6 @@ const drums={
  tam:{cloud:[58,3600,46],hits:[[1,6.5,1,.02]],crack:300,bloom:.35,place:0,wet:.6},
  tabla:{over:[[1,.35,1.6],[2,1,1],[3,.7,1.2],[4,.32,1.6],[5,.16,2.2]],hits:[[147,.06,.35,.5],[147,.5,.8,.12],[147,.62,1,.08],[147,.3,.9,.4]],crack:2600,bayan:1,place:-.06,wet:.3}}
 const chanced=seed=>()=>(seed=seed*16807%2147483647)/2147483647
-// One note of it, as samples: every tone is one small wheel that turns and slows down.
 function strike({over,cloud,at=.2,pick,tilt=1,long=2,fall=16,soak=4000,stiff=0,twin=0,octave=0,jaw=0,body=[],click=0,crack=3400,bloom=0},f0,rate,seconds,tone=1){
  const any=chanced(Math.round(f0*97)+11),ring=seconds||long*2**((60-(69+12*Math.log2(f0/440)))/fall),size=Math.floor(Math.min(6,Math.max(.05,ring*1.05))*rate),out=new Float32Array(size)
  const mode=(f,amp,slow,late=0)=>{if(Math.abs(amp)<2e-4||f>.46*rate)return
@@ -603,7 +549,7 @@ function strike({over,cloud,at=.2,pick,tilt=1,long=2,fall=16,soak=4000,stiff=0,t
   const a=Math.abs(Math.sin(n*Math.PI*at))*(pick?.25+Math.abs(Math.sin(n*Math.PI*pick)):1)*n**-tilt*Math.exp(-f/9000),s=slow*(1+(f/soak)**1.25),apart=2**(twin/2400)
   if(twin){mode(f*apart,.55*a,s);mode(f/apart,.5*a,1.25*s)}else mode(f,a,s)
   if(octave&&n%2)mode(2*f,octave*a,1.2*s)
-  if(jaw&&n>4)mode(f*1.0006,jaw*.5*n**-.42*Math.exp(-(((n-15)/11)**2)),slow*1.4,.02+.011*n)  // the string lies on a slanted bridge: the high tones come in later and sing on
+  if(jaw&&n>4)mode(f*1.0006,jaw*.5*n**-.42*Math.exp(-(((n-15)/11)**2)),slow*1.4,.02+.011*n)
  }
  let loud=0;const early=Math.min(size,Math.floor(.3*rate));for(let i=0;i<early;i++)loud+=out[i]**2;const even=(cloud?.12:seconds?.3:.2)*(seconds?tone||.01:1)/Math.sqrt(loud/early||1)
  for(let i=0;i<size;i++)out[i]*=even
@@ -612,7 +558,6 @@ function strike({over,cloud,at=.2,pick,tilt=1,long=2,fall=16,soak=4000,stiff=0,t
  const up=Math.floor((seconds?.0006:.0011)*rate),down=Math.floor(Math.min(.06,.25*size/rate)*rate);for(let i=0;i<up;i++)out[i]*=i/up;for(let i=0;i<down;i++)out[size-1-i]*=i/down
  return out
 }
-// Winds and reeds: how strong each overtone is. up is how slowly it speaks, breath how much air one hears, scoop from how far below it starts, shake how much it trembles, open how bright it gets.
 const winds={
  flute:{wave:[1,.42,.17,.06,.03,.012],up:.06,breath:.05,scoop:-25,shake:15,open:5200,place:.2,wet:.5},
  shakuhachi:{wave:[1,.16,.32,.07,.07,.02,.02],up:.09,breath:.19,scoop:-130,shake:34,pace:2,open:3600,place:.14,wet:.72},
@@ -625,15 +570,12 @@ const winds={
  sheng:{wave:[1,.62,.5,.36,.3,.2,.15,.12,.08,.05],up:.07,breath:.012,scoop:0,shake:3,open:4200,twin:4,place:-.1,wet:.55},
  accordion:{wave:[1,.8,.72,.6,.5,.4,.32,.26,.2,.16,.12,.09,.07],up:.035,breath:.004,scoop:0,shake:0,open:4200,twin:15,place:-.26,wet:.3},
  organ:{wave:[.8,1,.75,.55,0,.35,0,.28,0,0,0,.12],up:.008,breath:0,scoop:0,shake:0,open:4600,wheel:6.4,place:.22,wet:.34}}
-// how loud each of them has to be so that all are equally loud, measured
 const lift={nylon:.368,steel:.364,clean:.364,mandolin:.227,harp:.364,koto:.418,shamisen:.469,guzheng:.428,pipa:.249,sitar:.497,harpsichord:.469,yangqin:.423,finger:.545,slap:.485,kalimba:.336,marimba:.368,vibes:.418,glock:.463,musicbox:.368,steelpan:.344,bell:.292,rin:.276,conga:.834,bongo:.769,timbal:.497,paigu:.557,shime:.258,surdo:.428,dagu:.413,cajon:.469,rim:.386,clave:.153,wood:.227,cowbell:.152,agogo:.134,castanet:.168,triangle:.063,kane:.106,luo:.132,bo:.159,tamb:.224,tam:.279,tabla:.497,flute:.08,shakuhachi:.08,dizi:.159,bansuri:.081,panflute:.064,clarinet:.112,sax:.105,trumpet:.209,sheng:.109,accordion:.132,organ:.14},level={grand:.661,violin:.759,pad:1.758,horn:.891,voices:1.216,arp:1.862,stab:1.585,sub:.785,thump:.861,hat:1.189,guiro:1.496,timp:.684,keys:1.096,erhu:.617,choir:1.23,pluck:1.445,bass:.668,boom:.398,snare:1.462,snap:3.126,open:.596,crash:.507,cello:.955,brass:.902,chop:.355,saw:1.567,acid:.841,taiko:.556,crack:1.012,gated:.653,ride:1.189,swell:.417,bow:1.413,melody:.631,square:.933,kick:1.023,clap:1.334,shaker:.684,rise:.776}
 const into=(n,low)=>low+((n-low)%12+12)%12,wires={}
-// One note of a concert grand, made string by string: a few dozen partials, each a little sharper than the one before (stiff steel), each with its own time to ring, first
-// fast and then slowly, on strings that are never quite in tune with each other. The hammer meets them at an eighth of their length, and the soundboard knocks.
 function ring(m,rate){
  const f0=440*2**((m-69)/12),long=Math.min(11,Math.max(2.6,9.5*2**((50-m)/25))),size=Math.floor(Math.min(5.2,long)*rate),left=new Float32Array(size),right=new Float32Array(size),stiff=Math.exp(.0926*m-13.64)+Math.exp(-.0847*m-5.82)
  let luck=m*7919+17;const any=()=>(luck=luck*16807%2147483647)/2147483647
- const mode=(f,amp,slow,wide=.65)=>{if(amp<4e-4)return;  // a string that is struck and dies away
+ const mode=(f,amp,slow,wide=.65)=>{if(amp<4e-4)return;
   const w=2*Math.PI*f/rate,r=Math.exp(-slow/rate),c=2*r*Math.cos(w),q=r*r,p=any()*6.283,far=Math.min(size,Math.floor(Math.log(amp/1.2e-4)/slow*rate)),l=1+wide*(any()-.5)*2,s=1+wide*(any()-.5)*2
   let a=amp*Math.sin(p-w)/r,b=amp*Math.sin(p-2*w)/q;for(let i=0;i<far;i++){const y=c*a-q*b;b=a;a=y;left[i]+=l*y;right[i]+=s*y}
  }
@@ -649,13 +591,11 @@ function ring(m,rate){
  const up=Math.floor((m<50?.004:.0022)*rate),down=Math.floor(.08*rate);for(const x of [left,right]){for(let i=0;i<up;i++)x[i]*=.5-.5*Math.cos(Math.PI*i/up);for(let i=0;i<down;i++)x[size-1-i]*=i/down}
  return [left,right]
 }
-// Made notes stay for the next time. What nobody plays any more is let go.
 const forget=used=>{for(const k in wires)if(!used.has(k.split(' ')[0]))delete wires[k]}
-const rundown=5  // seconds until a record stands still
+const rundown=5
 function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:give=.7,swing=0,swung=2,cast=[]},layers=1){
  let step=240/bpm/grid,tonic=0;const late=s=>s%swung===swung/2?swing:0
  const rate=ctx.sampleRate,hz=n=>440*2**((n-69)/12),gain=(v,...to)=>{const g=ctx.createGain();g.gain.value=v;for(const t of to)g.connect(t);return g},filter=(type,f,to,q=.8,lift=0)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;n.gain.value=lift;n.connect(to);return n},side=(v,to)=>{const p=ctx.createStereoPanner();p.pan.value=v;p.connect(to);return p}
- // Finite harmonic spectra soften the upper partials without blurring attacks.
  const spectrum=partials=>ctx.createPeriodicWave(new Float32Array(partials.length+1),Float32Array.of(0,...partials))
  const forms={
   reed:spectrum([1,.59,.34,.27,.15,.09,.07,.04,.03,.017,.01]),
@@ -665,9 +605,7 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
  }
  const osc=(type,n,to,drift=0)=>{const o=ctx.createOscillator();if(forms[type])o.setPeriodicWave(forms[type]);else o.type=type;o.frequency.value=hz(n);o.detune.value=drift;o.connect(to);return o},sway=(f,deep,to)=>{const o=ctx.createOscillator();o.frequency.value=f;o.connect(gain(deep,to));o.start();return o}
  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647*2-1,sound=(s,fill,n=1)=>{const b=ctx.createBuffer(n,s*rate,rate);for(let c=0;c<n;c++)fill(b.getChannelData(c));return b}
- // Fade after the compressor so delay tails and samples follow the transport.
  const press=ctx.createDynamicsCompressor(),top=clean?2.1:.8,output=gain(0,ctx.destination),disc=ctx.createDelay(4)
-  // What hands on the picture do to the record. Every hand has a stage of its own, so a stamp stays as it was when the next one comes on top.
   const fingers=Array.from({length:layers},()=>{
    const out=gain(1),dry=gain(1,out),wet=gain(0,out),loop=ctx.createDelay(1),again=gain(0,loop),into=gain(1,loop),repeat=ctx.createDelay(1),thrown=gain(0,repeat)
    loop.connect(again);loop.connect(wet);repeat.delayTime.value=Math.min(1,3*step);repeat.connect(gain(.46,repeat,out))
@@ -679,7 +617,6 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
  press.connect(disc);disc.connect(arm)
  if(clean){press.threshold.value=-13;press.ratio.value=5}
  const trim=10**(({symphony:-2.6,rave:-1.6,piano:1.5,drone:2.3,italy:1.1,india:1.1,reggae:1}[id]??0)/20)
- // Shared by live instruments and imported recordings, ahead of compression.
  const lowShelf=filter('lowshelf',112,press)
  const warm=ctx.createWaveShaper(),ensemble=gain(trim,lowShelf)
  if(!clean){
@@ -689,8 +626,7 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
  const body=filter('peaking',320,ensemble,.76),edge=filter('highshelf',4400,body)
  warm.connect(edge)
  const thin=filter('highpass',20,warm),dark=filter('lowpass',20000,thin),master=gain(top,dark),far=ctx.createDelay(2),send=gain(0,far);far.delayTime.value=3*step;far.connect(filter('highpass',350,gain(.62,far,dark)));master.connect(send)
- const tone=filter('lowpass',900,master),tape=ctx.createDelay(.1);tape.delayTime.value=.02;tape.connect(tone);sway(.7,.00038*wow,tape.delayTime);sway(5.3,.000045*wow,tape.delayTime)  // the tape does not run evenly
- // Enrich pitched instruments in parallel. Keep bass fundamentals and drum attacks centered.
+ const tone=filter('lowpass',900,master),tape=ctx.createDelay(.1);tape.delayTime.value=.02;tape.connect(tone);sway(.7,.00038*wow,tape.delayTime);sway(5.3,.000045*wow,tape.delayTime)
  const spread=gain(0,master),middle=filter('highpass',230,filter('lowpass',6400,spread))
  for(const [pan,delay,speed] of [[-.82,.014,.23],[.82,.021,.31]]){
   const voice=ctx.createDelay(.05)
@@ -706,9 +642,7 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   master.gain.setTargetAtTime(top*(1-.13*x),t,.055)
  }
  const room=ctx.createConvolver();room.buffer=sound(5*hall,d=>{let soft=0;for(let i=0;i<d.length;i++){soft+=(rnd()*Math.exp(-i/rate/hall)-soft)*(hall>.5?.5:.3);d[i]=soft}},2);room.connect(filter('highpass',220,gain(1.1,tone)))
- // a channel is built with the first note of its instrument and takes over how its player is set
  const own={},set={},plain={loud:.7,room:.5,tone:1,place:.5,low:.5,mid:.5,high:.5,drive:0,echo:0,chorus:0},turn=(o,m,t,slow)=>{const {g,w,p,f,wet,place}=o;for(const [knob,v] of [[g.gain,(m.loud/.7)**2],[w.gain,wet*(m.room/.5)**2],[f.frequency,140*143**m.tone],[p.pan,Math.max(-1,Math.min(1,place+2*m.place-1))],...insert(o,m)])if(slow){knob.cancelScheduledValues(t);knob.setTargetAtTime(v,t,slow)}else knob.value=v}
- // EQ and effects of one track: three bands of 15 dB either way, a drive that warms and then tears, an echo on the beat and a chorus. They are plugged in when somebody first turns one of them
  const thrown=ctx.createDelay(1),crunch=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*3)/Math.tanh(3));thrown.delayTime.value=Math.min(1,3*step);thrown.connect(filter('highpass',300,filter('lowpass',5200,gain(.42,thrown,master))))
  function insert(o,m){
   if(!o.rack){
@@ -720,32 +654,28 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   }
   const r=o.rack,d=m.drive;return [[r.low.gain,30*(m.low-.5)],[r.mid.gain,26*(m.mid-.5)],[r.high.gain,30*(m.high-.5)],[r.hot.gain,.5+9*d*d],[r.level.gain,d&&.75*Math.min(1,3*d)/(1+1.6*d)],[r.clean_.gain,1-Math.min(1,1.4*d)],[r.depth.gain,.0055*m.chorus],[r.doubled.gain,.85*m.chorus],[r.send.gain,1.1*m.echo]]
  }
- let fair=1 // whoever sits down in a style that was mixed by hand gets as loud as the one who sat there
+ let fair=1
  let sits='';const rhythm=/^(kick|snare|ghost|hat|open|ride|crash|snap|clap|thump|rise|taiko|timp|swell|crack|gated|shaker|guiro|bass|finger|slap|sub|boom|acid)$/
  const seat=(...to)=>{const side_=rhythm.test(sits)||drums[sits]?'beat':'song';for(const f of fingers){const g=gain(f.was[side_]??1,...to);f[side_].push(g.gain);to=[g]}return to[0]}
  const channel=(c,place,wet,to=tape,...sends)=>{const w=gain(wet,room),p=side(place,gain(1,to,w)),breath=gain(1,gain(fair,seat(p,...sends))),g=gain(1,breath),f=filter('lowpass',20000,g,.6),all={g,w,p,f,wet,place,breath};(own[c]??=[]).push(all);turn(all,set[c]||plain);return f}
  const duck=gain(1,tape),beds=[],echo=ctx.createDelay(1);echo.delayTime.value=3*step;echo.connect(filter('lowpass',1400,gain(.3,duck)));echo.connect(gain(.3,echo))
- const pump=(to,t,back,who)=>{for(const g of who){g.gain.setTargetAtTime(to,t,.01);g.gain.setTargetAtTime(1,t+.09,back)}}  // everything gives way to the kick
+ const pump=(to,t,back,who)=>{for(const g of who){g.gain.setTargetAtTime(to,t,.01);g.gain.setTargetAtTime(1,t+.09,back)}}
  const noise=sound(1,d=>{for(let i=0;i<d.length;i++)d[i]=rnd()}),dust=sound(5,d=>{for(let i=0;i<d.length;i++)d[i]=rnd()*.012;for(let n=0;n<55;n++){const at=Math.floor((rnd()+1)/2*(d.length-400)),v=rnd()*.5;for(let i=0;i<300;i++)d[at+i]+=v*rnd()*Math.exp(-i/40)}})
  const texture=gain(0,master)
  if(worn){const crackle=ctx.createBufferSource();crackle.buffer=dust;crackle.loop=true;crackle.connect(filter('highpass',700,gain(.09*worn,texture)));crackle.start()}
  const fade=(g,t,v,len,up,hold)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);if(hold)g.gain.exponentialRampToValueAtTime(v*hold,t+Math.max(up+.01,len*.8));g.gain.exponentialRampToValueAtTime(.0003,t+len)}
  const note=(type,n,t,len,v,to,up=.012,drift=0,hold=0)=>{len=Math.max(len,up+.05);const g=gain(0,to),o=osc(type,n,g,drift);fade(g,t,v,len,up,hold);o.start(t);o.stop(t+len+.02);return o}
  const puff=(t,len,v,to,up=.002)=>{const s=ctx.createBufferSource(),g=gain(0,to);s.buffer=noise;s.connect(g);fade(g,t,v,len,up);s.start(t,t*.37%.7,len+.02)}
- const shake=(o,t,len,deep,who=0)=>{if(len<.45)return;const g=gain(0,o.detune);vibs[who%3].connect(g);g.gain.setValueAtTime(0,t+.22);g.gain.linearRampToValueAtTime(deep,t+Math.min(len,.7))},vibs=[5.1,5.8,4.6].map(f=>{const o=ctx.createOscillator();o.frequency.value=f;o.start();return o})  // a held note starts to tremble, as under a finger
+ const shake=(o,t,len,deep,who=0)=>{if(len<.45)return;const g=gain(0,o.detune);vibs[who%3].connect(g);g.gain.setValueAtTime(0,t+.22);g.gain.linearRampToValueAtTime(deep,t+Math.min(len,.7))},vibs=[5.1,5.8,4.6].map(f=>{const o=ctx.createOscillator();o.frequency.value=f;o.start();return o})
  const kit=c=>channel(c,0,.12,master),near=(c,place=0)=>channel(c,place,.5,master),big=c=>channel(c,0,.45,master),lead=c=>channel(c,.16,.36,duck,echo),skin=c=>filter('lowpass',700,kit(c)),click=c=>filter('bandpass',2300,near(c,-.3),2.5),hide=to=>filter('lowpass',260,to)
- // strings: a few players who are never quite together, they swell into a note and let go of it slowly
  const wood=(c,place,wet)=>filter('highpass',150,filter('peaking',480,filter('peaking',2700,channel(c,place,wet,tape),1,5),1,3))
  const bows=(t,v,n,len,to,players,bold,up,shine,deep)=>{
   up=Math.min(up,len*.5);const f=filter('lowpass',700+shine*bold,to,.5),g=gain(0,f),off=t+len;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.75*v,t+up);g.gain.linearRampToValueAtTime(v,t+Math.max(up+.01,len*.55));g.gain.setTargetAtTime(0,off,.09)
   for(const [i,d] of players.entries()){const o=osc('sawtooth',n,g,d);shake(o,t,len,deep,i);o.start(t+i*.0043);o.stop(off+.6)}
  }
- // one note in three is made, its neighbours are the same one a little tighter or looser
  const wire=(who,m)=>wires[who+' '+m]??=(()=>{const s=drums[who],hit=s?.hits[m],sides=who==='grand'?ring(m,32000):[s?strike({...s,click:hit[3]},hit[0],32000,hit[1],hit[2]):strike(strikes[who],440*2**((m-69)/12),32000)],b=new AudioBuffer({numberOfChannels:sides.length,length:sides[0].length,sampleRate:32000});sides.forEach((x,i)=>b.copyToChannel(x,i));return b})()
  const need=e=>drums[e.who]?[e.who,Math.min(Math.max(0,e.note|0),drums[e.who].hits.length-1)]:strikes[e.who]||e.who==='grand'?[e.who,3*Math.round(e.note/3)]:null
  const paper=filter('bandpass',3900,channel('pen',-.1,.5,master),1.1)
- // Every instrument: first what it is built of, for player c, then how it plays a note: when, how hard, which one, how long.
- // A short metal resonance above filtered noise, with longer decay for open hats.
  function cymbal(c,open){
   const out=channel(c,.3,.12,master)
   const tick=filter('highpass',5800,filter('lowpass',12400,out,-2),-2)
@@ -760,7 +690,6 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
  }
  const how={
   air:()=>(t,v)=>tone.frequency.setTargetAtTime(900+bright*v,t,5*step),
-  // the drone: a low fifth that beats slowly, and soft overtones that swell above it
   voices(c){
    const under=gain(1,channel(c,0,.25,tone)),over=gain(1,channel(c,0,.6)),bed=gain(0,under),hum=filter('lowpass',300,bed);sway(.06,110,hum.frequency);beds.push(under,over)
    const soft=gain(0,filter('lowpass',900,over,.4)),drone=[[-12,0,.3,hum,'sine'],[0,-5,.16,hum],[0,6,.16,hum],[7,-4,.12,hum],[12,-8,.05,soft,'triangle'],[19,5,.035,soft,'triangle'],[24,9,.02,soft,'triangle']].map(([n,drift,v,to,type='sawtooth'])=>{const o=osc(type,45+n,gain(v,to),drift);o.start();return [o,n]});let at=0
@@ -785,7 +714,6 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   keys(c){const to=channel(c,-.2,.26,duck),finger=skin(c);return (t,v,n,len)=>{note('sine',n,t,len+.7,.088*v,to,.012,-4,.3);note('triangle',n,t,len,.032*v,to,.012,3,.2);note('sine',n+19,t,.25+.2*v,.018*v*v,to,.007,3);note('sine',n+12,t,.45,.045*v*v,to);note('sine',n+28,t,.12,.008*v*v,to,.002);puff(t,.02,.014*v,finger)}},
   melody(c){const to=lead(c);return (t,v,n,len)=>{const o=note('triangle',n,t,len+.3,.18*v,to,.018,0,.35);shake(o,t,len,13);note('sine',n+12,t,.22,.05*v*v,to)}},
   horn(c){const to=filter('peaking',1450,channel(c,.28,.5,duck,echo),1.1,4);return (t,v,n,len)=>{const g=gain(0,to),f=filter('lowpass',700,g),o=osc('reed',n,f);len+=.12;fade(g,t,.12*v,len,Math.min(.06,len*.4),.6);f.frequency.setValueAtTime(600,t);f.frequency.linearRampToValueAtTime(1300+900*v,t+.1);f.frequency.setTargetAtTime(1150,t+.12,.25);o.detune.setValueAtTime(-24,t);o.detune.linearRampToValueAtTime(0,t+.09);shake(o,t,len,9);o.start(t);o.stop(t+len+.02);puff(t,Math.min(.25,len),.012*v,to,.03)}},
-  // how hard the hammer falls decides how bright it is, the damper falls when the note is over
   grand(c){const to=channel(c,0,.34);return (t,v,n,len)=>{const m=3*Math.round(n/3),s=ctx.createBufferSource(),x=.34*v**1.35,g=gain(x,side(Math.max(-.4,Math.min(.4,(n-62)/60)),to)),off=t+len;s.buffer=wire('grand',m);s.playbackRate.value=2**((n-m)/12);s.connect(filter('lowpass',Math.max(2.5*hz(n),600*26**v),g,.3));g.gain.setValueAtTime(x,t);g.gain.setTargetAtTime(0,off,n<45?.16:.09);s.start(t);s.stop(off+1)}},
   violin(c){const to=wood(c,c?-.22:-.3,c?.55:.6);return (t,v,n,len)=>bows(t,.052*v,n,len,to,[-12,-4,3,11],v,.1,4200,15)},
   bow(c){const to=wood(c,.05,.4),rosin=filter('bandpass',3200,to);return (t,v,n)=>{const f=filter('lowpass',900+4600*v,to,.7);f.frequency.setTargetAtTime(750,t+.01,.07);for(const [i,d] of [-9,1,10].entries())note('sawtooth',n,t+i*.003,.19,.17*v,f,.007,d);puff(t,.03,.1*v,rosin)}},
@@ -796,24 +724,20 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   timp(c){const to=big(c),soft=hide(to);return (t,v,n)=>{for(const [up,x,l] of [[0,.3,1.1],[7,.13,.8],[12,.08,.6]])note('sine',n+up,t,l,x*v,to,.004);puff(t,.03,.18*v,soft)}},
   swell(c){const to=big(c);return (t,v)=>{const s=ctx.createBufferSource(),g=gain(0,to),f=filter('highpass',4200,g),len=16*step;s.buffer=noise;s.loop=true;s.connect(f);g.gain.setValueAtTime(.0008,t);g.gain.exponentialRampToValueAtTime(.13*v,t+len);g.gain.setTargetAtTime(0,t+len,.12);s.start(t);s.stop(t+len+.8)}},
   arp(c){const spark=channel(c,.3,.4,duck,echo);return (t,v,n,len)=>{const f=filter('lowpass',800+2400*v,spark,1.4);f.frequency.setTargetAtTime(650,t,.05);note('spark',n,t,len+.035,.16*v,f,.007);note('sine',n+12,t,.085,.026*v*v,f,.003)}},
-  // the clubs' own voices: many saws side by side, a square one that glides, a short stab, a soft pluck, a squelching bass, and the long low 808 with enough overtones for small speakers
   saw(c){const to=channel(c,0,.4,duck);return (t,v,n,len)=>{const f=filter('lowpass',600+3000*v,to,.8);f.frequency.setTargetAtTime(700+1500*v,t+.02,.3);for(const [i,d] of [-11,-4,4,11].entries())note('velvet',n,t+i*.002,len+.12,.042*v,f,.018,d,.75)}},
   square(c){const to=channel(c,.12,.4,duck,echo),f=filter('lowpass',2600,to,1.2);let last=0;return (t,v,n,len)=>{for(const d of [-6,6]){const o=note('pulse',n,t,len+.06,.05*v,f,.012,d,.7);if(last&&Math.abs(last-n)<8){o.detune.setValueAtTime(d+(last-n)*100,t);o.detune.linearRampToValueAtTime(d,t+.045)}shake(o,t,len,8)}last=n}},
   stab(c){const to=channel(c,.1,.45,duck,echo);return (t,v,n,len)=>{const f=filter('lowpass',800+5200*v,to,2);f.frequency.setTargetAtTime(500,t+.01,.07);for(const d of [-9,8])note('velvet',n,t,Math.min(len,.3)+.06,.09*v,f,.004,d,.4)}},
   pluck(c){const to=channel(c,-.24,.42,duck,echo);return (t,v,n)=>{const f=filter('lowpass',700+3600*v,to,1.5);f.frequency.setTargetAtTime(420,t+.004,.055);note('triangle',n,t,.42,.2*v,f,.003);note('velvet',n,t,.3,.05*v,f,.003,4)}},
   acid(c){const to=channel(c,0,.08,duck);return (t,v,n,len)=>{const f=filter('lowpass',340,to,9);f.frequency.setValueAtTime(420+2100*v*v,t);f.frequency.setTargetAtTime(300,t+.005,.08);note('sawtooth',n,t,len*.92,.13*v,f,.004,0,.7);note('sine',n,t,len*.92,.1*v,to,.004,0,.8)}},
   boom(c){const drive=ctx.createWaveShaper(),to=channel(c,0,.03,duck);drive.oversample='2x';drive.curve=Float32Array.from({length:513},(_,i)=>Math.tanh((i/256-1)*2.4));drive.connect(to);return (t,v,n,len)=>{const o=note('sine',n,t,Math.max(.5,len*1.05),.3*v,drive,.003,0,.75);o.detune.setValueAtTime(1100,t);o.detune.exponentialRampToValueAtTime(.01,t+.05);puff(t,.01,.12*v,to)}},
-  // two strings and one bow: it slides from note to note and hardly ever stands still
   erhu(c){const to=filter('highpass',260,filter('peaking',720,filter('peaking',1450,filter('peaking',2900,channel(c,.1,.55,duck,echo),1.4,6),2.2,8),1.6,5)),hair=filter('bandpass',3100,to,.7);let last=0,until=0;return (t,v,n,len,say)=>{
    const near=last&&t-until<.2&&Math.abs(last-n)<8,g=gain(0,to),f=filter('lowpass',1500+3300*v,g,.4),o=osc('sawtooth',n,f),off=t+len*.98;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.085*v,t+Math.min(.07,len*.3));g.gain.linearRampToValueAtTime(.105*v,t+len*.6);g.gain.setTargetAtTime(0,off,.05)
    o.detune.setValueAtTime(near?(last-n)*100:-120,t);o.detune.linearRampToValueAtTime(say?0:35,t+(near?.075:.1));if(!say)o.detune.linearRampToValueAtTime(0,t+.16);shake(o,t,len*1.6,26,1);o.start(t);o.stop(off+.35);puff(t,Math.min(.5,len),.012*v,hair,.05);last=n;until=off}},
-  // hands, hips and sticks
   crack(c){const to=near(c,.06),wires_=filter('bandpass',3400,to,.6);return (t,v)=>{note('triangle',64,t,.09,.34*v,to,.001);note('sine',57,t,.11,.3*v,to,.001);puff(t,.11,.62*v,wires_,.001)}},
   gated(c){const to=channel(c,0,.75,master),wires_=filter('bandpass',2100,to,.45);return (t,v)=>{const o=note('triangle',55,t,.22,.5*v,to,.002);o.detune.setValueAtTime(500,t);o.detune.exponentialRampToValueAtTime(.01,t+.05);puff(t,.27,.7*v,wires_,.002)}},
   shaker(c){const seeds=filter('highpass',5200,filter('peaking',7600,channel(c,-.32,.16,master),1,5));return (t,v)=>{puff(t,.04+.05*v,.17*v,seeds,.018);if(v>.7)puff(t+.03,.03,.05*v,seeds,.008)}},
   guiro(c){const gourd=filter('bandpass',3100,channel(c,.36,.2,master),1.1);return (t,v)=>{const many=v>.85?12:v>.6?6:3,wide=v>.85?.0125:.0095;for(let i=0;i<many;i++)puff(t+i*wide*(1-.02*i),.009,.42*v*(.55+.45*Math.sin((i+1)/many*3)),gourd,.001)}}
  },made={}
- // what is struck and rings on: made once per third semitone, the neighbours are the same one played a little faster
  for(const [who,{place,wet,damp,bend=0,roll,wave,dry,far:away}] of Object.entries(strikes))how[who]=c=>{
   let to=channel(c,c%2?-place:place,wet,dry?tone:duck,...(away?[echo]:[]));if(wave){to=gain(.8,to);sway(wave,.2,to.gain)}
   const strum=(t,x,n,off,say,bright)=>{const m=3*Math.round(n/3),s=ctx.createBufferSource(),g=gain(x,to),up=2**((n-m)/12);s.buffer=wire(who,m);s.playbackRate.value=up;s.connect(filter('lowpass',Math.min(15000,Math.max(3*hz(n),800*15**bright)),g,.3))
@@ -832,8 +756,6 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.86*x,t+rise);g.gain.linearRampToValueAtTime(x,t+Math.max(rise+.01,(off-t)*.55));g.gain.setTargetAtTime(0,off,wheel?.02:.045);f.frequency.setValueAtTime(wide*.3,t);f.frequency.linearRampToValueAtTime(wide*(.4+.7*v),t+1.6*rise)
    for(const d of twin?[-twin/2,twin/2]:[0]){const o=ctx.createOscillator();o.setPeriodicWave(form);o.frequency.value=hz(n);o.connect(f);const from=glide?(last-n)*100:scoop*(say%2?1:.5);if(from){o.detune.setValueAtTime(d+from,t);o.detune.linearRampToValueAtTime(d,t+(slide||.075))}else o.detune.value=d;if(grace&&!say&&len>.2){o.detune.setValueAtTime(d+100*grace,t+.03);o.detune.setValueAtTime(d,t+.075)}if(deep)shake(o,t,len,deep,pace);if(wheel){const w=gain(5,o.detune);vibs[1].connect(w)}o.start(t);o.stop(off+.4)}
    if(breath){const s=ctx.createBufferSource(),b=gain(0,to);s.buffer=noise;s.loop=true;s.connect(filter('bandpass',2.1*hz(n),b,1.6));b.gain.setValueAtTime(0,t);b.gain.linearRampToValueAtTime(2.4*breath*x,t+.4*rise+.005);b.gain.setTargetAtTime(breath*x,t+rise,.08);b.gain.setTargetAtTime(0,off,.05);s.start(t,(t*.37)%.7);s.stop(off+.35)}last=n;until=off}}
- // Each bass voice follows its track's gate, pan, level and mute. Lower only
- // the upper notes by an octave, keeping fundamentals above 30 Hz.
  const lows=new Map(),tails=new Map()
  let weight=0
  function bass(x){
@@ -843,7 +765,6 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
  }
  function reinforce(c,t,n,v,len){
   if(!lows.has(c))lows.set(c,gain(weight,channel(c,0,0,master)))
-  // Crossfade the previous sub voice so sustained bass can't pile up.
   const previous=tails.get(c)
   if(previous)previous.gain.setTargetAtTime(0,t,.007)
   const out=gain(1,lows.get(c))
@@ -876,12 +797,10 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
     }
    }
   },
-  // the notes of a bar that still have to be made, a few at a time so that nothing stands still
   async ready(list,quick){let t=performance.now();for(const e of list){const n=need(e);if(n&&!wires[n.join(' ')]){wire(...n);if(!quick||performance.now()-t>12){await new Promise(done=>setTimeout(done,quick?0:30));t=performance.now()}}}},
-  // A finished recording in place of the players. It goes through the hands as the band does; what is rhythm and what is tune is then told by how high it sounds.
   record(from){const low=filter('lowshelf',170,fingers[0].warp),high=filter('highshelf',5200,low),mid=filter('peaking',900,high,.35),gate=(deep,...all)=>({setTargetAtTime:(v,t,slow)=>all.forEach(n=>n.gain.setTargetAtTime(deep*(1-v),t,slow))})
    from.connect(gain(1/.92,mid));fingers[0].beat.push(gate(-34,low,high));fingers[0].song.push(gate(-30,mid))},
-  pencil(t){for(let i=0;i<3;i++){const len=.05+.04*(rnd()+1);puff(t,len,.05+.02*rnd(),paper,len*.4);t+=len+.015}},  // the hand that draws
+  pencil(t){for(let i=0;i<3;i++){const len=.05+.04*(rnd()+1);puff(t,len,.05+.02*rnd(),paper,len*.4);t+=len+.015}},
   richness,
   makeSpace(c,at,length,depth){
    for(const {breath} of own[c]||[]){
@@ -891,20 +810,17 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
     g.setTargetAtTime(1,at+length,.13)
    }
   },
-  // The record runs down like one whose motor was switched off, tempo and pitch together, and it comes up to speed again. How far it lags behind by then it makes up for so slowly that nobody notices.
   platter(on,t=ctx.currentTime,len=rundown){
    const late=disc.delayTime,held=(len,speed)=>{let d=0;return Float32Array.from({length:129},(_,i)=>i?d+=(1-speed((i-.5)/128))*len/128:0)}
    for(const p of [late,arm.gain])p.cancelScheduledValues(t)
    if(on){const c=held(.6,x=>x**.6);late.setValueCurveAtTime(c,t,.6);late.linearRampToValueAtTime(0,t+.6+c[128]/.015);arm.gain.setValueAtTime(0,t);arm.gain.linearRampToValueAtTime(1,t+.04)}
    else{late.setValueCurveAtTime(held(len,x=>1-x),t,len);arm.gain.setValueAtTime(1,t+.7*len);arm.gain.linearRampToValueAtTime(0,t+.98*len)}
   },
-  // A hand: filter -1 dark to 1 thin, wobble, echo, and mix: up to 1 the rhythm leaves, down to -1 the tunes do.
    touch(k,{filter:f=0,wobble=0,echo:e=0,mix=0},t=ctx.currentTime){
     const h=fingers[k],to=(name,v,...ps)=>{v=+v.toPrecision(4);if(h.was[name]===v)return;h.was[name]=v;for(const p of ps)p.setTargetAtTime(v,t,.025)}
     to('dark',f<0?20000*.011**-f:20000,h.dark.frequency);to('thin',f>0?20*110**f:20,h.thin.frequency);to('deep',.0021*wobble,h.deep.gain);to('thrown',.62*e,h.thrown.gain)
     to('beat',mix>0?(1-mix)**2:1,...h.beat);to('song',mix<0?(1+mix)**2:1,...h.song)
    },
-   // The last len seconds again and again, 0 lets the music go on.
    stutter(k,len,t){const h=fingers[k];t=Math.max(t,ctx.currentTime);if(len)h.loop.delayTime.setValueAtTime(len,t);h.again.gain.setValueAtTime(+!!len,t);for(const [g,v] of [[h.into,!len],[h.dry,!len],[h.wet,!!len]])g.gain.setTargetAtTime(+v,t,.0012)},
    texture(on){texture.gain.setTargetAtTime(+on,ctx.currentTime,.035)},
   volume(v,slow=v?.065:.038,t=ctx.currentTime){
@@ -913,8 +829,6 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   }}
 }
 
-// Read every row, in order, over four bars. Local contrast controls expression,
-// ink controls tone, character variation controls space and motion controls speed.
 function sampleScore(cells,count){
  const {text,rgb}=cells
  const frames=Array.from({length:count},(_,k)=>{
@@ -937,8 +851,6 @@ function sampleScore(cells,count){
  return frames
 }
 
-// Look for attacks rather than peaks. Compare short-window energy and high
-// frequency changes with the preceding 40 ms across all channels.
 function analyseCuts(buffer){
  const data=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i))
  const hop=Math.max(1,Math.round(buffer.sampleRate*.005))
@@ -962,8 +874,6 @@ function analyseCuts(buffer){
  return {hop,power,attack,peak,length:buffer.length,rate:buffer.sampleRate}
 }
 
-// Spread cuts over the audible material. For sustained sounds with no
-// clear attack, choose a voiced window and keep the short edge fade.
 function chopPoints(analysis,count,variation=0){
  const {power,attack,peak,hop,length,rate}=analysis
  const gate=peak*.025
@@ -979,8 +889,6 @@ function chopPoints(analysis,count,variation=0){
   if(strength<peak*.045)continue
   candidates.push({i,strength})
  }
- // Keep strong transients even if two straddle the same beat. Discount
- // neighbors of chosen hits, and vary the ranking when asked to re-cut.
  while(starts.length<count){
   let hit=-1,best=0
   for(const {i,strength} of candidates){
@@ -994,7 +902,6 @@ function chopPoints(analysis,count,variation=0){
   if(hit<0)break
   starts.push(hit)
  }
- // If there are rests, split the longest remaining audible runs.
  while(starts.length<count){
   let best=-1,score=-1
   for(let i=first;i<=last;i++){
@@ -1009,7 +916,6 @@ function chopPoints(analysis,count,variation=0){
  }
  starts.sort((a,b)=>a-b)
  const cuts=starts.map(i=>Math.max(0,i*hop-Math.round(rate*.003)))
- // Very short clips can have fewer analysis windows than requested.
  if(cuts.length<count){
   const a=Math.max(0,first*hop),b=Math.min(length,(last+1)*hop)
   return Array.from({length:count},(_,i)=>Math.floor(a+(b-a)*i/count))
@@ -1029,29 +935,24 @@ function slicePicker(n){
  }
 }
 
-// The sample lives for the tab. Style changes replace the audio graph but keep the recording.
-//: decoder
-// One moment of the film: the page with its notes and loose things, the camera, the words. The recorder draws it as it happens, whoever opens a glyph record draws it once more.
-const lead=4  // seconds: what still rings when a film begins
+const lead=4
 const turnAt=({from,open,ms},gone)=>{const k=ms?between(gone/ms,0,1):1,t=k*k*(3-2*k);return {turned:t,noise:from+(open-from)*t}}
 function projector(typeset,canvas,halo){
  const W=1920,H=1080,logo=new Path2D('M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2zM3 5v2h2V5zm5 0v2h2V5zM3 9h2v2H3zm5 0h2v2H8z'),g=canvas.getContext('2d',{alpha:false}),soft=halo.getContext('2d'),fit=canvas.width/W
  const shade=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.62);shade.addColorStop(0,'#0000');shade.addColorStop(1,'#000a')
  let last=null,beat=0,power=[],drops=[],said=[],seen=[0,.05,1,.9];const cam=[[.5,.5,.2],[.5,.5,.2]]
- // Where the camera goes: from the characters out to the whole picture, and once it stands again and again to where the music is reading.
  function aim(t,{unit,gone,busy}){
   const u=t/unit,near=drops.filter(d=>d.heard),sum=near.reduce((a,d)=>a+d.loud,0),spot=sum?[near.reduce((a,d)=>a+d.x*d.loud,0)/sum,near.reduce((a,d)=>a+d.y*d.loud,0)/sum]:[.5,.5]
   if(gone)return [.5,.5,1];if(u<1.4)return [.5,.5,.2];if(busy)return u%12<9?[.5,.5,1]:[.5+.3*(spot[0]-.5),.5+.3*(spot[1]-.5),.8]
   const at=u%16;return at<5?[.5,.5,1]:at<9?[...spot,.36]:at<12?[.5,.5,.82]:[...spot,.19]
  }
- // v: the page and what it was before, how far it has turned and how much is still undecided, loose things, words, the length of a bar. clock: the time the notes are on.
  function draw(t,v,clock=t){
   const {page,things,unit}=v,dt=Math.min(.2,t-(last??t)),calm=still();last=t
   beat*=Math.exp(-8*dt);power=power.map(p=>(p||0)*Math.exp(-5*dt));drops=drops.filter(d=>clock-d.at<1.7&&d.at-clock<9)
   for(const d of drops)if(!d.heard&&d.at<=clock){d.heard=true;power[d.c]=Math.max(power[d.c]||0,d.loud);if(d.kick)beat=Math.max(beat,d.loud)}
   const goal=aim(t,v),ease=1-Math.exp(-dt/(.5*unit));goal.forEach((x,i)=>{cam[0][i]+=(x-cam[0][i])*ease;cam[1][i]+=(cam[0][i]-cam[1][i])*ease})
-  const wide=Math.min(1,cam[1][2]*(calm?1:1-.016*beat)),high=.9*wide,crop=[between(cam[1][0]-wide/2,0,1-wide),between(cam[1][1]-high/2,0,1-high),wide,high];seen=crop  // the page is 16:10, the film 16:9
-  if(things)for(let k=0;k<things.n;k++){  // each comes in its time, and every thing dances to a player of its own
+  const wide=Math.min(1,cam[1][2]*(calm?1:1-.016*beat)),high=.9*wide,crop=[between(cam[1][0]-wide/2,0,1-wide),between(cam[1][1]-high/2,0,1-high),wide,high];seen=crop
+  if(things)for(let k=0;k<things.n;k++){
    const e=calm?0:power[(k-1)%Math.max(1,power.length)]||0,s=calm?0:1,b=things.born?.[k],x=b?between((t-b[0])/b[1],0,1):things.born?0:1;things.pose[k][3]=x*x*(3-2*x);if(!k)continue
    things.pose[k]=[s*(1.6*Math.sin(t/unit*1.57+k*2.1)-(cam[1][0]-.5)*9*k/things.n),-4.5*e,1+.05*e,things.pose[k][3]];things.mid[k][2]=s*.014*Math.sin(t/unit*.785+k*1.7);things.mid[k][3]=.5*e
   }
@@ -1061,7 +962,6 @@ function projector(typeset,canvas,halo){
   if(!page.paper){g.globalCompositeOperation='lighter';g.globalAlpha=.14+.2*beat;g.drawImage(halo,0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=shade;g.fillRect(0,0,W,H)}
   words(t,v);desk(t,v,dt)
  }
- // The knobs of the band, up in the picture for as long as one of them moves. Nobody has to hold them: the model does.
  let hands=null,moved=[],near=0
  function desk(t,{desk,page,gone},dt){
   if(!desk)return;if(hands?.length!==desk.length){hands=desk.map(d=>d[1]);moved=desk.map(()=>-99)}
@@ -1073,7 +973,6 @@ function projector(typeset,canvas,halo){
    g.font='700 24px Menlo, Consolas, monospace';for(let k=0;k<16;k++){const here=k===head;g.fillStyle=here?page.paper?'#6d3fe0':'#cbb2ff':page.paper?'#1b1922':'#fff';g.globalAlpha=near*(here?1:k<head?.35+.4*on:.22);g.fillText(here?'@':k<head?'=':'·',x+k*15.5,96)}
   });g.globalAlpha=1
  }
- // The words stand low in the picture, one thought at a time; the title opens the film and signs it.
  function words(t,{say,page,gone,name}){
   const paper=page.paper,ink=paper?'#1b1922':'#fff',ground=a=>paper?`rgba(255,255,255,${a})`:`rgba(5,5,9,${a})`,now=said.at(-1),text=!gone&&t>3.6&&say?.[1]||''
   if(text!==(now?.gone?'':now?.text||'')){if(now&&!now.gone)now.gone=t;if(text)said.push({ask:say[0],text,at:t+(now?.3:0)})}
@@ -1093,23 +992,19 @@ function projector(typeset,canvas,halo){
  }
  return {draw,hit:d=>drops.push(d),page:(x,y)=>[seen[0]+x*seen[2],seen[1]+y*seen[3]]}
 }
-// What stands on the stage at second t of a glyph record. pages: its pages, set in characters again; things: its loose sheets, if it has any.
 function moment({show,name,gone},pages,things,t){
  const at=k=>show[k]?.findLast(e=>e[0]<=t)??show[k]?.[0],n=Math.max(0,show.turn.findLastIndex(e=>e[0]<=t)),[from,[p,a,b,ms]]=show.turn[n],page=pages[p]
  return {page,before:pages[show.turn[n-1]?.[1][0]]||page,...turnAt({from:a,open:b,ms},1000*(t-from)),things:at('things')?.[1]&&t>=at('things')[0]?things:null,busy:!!at('busy')?.[1],say:at('say')?.[1]||null,unit:at('unit')?.[1]||2,desk:show.desk?.[0][0]<=t?at('desk')[1]:null,name,gone:t>=gone?gone:undefined}
 }
-// Plays the tape of a glyph record on the same band, from the moment `start` on the clock of ctx.
 function replay(ctx,{bands,tape,hands=[]},from=0,later){
  const acts=hands.map((h,k)=>{const h_=hand(h,gridOf(tape)),did=new Map();return (t,start)=>h_.to(t,(at,s)=>players.forEach(all=>{let d=did.get(all);if(!d)did.set(all,d=steer(all,k,start));d(at,s)}))})
  const players=[],when_=(at,what)=>{if(later)return later(at,what);const ms=1000*(at-ctx.currentTime);ms>25?setTimeout(what,ms):what()};let i=0,begun=false
  const who=(n,at=0)=>{if(!players[n]){players[n]=band(ctx,bands[n],hands.length+1);players.forEach((p,k)=>p.volume(+(k===n),undefined,Math.max(ctx.currentTime,at)))}return players[n]}
  const notes=([,,,step,key,list])=>Object.assign(list.map(([who,from,late,loud,note,len,say])=>({who,from,step:0,late,loud,note,len,say})),{harmony:{key}})
  return {
-  // every sound that has to be made first, so that nothing stumbles later
   async ready(done=()=>{}){const all=who(0),bars=tape.filter(e=>e[2]==='bar'||e[2]==='tap'),once=[...new Map(bars.flatMap(e=>notes(e)).map(e=>[e.who+' '+(e.note>20?Math.round(e.note/3):e.note),e])).values()];for(let n=0;n<once.length;n+=4){await all.ready(once.slice(n,n+4),true);done(Math.min(1,(n+4)/once.length))}},
-  // hands over whatever is due soon
   play(start,ahead,hit){
-   if(!begun&&tape.length){begun=true;const p=who(tape[0][1]);p.volume(0,.001);p.volume(1,.002,start+from-.01)}  // what rings on from before is there from the first moment, but not earlier
+   if(!begun&&tape.length){begun=true;const p=who(tape[0][1]);p.volume(0,.001);p.volume(1,.002,start+from-.01)}
    for(const t=ctx.currentTime-start;i<tape.length&&tape[i][0]<t+ahead;i++){
     const e=tape[i],[at,n,k,...a]=e,bar=start+at,when=Math.max(ctx.currentTime,bar),all=who(n,when)
     if(k==='bar'||k==='tap'){all.bar(notes(e),bar,a[0]);for(const [,c,late,loud,,,,x,y,kick] of a[2])if(x>=0)hit({at:at+late,c,loud:Math.min(1,loud),kick,x,y})}
@@ -1123,8 +1018,6 @@ function replay(ctx,{bands,tape,hands=[]},from=0,later){
   band:n=>who(n)
  }
 }
-// The whole record as one finished recording, made before anybody hears it: a computer then only has to play it back, however slow it is. Its second 0 is second `from` of the film, also() may add
-// to it. Gives back nothing where a browser cannot do that, like Firefox; the band then plays live.
 const presses=()=>!!globalThis.OfflineAudioContext?.prototype.suspend
 async function pressed(rec,tape,first,{from,rate,also,tell=()=>{}}){
  if(!presses()||!rec.bands.length)return
@@ -1135,12 +1028,8 @@ async function pressed(rec,tape,first,{from,rate,also,tell=()=>{}}){
  feed();for(let t=3;t<long;t+=3)later(t,()=>{tell(.4+.6*t/long);feed()});later(rec.length-2.4-from,()=>all.hush(.55))
  return {sound:await ctx.startRendering(),hits:hits.sort((a,b)=>a.at-b.at),from}
 }
-// The next sixteenth of the song after second t, and how long one is.
 const gridOf=tape=>{const bars=tape.filter(e=>e[2]==='bar').map(e=>[e[0],e[3]]);let i=0;return t=>{while(i&&bars[i][0]>t)i--;while(bars[i+1]?.[0]<=t)i++;const [at,s]=bars[i]||[0,.125];return [at+Math.ceil((t-at)/s-1e-6)*s,s]}}
-// Hands what a hand does on to the band, once for every change.
 const steer=(all,k,start)=>{let cut=null,off=false;return(at,s)=>{all.touch(k,s,start+at);if(s.cut!==cut){cut=s.cut;off=false;if(cut)all.stutter(k,cut.len,start+cut.from)}if(cut?.to!=null&&!off){off=true;all.stutter(k,0,start+cut.to)}}}
-// One hand on the picture, up to five fingers: [second, finger, x, y] while a finger touches, [second, finger] when it lets go. The first bends the tone from dark to thin, and shaken it wobbles, the
-// second wobbles, the third stutters, the fourth takes voices out, the fifth throws echoes. It goes in steps of 20 ms of the film, so the same hand always does the same.
 function hand(events,grid=t=>[t,.125]){
  const f=Array.from({length:5},()=>({on:0,x:.5,y:.5,tx:.5,ty:.5,from:.5,power:0,speed:0})),state={filter:0,wobble:0,echo:0,mix:0,cut:null};let i=0,n=null,path=[]
  return {state,fingers:f,get path(){return path},
@@ -1165,7 +1054,6 @@ function hand(events,grid=t=>[t,.125]){
    }
   }}
 }
-// What the eye gets of all hands at second t: the strokes that still settle, the tone, the wobble, how many letters are gone, and which repeat it is.
 function touches(hands,t){
  const all={trail:[],filter:0,wobble:0,thin:0,cut:0}
  for(const {path,state:s} of hands){
@@ -1174,8 +1062,6 @@ function touches(hands,t){
  }
  all.trail=all.trail.slice(-24);return all
 }
-// How a record opens: the first bars of its own song once more, before the film. The quietest player sits down first, the others join in waves, one bar holds its breath, and the drums that drive it
-// wait for the drop. many: bars, 0 goes straight to the drop. Times are seconds of the film, so before the film they are negative.
 function overture({tape,bands,length},instruments,many){
  const bars=tape.filter(e=>e[2]==='bar');if(!bars.length)return {from:0,drop:0,waves:[],tape}
  const lasts=b=>(bands[b[1]].grid||16)*b[3];let i=bars.findLastIndex(b=>b[0]<=.05);if(i<0||bars[i][0]<-lasts(bars[i]))i=Math.max(0,bars.findIndex(b=>b[0]>-.05))
@@ -1189,14 +1075,12 @@ function overture({tape,bands,length},instruments,many){
  const dark=k?Array.from({length:2*k},(_,j)=>[from+j*bar/2,n,'dj',{...mood,filter:+(.2+(mood.filter-.2)*j/2/k).toFixed(3)},bar/5]):[]
  return {from,drop,bar,waves:k?waves:[],tape:[...set.map(e=>[from-1,...e.slice(1)]),...[...dark,...opening].sort((a,b)=>a[0]-b[0]),[drop-.002,n,'dj',mood,.004],...tape.filter(e=>e[0]>=drop-.001)]}
 }
-// The glyph: the record as one string of ordinary characters. It is packed, four bytes become five letters, and then a clock turns every letter: the 94 visible characters are its
-// face, the seed in front of the text decides how far each hand is turned, and with the same seed it is turned back. It hides the picture from the eye. It is not a lock, the key lies beside it.
 const face=94,first=33,hands=seed=>{let s=seed>>>0;return()=>(s=Math.imul(s,1664525)+1013904223>>>0)/2**32*face|0}
 const through=async(data,stream)=>new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer())
 async function seal(record,seed,cover){
  const zip=await through(JSON.stringify(record),new CompressionStream('gzip')),hand=hands(seed),rows=[],size=zip.length,full=new Uint8Array(Math.ceil((size+4)/4)*4);full.set([size>>>24,size>>>16&255,size>>>8&255,size&255]);full.set(zip,4)
  let row='';for(let i=0;i<full.length;i+=4){let v=(full[i]*2**24)+(full[i+1]<<16)+(full[i+2]<<8)+full[i+3],five='';for(let k=0;k<5;k++){five=String.fromCharCode(v%85)+five;v=Math.floor(v/85)}for(const c of five)row+=String.fromCharCode(first+(c.charCodeAt(0)+hand())%face);if(row.length>=120){rows.push(row);row=''}}
- return ['# Glyph record: '+String(record.name||'Untitled').replace(/\s+/g,' '),'',cover.replace(/[‘’]/g,"'"),'','Seed '+seed,'','```',...rows,row].filter((r,i)=>r||i<7).join('\n')+'\n```\n'  // plain letters only, saved as .txt: every phone can open, save and share that
+ return ['# Glyph record: '+String(record.name||'Untitled').replace(/\s+/g,' '),'',cover.replace(/[‘’]/g,"'"),'','Seed '+seed,'','```',...rows,row].filter((r,i)=>r||i<7).join('\n')+'\n```\n'
 }
 const letters=text=>{const m=/^\s*Seed (\d+)\s*$/m.exec(text);if(!m)throw Error('This is not a glyph record. It has no line with a seed.');return {seed:+m[1],body:text.slice(m.index+m[0].length).replace(/^\s*```\w*\s*$/gm,'').replace(/[^!-~]+/g,'')}}
 async function unseal(text){
@@ -1213,30 +1097,23 @@ const $=id=>document.getElementById(id),page=document.body.classList,title=docum
 const wait=ms=>new Promise(done=>setTimeout(done,ms)),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,hold=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u)
 const me={mouse:null,moved:-1e9,typed:-1e9,words:'',from:null},glyph=creature(me)
 let taken=false,line=0,next=null
-// Who signs the end, with a link to them. Without a name nobody does.
 const maker={name:'',link:''};if(maker.link){$('by').hidden=false;$('by').lastElementChild.href=maker.link}
-// Glyph talks, one line after the other. A newer line takes the place of one that is still to come.
 async function say(text,ms=0){
  const mine=++line;title.className='off';await wait(260);if(mine!==line)return
  const all=text.split(' ').filter(Boolean);title.replaceChildren(...all.flatMap((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.setProperty('--n',i);return [e,' ']}));title.className='';glyph.talk(all.length);if(ms&&!(hurry&&page.contains('story')))await Promise.race([wait(ms),new Promise(go=>next=go)])
 }
-addEventListener('pointerdown',()=>next?.())  // whoever knows the line already touches the page and goes on
+addEventListener('pointerdown',()=>next?.())
 const animate=(ms,draw)=>new Promise(done=>{const from=performance.now(),step=()=>{const u=calm?1:Math.min(1,(performance.now()-from)/ms);if(draw(u,performance.now()-from)===false||u===1)done();else requestAnimationFrame(step)};step()})
-// The answers to choose from, the first one is the obvious one. Gives back which it was.
 const answer=(...labels)=>new Promise(done=>{$('acts').replaceChildren(...labels.map((text,i)=>{const b=document.createElement('button');b.type='button';if(!i)b.id='draw';b.textContent=text;b.onclick=e=>{e.stopPropagation();page.remove('answer');done(i)};return b}));page.add('answer');$('acts').firstChild.focus({preventScroll:true})})
 const put=(cells,more)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(typeset(cells,film.width,film.height,more),0,0);halo.getContext('2d').drawImage(film,0,0,halo.width,halo.height)}
 const image=src=>new Promise((done,no)=>{const i=new Image();i.onload=()=>done(i);i.onerror=()=>no(Error('A picture in this glyph is broken.'));i.src=src})
 const whole=[0,.05,1,.9],breath=()=>new Promise(done=>setTimeout(done,12))
 
-// The welcome. It begins so close that there are only letters; one step back they are somebody. The letters around its body are the sentence itself.
 const invite='Hand me your glyph. It’s the text file you were sent.',story=[['I’m Glyph.',2000],['And I do magic with text.',3100,1],['I turn one page of letters into a film with its own song.',4200],['No video file. No sound file. Nothing up my sleeve.',4000]]
-// Who has seen a whole trick already knows what a glyph is. Glyph then greets like an old friend and comes to the point, each time in other words.
 let tricks=0;try{tricks=+localStorage.glyphTricks||0}catch{}
 const seen_=()=>{tricks++;try{localStorage.glyphTricks=tricks}catch{}},again=(...lines)=>lines[(tricks-1)%lines.length]
-// The hat falls onto its head, and the wand is there.
 const dress=()=>{if(!me.magic){me.magic=performance.now();glyph.wave()}}
 let hurry=false;const over=()=>taken||hurry
-// u: 0 is with the nose on it, 1 is where it stands
 const stand=u=>{const s=$('spot');if(u>=1){s.style.transform='';return}s.style.transform='';const b=s.getBoundingClientRect(),far=1.35*Math.hypot(innerWidth,innerHeight)/b.height,z=far**(1-u);s.style.transform=`translateY(${(innerHeight/2-(b.top+b.height/2))*(z-1)/(far-1)-.063*b.height*(z-1)}px) scale(${z})`}
 const arrive=()=>{page.remove('close');stand(1);if(me.blind){me.blind=false;me.woke=performance.now()}}
 async function hello(){
@@ -1255,10 +1132,8 @@ async function hello(){
 $('skip').onclick=e=>{e.stopPropagation();hurry=true;next?.()}
 addEventListener('keydown',e=>{if(page.contains('story')&&/^( |Enter|ArrowRight)$/.test(e.key)&&e.target.id!=='skip'){e.preventDefault();next?.()}})
 let rec,ctx,used=false
-// A big reserve for what is only played back; a hand wants to hear itself soon.
 const fresh=live=>{if(ctx&&!used)return;const old=ctx;ctx=new (window.AudioContext||webkitAudioContext)({latencyHint:live?'balanced':'playback'});used=false;if(old)setTimeout(()=>old.close(),1800)}
-if(navigator.audioSession)navigator.audioSession.type='playback'  // an iPhone plays it with its silent switch on, like a film
-// The song of a record is finished before its film begins, once with the opening and once without.
+if(navigator.audioSession)navigator.audioSession.type='playback'
 const songs=new WeakMap();let made=0
 function song(letter){
  if(!songs.has(rec))songs.set(rec,{});const mine=songs.get(rec),k=letter?'open':'plain';if(mine[k])return mine[k]
@@ -1271,7 +1146,6 @@ async function take(text){
  if(taken)return;taken=true;let cut
  try{cut=letters(text);rec=await unseal(text)}catch(e){hurry=true;page.remove('story');arrive();page.add('ask');$('prompt').value='';await say(e.message,4200);taken=false;return say(invite)}
  page.remove('ask','story');arrive();$('prompt').value='';me.words=cut.body.slice(0,900)
- // the letters fly into its belly while everything is made ready
  let eating=true;(async()=>{for(let at=0;eating;at+=14){me.typed=performance.now();glyph.feed(cut.body.slice(at,at+14),cut.body.slice(at,at+at%43));await wait(120)}})()
  dress();say(tricks?again('Ooh, a new one. Let me see.','This one tickles.','Mmm, fresh letters.'):'Thank you. Now watch closely.');const from=performance.now()
  try{
@@ -1283,7 +1157,6 @@ async function take(text){
   await magic(cut,{pages,things,opened,picture:opened?opened.cells:pages.at(-1)})
  }catch(e){eating=false;console.error(e);page.remove('gone','lit','wall','low','show');glyph.come();$('note').textContent='';await say('That did not work. '+e.message)}
 }
-// The wall: the text itself, letter by letter. Every instrument that joins the song turns a part of it back, from where it stands outwards, into the characters the picture is made of.
 function wall(cut,{opened,picture},waves,bar){
  const W=columns,H=rows,n=W*H,m=Math.max(1,waves.length),hand=hands(cut.seed),{text:end,rgb:light,paper}=picture,sealed=new Uint8Array(n),turns=new Uint8Array(n),at=new Float32Array(n),text=new Uint8Array(n),rgb=new Uint8ClampedArray(n*3),sheets=opened?opened.sheets.slice(0,Math.max(1,opened.sheets.length-1)):[],key=new Uint16Array(n),many=new Uint32Array(1025)
  for(let i=0;i<n;i++){
@@ -1292,7 +1165,7 @@ function wall(cut,{opened,picture},waves,bar){
  }
  for(let i=1;i<1025;i++)many[i]+=many[i-1]
  const wave=new Uint8Array(n),heart=Array.from({length:m},()=>[W/2,H/2,-1]);for(let i=0;i<n;i++)wave[i]=Math.min(m-1,Math.floor(many[key[i]]/n*m))
- for(let y=14;y<H-14;y+=5)for(let x=26;x<W-26;x+=7){const w=wave[y*W+x],h=heart[w];let s=-Math.hypot((x-W/2)/W*1.6,(y-H/2)/H)*4;for(let a=-10;a<=10;a+=5)for(let b=-20;b<=20;b+=10)s+=wave[(y+a)*W+x+b]===w;if(h[2]<0||s>h[2])heart[w]=[x,y,s]}  // in the thick of its letters
+ for(let y=14;y<H-14;y+=5)for(let x=26;x<W-26;x+=7){const w=wave[y*W+x],h=heart[w];let s=-Math.hypot((x-W/2)/W*1.6,(y-H/2)/H)*4;for(let a=-10;a<=10;a+=5)for(let b=-20;b<=20;b+=10)s+=wave[(y+a)*W+x+b]===w;if(h[2]<0||s>h[2])heart[w]=[x,y,s]}
  for(let i=0;i<n;i++){const [x,y]=heart[wave[i]];at[i]=(waves[wave[i]]?.at??0)+Math.hypot((i%W-x)/W*1.6,(Math.floor(i/W)-y)/H)*1.5*bar+i*7919%n/n*.5}
  const draw=t=>{
   for(let i=0;i<n;i++){
@@ -1318,10 +1191,8 @@ async function magic(cut,stage){
  await play(stage,{letter,near});song();seen_()
  if(tricks>1){page.remove('wall');put(stage.picture,{crop:whole});await talk(again('There it was, all along.','Voilà. Not so random, is it?','Still only letters. Still magic.'),2700)}else{
  await talk('It felt like you played a video.',2900)
- // the film goes back to what it was: the same letters as in the beginning, and once more the picture
  const ends=o.waves.length?o.waves.map(w=>w.at):[0],first=Math.min(...ends),last=Math.max(...ends)+2.6*(o.bar||2),turned=(ms,to)=>animate(ms,u=>{const k=soft(to?u:1-u);put(letter(first-.2+(last-first+.2)*k),{crop:near(k)})})
  say('');page.add('wall');await turned(2600,false)
- // the magician comes back in front of the letters and says what the trick was
  page.remove('gone','show');page.add('low','bow');glyph.show(true);glyph.come();me.moved=performance.now();await wait(1100)
  for(const [line,ms] of [['But all I showed you was a strip of text.',3500],['What you took for random was never random.',3600],['One thought was hiding behind it, all along.',3700],['You just saw it. And you heard it.',3000],['That is a glyph.',2300]]){me.moved=performance.now();await say(line,ms)}
  glyph.wave();glyph.leave();say('');await wait(1500);page.remove('bow');page.add('gone');await turned(2000,true);page.remove('wall');put(stage.picture,{crop:whole});await talk('Voilà.',2300)}
@@ -1340,13 +1211,11 @@ async function magic(cut,stage){
   }
  }
 }
-// The new glyph as a file: straight into a chat where the browser can do that, else into the downloads.
 async function give(){
  $('note').textContent='Writing your glyph';await breath();const n=rec.hands.length,text=await seal(rec,10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000,'I didn’t send you an audio file. I didn’t send you a video file. I sent you a paragraph of text. Play it.'),file=new File([text],(rec.name+' by Glyph, remix '+n+'.txt').replace(/[\\/:*?"<>|]+/g,' '),{type:'text/plain'});$('note').textContent=''
  if(matchMedia('(pointer: coarse)').matches&&navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('note').textContent='Saved: '+file.name;return true
 }
-// The controls while a film runs. They come with the pointer, a tap or a key and go again, and stay while it stands still.
 const bar=(()=>{
  const icons={play:'M7 4.5v15l13-7.5z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',loud:'M4 9v6h4l5 4.5v-15L8 9zM15.5 8.3v7.4a4.2 4.2 0 0 0 0-7.4zM15.5 4.6v2a6 6 0 0 1 0 10.8v2a8 8 0 0 0 0-14.8z',mute:'M4 9v6h4l5 4.5v-15L8 9zM22 9.4 20.6 8 18.5 10.100 16.400 8 15 9.400l2.100 2.100L15 13.600 16.400 15l2.100-2.100 2.100 2.100 1.400-1.400-2.100-2.100z',full:'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z',small:'M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z'}
  const face=(id,name,label)=>{$(id).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';$(id).ariaLabel=$(id).title=label},clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
@@ -1358,26 +1227,22 @@ const bar=(()=>{
  const paint=v=>{$('seek').style.setProperty('--u',100*v/$('seek').max+'%');const text=clock(v);if(text!==shown){shown=$('at').textContent=text;$('seek').ariaValueText=text+' of '+$('all').textContent}}
  $('seek').oninput=()=>{dragged=true;paint(+$('seek').value);near()};$('seek').onchange=()=>{dragged=false;if(film_)jump(+$('seek').value)}
  addEventListener('pointermove',()=>film_&&near());addEventListener('pointerdown',e=>{mouse=e.pointerType!=='touch';if(film_)near()})
- addEventListener('click',e=>{if(film_&&mouse&&!e.composedPath().some(n=>n.id==='bar'||/^(BUTTON|A|INPUT)$/.test(n.nodeName)))toggle()})  // on the picture itself
+ addEventListener('click',e=>{if(film_&&mouse&&!e.composedPath().some(n=>n.id==='bar'||/^(BUTTON|A|INPUT)$/.test(n.nodeName)))toggle()})
  addEventListener('keydown',e=>{
   if(!film_||e.ctrlKey||e.metaKey||e.altKey)return;near();const own=e.target.closest?.('button,input,a'),k=e.key.toLowerCase(),step={arrowleft:-5,arrowright:5}[k]
   if((k===' '&&!own)||k==='k')toggle();else if(step&&e.target.id!=='seek')jump(film_.now()+step);else if(k==='m')mute();else if(k==='f'&&document.fullscreenEnabled)full();else return;e.preventDefault()
  })
- // of: how long it is, now(), pause(on), and where the song is ready beforehand seek(second) and mute(on)
  return {muted:false,open(of){film_=of;still_=dragged=false;shown='';$('seek').max=of.length;$('all').textContent=clock(of.length);$('seek').disabled=$('mute').hidden=!of.seek;face('go','pause','Pause');voice();page.add('play');near()},to(t){if(dragged)return;$('seek').value=t;paint(t)},close(){film_=null;clearTimeout(timer);page.remove('play','near')}}
 })()
 const talk=async(line,ms)=>{page.remove('show');page.add('low');await say(line,ms)}
-// Plays the record. letter: it opens with its text, instrument by instrument. live: a hand is on it, and what it does comes back as a layer: its movement, and the notes it played along.
 async function play({pages,things,picture},{letter,near,live,hint=''}){
  line++;title.className='off';fresh(live);used=true;const o=overture(rec,instruments,letter?undefined:0),{from,drop}=o,old=rec.hands||[],grid=gridOf(rec.tape),late=()=>ctx.outputLatency||ctx.baseLatency||0
  let screen=projector(typeset,film,halo),ready=false,paused=false;page.add('low','lit');if(!letter){page.remove('wall');animate(1e9,(u,ms)=>{put(picture,{noise:Math.min(.12,ms/9000),time:ms/1000,crop:whole});return !ready&&!calm})}
  const whole_=await song(!!letter),tape=!whole_?replay(ctx,{...rec,tape:o.tape},letter?from:drop):live?replay(ctx,{...rec,tape:[],hands:[]}):null;await ctx.resume();if(!whole_&&rec.bands.length)await tape.ready();ready=true;if(live)await wait(1500)
- // the browser may stop the sound: another device, a call, a sleeping computer. The film waits for it, and they go on together
  const mine_=ctx,wake=()=>{if(paused)return;if(mine_.state!=='running'){mine_.resume();$('note').textContent='Tap to go on'}else if($('note').textContent==='Tap to go on')$('note').textContent=''},wakes=['pointerdown','keydown','focus'];ctx.onstatechange=wake;for(const k of wakes)addEventListener(k,wake)
  const rise=riseOf(o,letter),begin=letter?from-.6:drop-rise-.2;let start=ctx.currentTime-begin,lit=[],seen=old.map(h=>hand(h,grid)),hit=false,voice=null
  const events=[],notes=[],mine=live?touching(tape,()=>start,events,notes,screen,grid,whole_?0:old.length):null
  const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0;if(live&&whole_)tape.first().record(out);else out.connect(loud).connect(ctx.destination);loud.gain.value=+!bar.muted
- // The finished song from second t on; what sounded before goes quickly, so that it does not click.
  const sound=t=>{const at=ctx.currentTime+.06,s=ctx.createBufferSource(),e=ctx.createGain();voice?.e.gain.setTargetAtTime(0,ctx.currentTime,.01);voice?.s.stop(at);s.buffer=whole_.sound;s.connect(e).connect(out);s.start(at,Math.max(0,t-whole_.from));start=at-t;voice={s,e}}
  const seek=t=>{t=hold(t,begin,rec.length-.3);sound(t);shone=whole_.hits.findIndex(h=>h.at>=t);if(shone<0)shone=whole_.hits.length;lit=[];screen=projector(typeset,film,halo);seen=old.map(h=>hand(h,grid));hit=t>=drop}
  if(whole_)sound(begin);else riser(ctx,start+drop-rise,start+drop)
@@ -1395,11 +1260,11 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
   const t=now(),left=drop-t;if(t>rec.length)return done()
   if(left>.12){
    turn('opening');const k=hold(1-left/rise,0,1)
-   if(letter){  // the wall turns into the picture while one steps back from it, and the players sit down one after the other
+   if(letter){
     const u=hold((t-from)/(drop-rise-from),0,1),names=o.waves.filter(w=>w.at<=t+.05).map(w=>w.name);$('note').textContent=k?'':[...new Set(names)].join(', ')
     const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*columns,d.y*rows,t-d.at,d.loud]);put(u===1?picture:letter(t),{crop:near(soft(u)**1.7),hits,push:calm?0:1.7,swirl:calm?0:k,noise:.6*k*k,time:t})
    }else put(picture,{swirl:calm?0:k,noise:.12+.6*k*k,time:t-begin,crop:whole})
-  }else{  // … and there it is: the film once more, out of the text
+  }else{
    turn('film');if(t>=drop&&!hit){hit=true;$('flash').animate([{opacity:.85},{opacity:0}],{duration:700,easing:'ease-out'})}
    for(const h of seen)h.to(t);screen.draw(t,{...moment(rec,pages,things,t),touch:touches(mine?[...seen,mine.hand]:seen,t)})
   }
@@ -1407,18 +1272,15 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
  };frame()});bar.close()
  clearInterval(timer);mine?.stop();ctx.onstatechange=null;for(const k of wakes)removeEventListener(k,wake);setTimeout(()=>tape?tape.hush(.3):out.gain.setTargetAtTime(0,ctx.currentTime,.1),1);return {events,notes}
 }
-// The hand of whoever listens. A mouse has one finger: moved it plays along and bends the tone, pressed it stutters, scrolled it takes voices out. A touch screen has five.
 function touching(tape,begun,events,notes,screen,grid,layer){
  let start=begun()
  const cast=rec.bands.flatMap(b=>b.cast).concat(rec.tape.flatMap(e=>e[2]==='bar'?e[5].map(n=>n[0]):[])),voice=['koto','guzheng','sitar','kalimba','steelpan'].find(w=>cast.includes(w))||(cast.includes('thump')?'bell':'harp'),seat=Math.max(0,...rec.tape.flatMap(e=>e[2]==='bar'||e[2]==='tap'?e[5].map(n=>n[1]):[]))+1
  const mine=hand(events,grid),bars=rec.tape.filter(e=>e[2]==='bar'),fingers=new Map();let act=null,all=null,on=false,rest=0,faded=0,wheel=.5,last=-1,before=0
  const t=()=>Math.ceil(1000*(ctx.currentTime-start))/1000,spot=e=>{const r=film.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top].map((v,i)=>+hold(v/[r.width,r.height][i],0,1).toFixed(3))},put_=(k,at)=>on&&events.push([t(),k,...at||[]])
- // A tap or a click is a note, at once. Only what stays or moves takes hold of the song itself, so nobody breaks it by drumming along.
  const key=e=>e.pointerType==='touch'?e.pointerId:'press',grip=(id,at)=>{const h=fingers.get(id);if(!h||h.k!=null)return;clearTimeout(h.timer);const k=id==='press'?2:[0,1,2,3,4].find(k=>![...fingers.values()].some(o=>o.k===k));if(k!=null){h.k=k;put_(k,at||h.at)}},free=id=>{const h=fingers.get(id);if(!h)return;clearTimeout(h.timer);fingers.delete(id);if(h.k!=null)put_(h.k)}
  const moved=e=>{const at=spot(e),id=key(e),h=fingers.get(id);if(h){if(h.k==null&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>16)grip(id,at);h.at=at;if(h.k!=null)put_(h.k,at)}if(id==='press'){put_(0,at);clearTimeout(rest);rest=setTimeout(()=>put_(0),900)}}
  const down=e=>{const id=key(e),at=spot(e);free(id);fingers.set(id,{at,x:e.clientX,y:e.clientY,k:null,timer:setTimeout(()=>grip(id),210)});tapped(at,e.clientY/innerHeight)},up=e=>free(key(e))
  const scroll=e=>{e.preventDefault();wheel=hold(wheel+e.deltaY*.0011,0,1);put_(3,[.5,+wheel.toFixed(3)]);clearTimeout(faded);faded=setTimeout(()=>{put_(3);wheel=.5},800)}
- // notes along the way: always out of the chord that sounds, always on the grid, high up on the picture is high up in the song
  function note(at,s,aim,loud,len,x,y,seen=at){
   const bar=bars.findLast(b=>b[0]<=at+.01)||bars[0];if(!bar)return;const tones=[...new Set(bar[5].filter(n=>n[1]>=0&&n[4]>20&&!/^(Bass|Kick)$/.test(instruments[n[0]]?.[1])).map(n=>(Math.round(n[4])%12+12)%12))];if(!tones.length)return
   const near=Array.from({length:44},(_,i)=>50+i).filter(n=>tones.includes(n%12)).sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),n=near[0]===before&&near[1]?near[1]:near[0],one=[+at.toFixed(4),bar[1],'tap',s,bar[4],[[voice,seat,0,loud,n,len,0,x,y,0]]];before=n
@@ -1428,17 +1290,15 @@ function touching(tape,begun,events,notes,screen,grid,layer){
   const now=ctx.currentTime-start,[at,s]=grid(now+.03),h=mine.fingers[0];if(at<=last+.01)return;last=at;if(!h.on||h.speed<.12||h.speed<.75&&Math.round(at/s)%2)return
   note(at,s,88-32*h.y,+(.3+.4*Math.min(1,h.speed/1.8)).toFixed(2),2,...screen.page(h.x,h.y).map(v=>+v.toFixed(3)))
  }
- // on the nearest half step, which is so fine that nobody waits for it: a little late sounds at once
  function tapped([x,y],high){
   if(!on||!all)return;const now=ctx.currentTime-start,[next,s]=grid(now),half=s/2,ahead=now<=next-half?next-half:next,at=now-(ahead-half)<.05?ahead-half:ahead
   note(at,s,90-34*high,.85,3,...screen.page(x,y).map(v=>+v.toFixed(3)),Math.max(at,now))
  }
- tape.first().ready(Array.from({length:16},(_,i)=>({who:voice,note:48+3*i})),true)  // no tap has to wait until its sound is made
+ tape.first().ready(Array.from({length:16},(_,i)=>({who:voice,note:48+3*i})),true)
  const beat=setInterval(()=>{start=begun();const b=tape.now();if(!b)return;if(b!==all){all=b;act=steer(b,layer,start)}mine.to(ctx.currentTime-start,act);if(on)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll]]
  for(const [k,f] of listen)addEventListener(k,f,{passive:false});document.body.style.touchAction='none'
  return {hand:mine,go:()=>on=true,stop(){on=false;clearInterval(beat);clearTimeout(rest);clearTimeout(faded);for(const k of new Set(events.map(e=>e[1])))events.push([+rec.length.toFixed(3),k]);for(const [k,f] of listen)removeEventListener(k,f);document.body.style.touchAction=''}}
 }
-// The clock is wound up: it ticks faster and faster, the wind rises, and on the first beat of the song everything falls into place.
 function riser(ctx,from,to){
  const out=ctx.createGain(),noise=ctx.createBufferSource(),b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0),env=(v,t,up,down)=>{const e=ctx.createGain();e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(v,t+up);e.gain.exponentialRampToValueAtTime(.0001,t+up+down);e.connect(out);return e}
  out.gain.value=.55;out.connect(ctx.destination);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise.buffer=b;noise.loop=true
