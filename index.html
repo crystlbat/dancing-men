@@ -11,7 +11,11 @@
 #glyph{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}.gone #glyph{opacity:0}
 main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}
 #spot{height:clamp(120px,30vh,270px);width:min(70%,300px);cursor:pointer}.close #spot{pointer-events:none}#glyph{opacity:1}.close #glyph{opacity:.62}.close h1{text-shadow:0 0 26px #050509,0 0 26px #050509,0 0 70px #050509,0 0 6px #050509}
-#skip{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50%;padding:9px 18px;border-radius:99px;background:#15141dcc;color:#d9d4e8;font-size:14px;opacity:0;visibility:hidden;transition:.4s}#by{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;padding:8px 16px;border-radius:99px;background:#15141dcc;color:#e4d8ff;font-size:14px;visibility:hidden;white-space:nowrap}#by:focus-visible{outline:2px solid #ba9aff}.signed.low #by[href]{visibility:visible}.signed.show #by[href]{visibility:hidden}.signed #note{bottom:64px}.signed.low main{padding-bottom:max(12vh,104px)}#mark{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;translate:-50%;margin:0;padding:6px 15px;border-radius:99px;background:#15141dcc;color:#e4d8ff;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.show #mark{opacity:0}.story #skip{opacity:1;visibility:visible}.gone #spot{display:none}.bow #stage{filter:brightness(.55)}#stage{filter:brightness(1);transition:opacity 1.3s,filter .8s}
+#skip{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50%;padding:9px 18px;border-radius:99px;background:#15141dcc;color:#d9d4e8;font-size:14px;opacity:0;visibility:hidden;transition:.4s}#by{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;margin:0;padding:9px 18px;border-radius:22px;background:#15141dcc;color:#e4d8ff;font-size:14px;width:max-content;max-width:92vw;text-align:center;text-wrap:balance;visibility:hidden}#by a{color:#fff;font-weight:600}#by a:focus-visible{outline:2px solid #ba9aff;outline-offset:2px}.signed.low #by{visibility:visible}.signed #note{bottom:84px}.signed.low main{padding-bottom:max(13vh,124px)}#bar{position:fixed;z-index:2;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 10px;display:flex;align-items:center;gap:6px;width:min(620px,94vw);padding:5px 8px;border-radius:18px;background:#15141dd9;box-shadow:inset 0 0 0 1px #ffffff24,0 18px 60px #000a;backdrop-filter:blur(18px);font-size:13px;font-variant-numeric:tabular-nums;color:#d9d4e8;opacity:0;visibility:hidden;transition:.25s}
+.play.near #bar{opacity:1;visibility:visible;translate:-50% 0}#bar button{flex:none;width:44px;height:44px;padding:11px;border-radius:12px;background:none}#bar button:hover{background:#ffffff1f}#bar svg{display:block;width:22px;height:22px;fill:#fff}#bar [hidden]{display:none}
+#seek{flex:1;min-width:0;height:44px;margin:0 6px;appearance:none;cursor:pointer;background:linear-gradient(90deg,#c9b0ff var(--u,0%),#ffffff40 0) center/100% 4px no-repeat}#seek:disabled{cursor:default}#seek:focus-visible{outline:2px solid #ba9aff;border-radius:10px}#seek::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#fff}#seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}#seek::-moz-range-track{background:none}#seek:disabled::-webkit-slider-thumb{opacity:0}#seek:disabled::-moz-range-thumb{opacity:0}
+.play #note{bottom:86px}.play.low main{padding-bottom:max(13vh,128px)}.signed.play #by{visibility:hidden}
+#mark{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;translate:-50%;margin:0;padding:6px 15px;border-radius:99px;background:#15141dcc;color:#e4d8ff;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.show #mark{opacity:0}.show.near #mark{opacity:1}.story #skip{opacity:1;visibility:visible}.gone #spot{display:none}.bow #stage{filter:brightness(.55)}#stage{filter:brightness(1);transition:opacity 1.3s,filter .8s}
 h1{margin:0;min-height:1.1em;max-width:min(94vw,21em);font:800 clamp(28px,4.7vw,58px)/1.1 var(--title);letter-spacing:-.045em;text-wrap:balance;text-shadow:0 0 44px #050509,0 0 16px #050509;transition:opacity .25s}
 h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(var(--n)*85ms) cubic-bezier(.2,.9,.3,1.2) forwards}@keyframes come{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
 #give{display:flex;align-items:center;gap:6px;width:min(560px,92vw);padding:7px;border-radius:18px;background:#15141dcc;box-shadow:inset 0 0 0 1px #ffffff24,0 18px 60px #000a;opacity:0;visibility:hidden;translate:0 10px;transition:.4s}
@@ -21,16 +25,17 @@ h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(
 #give input{position:absolute;inset:0;opacity:0;cursor:pointer}:is(#give label:focus-within,button:focus-visible){outline:2px solid #ba9aff;outline-offset:2px}
 #acts{display:none;gap:10px;flex-wrap:wrap;justify-content:center}.answer #acts{display:flex}#acts button{border-radius:99px;padding:14px 26px;font-size:17px;background:#15141dcc}#acts button:hover{background:#2b2838}#acts button:first-child{padding:14px 34px;background:#fff;color:#14121b;font-size:18px}#acts button:first-child:hover{background:#e4d8ff}
 #note{position:fixed;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));margin:0;color:#c9c4d8;font-size:14px;font-variant-numeric:tabular-nums;text-align:center;text-shadow:0 0 12px #050509}
-.low main{justify-content:flex-end;padding-bottom:max(7vh,56px);background:linear-gradient(#0000 55%,#050509d9)}.show main{visibility:hidden}.show{cursor:none}
+.low main{justify-content:flex-end;padding-bottom:max(7vh,56px);background:linear-gradient(#0000 55%,#050509d9)}.show main{visibility:hidden}.show{cursor:none}.show.near{cursor:auto}
 @media(prefers-reduced-motion:reduce){h1 span{animation:none;opacity:1}#stage,#give{transition:none}}
 </style></head>
 <body>
 <div id="stage"><canvas width="240" height="135" aria-hidden="true"></canvas><canvas width="1920" height="1080" role="img" aria-label="The picture in this glyph record"></canvas></div>
 <canvas id="glyph" aria-hidden="true"></canvas>
 <main><div id="spot" aria-hidden="true"></div><h1 aria-live="polite"></h1>
-<form id="give"><textarea id="prompt" rows="1" aria-label="Glyph record" placeholder="Paste or drop the text" spellcheck="false"></textarea><label>Choose file<input id="file" type="file" accept=".md,.txt,text/markdown,text/plain"></label></form>
+<form id="give"><textarea id="prompt" rows="1" aria-label="Glyph record" placeholder="Paste or drop the text" spellcheck="false"></textarea><label>Choose file<input id="file" type="file"></label></form>
 <div id="acts"></div></main>
-<a id="by" target="_blank" rel="noopener"></a><button id="skip" type="button">I have a glyph</button>
+<p id="by" hidden>For further details, <a target="_blank" rel="noopener">contact me</a>. Thank you very much for asking.</p><button id="skip" type="button">I have a glyph</button>
+<div id="bar" role="group" aria-label="Player"><button id="go" type="button"></button><span id="at">0:00</span><input id="seek" type="range" min="0" step="0.1" aria-label="Position in the film"><span id="all">0:00</span><button id="mute" type="button"></button><button id="full" type="button"></button></div>
 <p id="mark">Made with Glyph Engine™</p><p id="note" role="status"></p><div id="flash"></div>
 <script type="module">
 const {ascii,cellW,cellH,drop,font}=(()=>{
@@ -873,6 +878,9 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   },
   // the notes of a bar that still have to be made, a few at a time so that nothing stands still
   async ready(list,quick){let t=performance.now();for(const e of list){const n=need(e);if(n&&!wires[n.join(' ')]){wire(...n);if(!quick||performance.now()-t>12){await new Promise(done=>setTimeout(done,quick?0:30));t=performance.now()}}}},
+  // A finished recording in place of the players. It goes through the hands as the band does; what is rhythm and what is tune is then told by how high it sounds.
+  record(from){const low=filter('lowshelf',170,fingers[0].warp),high=filter('highshelf',5200,low),mid=filter('peaking',900,high,.35),gate=(deep,...all)=>({setTargetAtTime:(v,t,slow)=>all.forEach(n=>n.gain.setTargetAtTime(deep*(1-v),t,slow))})
+   from.connect(gain(1/.92,mid));fingers[0].beat.push(gate(-34,low,high));fingers[0].song.push(gate(-30,mid))},
   pencil(t){for(let i=0;i<3;i++){const len=.05+.04*(rnd()+1);puff(t,len,.05+.02*rnd(),paper,len*.4);t+=len+.015}},  // the hand that draws
   richness,
   makeSpace(c,at,length,depth){
@@ -1188,7 +1196,7 @@ const through=async(data,stream)=>new Uint8Array(await new Response(new Blob([da
 async function seal(record,seed,cover){
  const zip=await through(JSON.stringify(record),new CompressionStream('gzip')),hand=hands(seed),rows=[],size=zip.length,full=new Uint8Array(Math.ceil((size+4)/4)*4);full.set([size>>>24,size>>>16&255,size>>>8&255,size&255]);full.set(zip,4)
  let row='';for(let i=0;i<full.length;i+=4){let v=(full[i]*2**24)+(full[i+1]<<16)+(full[i+2]<<8)+full[i+3],five='';for(let k=0;k<5;k++){five=String.fromCharCode(v%85)+five;v=Math.floor(v/85)}for(const c of five)row+=String.fromCharCode(first+(c.charCodeAt(0)+hand())%face);if(row.length>=120){rows.push(row);row=''}}
- return ['# Glyph record: '+String(record.name||'Untitled').replace(/\s+/g,' '),'',cover,'','Seed '+seed,'','```',...rows,row].filter((r,i)=>r||i<7).join('\n')+'\n```\n'  // Markdown, so that it also looks like something in a chat or an editor
+ return ['# Glyph record: '+String(record.name||'Untitled').replace(/\s+/g,' '),'',cover.replace(/[‘’]/g,"'"),'','Seed '+seed,'','```',...rows,row].filter((r,i)=>r||i<7).join('\n')+'\n```\n'  // plain letters only, saved as .txt: every phone can open, save and share that
 }
 const letters=text=>{const m=/^\s*Seed (\d+)\s*$/m.exec(text);if(!m)throw Error('This is not a glyph record. It has no line with a seed.');return {seed:+m[1],body:text.slice(m.index+m[0].length).replace(/^\s*```\w*\s*$/gm,'').replace(/[^!-~]+/g,'')}}
 async function unseal(text){
@@ -1206,7 +1214,7 @@ const wait=ms=>new Promise(done=>setTimeout(done,ms)),calm=matchMedia('(prefers-
 const me={mouse:null,moved:-1e9,typed:-1e9,words:'',from:null},glyph=creature(me)
 let taken=false,line=0,next=null
 // Who signs the end, with a link to them. Without a name nobody does.
-const maker={name:'',link:''};if(maker.link){$('by').href=maker.link;$('by').textContent='Find '+maker.name+' on LinkedIn'}
+const maker={name:'',link:''};if(maker.link){$('by').hidden=false;$('by').lastElementChild.href=maker.link}
 // Glyph talks, one line after the other. A newer line takes the place of one that is still to come.
 async function say(text,ms=0){
  const mine=++line;title.className='off';await wait(260);if(mine!==line)return
@@ -1222,6 +1230,9 @@ const whole=[0,.05,1,.9],breath=()=>new Promise(done=>setTimeout(done,12))
 
 // The welcome. It begins so close that there are only letters; one step back they are somebody. The letters around its body are the sentence itself.
 const invite='Hand me your glyph. It’s the text file you were sent.',story=[['I’m Glyph.',2000],['And I do magic with text.',3100,1],['I turn one page of letters into a film with its own song.',4200],['No video file. No sound file. Nothing up my sleeve.',4000]]
+// Who has seen a whole trick already knows what a glyph is. Glyph then greets like an old friend and comes to the point, each time in other words.
+let tricks=0;try{tricks=+localStorage.glyphTricks||0}catch{}
+const seen_=()=>{tricks++;try{localStorage.glyphTricks=tricks}catch{}},again=(...lines)=>lines[(tricks-1)%lines.length]
 // The hat falls onto its head, and the wand is there.
 const dress=()=>{if(!me.magic){me.magic=performance.now();glyph.wave()}}
 let hurry=false;const over=()=>taken||hurry
@@ -1239,20 +1250,20 @@ async function hello(){
  arrive()
  if(!met)for(const [line,ms,hat] of story){if(over())break;me.moved=performance.now();if(hat)setTimeout(dress,500);await say(line,ms)}
  dress(); me.moved=performance.now()
- page.remove('story');if(taken)return;await say(met&&!hurry?'Back for another trick? Hand me your glyph.':invite,500);if(taken)return;page.add('ask');if(matchMedia('(hover: hover)').matches)$('prompt').focus()
+ page.remove('story');if(taken)return;await say(tricks?again('Hey, you’re back. Let’s do another one.','There you are. What have you got for me?','One more? I was hoping you’d say that.'):met&&!hurry?'Welcome back. Hand me your glyph.':invite,500);if(taken)return;page.add('ask');if(matchMedia('(hover: hover)').matches)$('prompt').focus()
 }
 $('skip').onclick=e=>{e.stopPropagation();hurry=true;next?.()}
 addEventListener('keydown',e=>{if(page.contains('story')&&/^( |Enter|ArrowRight)$/.test(e.key)&&e.target.id!=='skip'){e.preventDefault();next?.()}})
 let rec,ctx,used=false
-// A big reserve for what is only played back; a hand wants to hear itself soon, on a slow computer it has to wait for that.
-const fresh=live=>{if(ctx&&!used)return;const old=ctx;ctx=new (window.AudioContext||webkitAudioContext)({latencyHint:live&&!heavy?'balanced':'playback'});used=false;if(old)setTimeout(()=>old.close(),1800)}
+// A big reserve for what is only played back; a hand wants to hear itself soon.
+const fresh=live=>{if(ctx&&!used)return;const old=ctx;ctx=new (window.AudioContext||webkitAudioContext)({latencyHint:live?'balanced':'playback'});used=false;if(old)setTimeout(()=>old.close(),1800)}
 if(navigator.audioSession)navigator.audioSession.type='playback'  // an iPhone plays it with its silent switch on, like a film
 // The song of a record is finished before its film begins, once with the opening and once without.
-const songs=new WeakMap();let heavy=false,made=0
+const songs=new WeakMap();let made=0
 function song(letter){
  if(!songs.has(rec))songs.set(rec,{});const mine=songs.get(rec),k=letter?'open':'plain';if(mine[k])return mine[k]
- const o=overture(rec,instruments,letter?undefined:0),rise=riseOf(o,letter),from=letter?o.from-.6:o.drop-rise-.2,begun=performance.now();made=0
- return mine[k]=pressed(rec,o.tape,letter?o.from:o.drop,{from,rate:Math.min(48000,ctx.sampleRate),also:(c,start)=>riser(c,start+o.drop-rise,start+o.drop),tell:k=>made=k}).then(s=>{made=1;heavy=performance.now()-begun>350*rec.length;return s},e=>{made=1;console.error(e)})
+ const o=overture(rec,instruments,letter?undefined:0),rise=riseOf(o,letter),from=letter?o.from-.6:o.drop-rise-.2;made=0
+ return mine[k]=pressed(rec,o.tape,letter?o.from:o.drop,{from,rate:Math.min(48000,ctx.sampleRate),also:(c,start)=>riser(c,start+o.drop-rise,start+o.drop),tell:k=>made=k}).then(s=>{made=1;return s},e=>{made=1;console.error(e)})
 }
 const riseOf=(o,letter)=>letter?Math.min(3.4,o.bar||3.4):3.4
 const count=(k,what)=>$('note').textContent=what+' '+Math.round(100*k)+'%'
@@ -1262,7 +1273,7 @@ async function take(text){
  page.remove('ask','story');arrive();$('prompt').value='';me.words=cut.body.slice(0,900)
  // the letters fly into its belly while everything is made ready
  let eating=true;(async()=>{for(let at=0;eating;at+=14){me.typed=performance.now();glyph.feed(cut.body.slice(at,at+14),cut.body.slice(at,at+at%43));await wait(120)}})()
- dress();say('Thank you. Now watch closely.');const from=performance.now()
+ dress();say(tricks?again('Ooh, a new one. Let me see.','This one tickles.','Mmm, fresh letters.'):'Thank you. Now watch closely.');const from=performance.now()
  try{
   fresh();const opened=rec.string?unfold(rec.string):null,pages=[]
   for(const [i,p] of rec.pages.entries()){pages.push(p.words?written(p.words,p.paper):p.string?opened.cells:fromImage(await image(p.image),rec.style,p.W,p.H));count((i+1)/rec.pages.length*.5,'Reading the letters');await breath()}
@@ -1297,89 +1308,133 @@ function wall(cut,{opened,picture},waves,bar){
 }
 const spoken=s=>s<50?Math.max(10,Math.round(s/10)*10)+' second':s<90?'one minute':Math.round(s/60)+' minute'
 async function magic(cut,stage){
- glyph.wave();glyph.leave();await wait(700);say('');await wait(900);page.add('gone','wall','lit');$('note').textContent='Seed '+cut.seed+', '+cut.body.length.toLocaleString('en')+' letters'
+ glyph.wave();glyph.leave();await wait(700);say('');await wait(900);page.add('gone','wall','lit');$('note').textContent=''
  const o=overture(rec,instruments),letter=wall(cut,stage,o.waves,o.bar||2),still=letter(-1e9),n=rec.hands?.length||0,born=performance.now(),near=(k=0)=>{const w=.078+.012*Math.sin((performance.now()-born)/3800),z=w+(1-w)*k,[x,y]=letter.eye;return [hold(x+(.5-x)*k-z/2,0,1-z),hold(y+(.5-y)*k-.45*z,0,1-.9*z),z,.9*z]}
  let reading=true;const drift=animate(1e9,()=>{put(still,{crop:near()});return reading&&!calm})
- await wait(1100);const about=rec.name&&rec.name.length<40?'“'+rec.name+'”':'something'
- await say('You didn’t get a video. You didn’t get a song.',3500);await say('You got text. These '+cut.body.length.toLocaleString('en')+' letters are all there is.',4300);await say('An AI was asked to imagine '+about+'. Its thought is hidden in here.',4600)
+ await wait(1100); if(tricks)await say(again('Looks random again, doesn’t it?','Random letters? You know better by now.','Somewhere in here, a thought is hiding.'),3200);else{await say('You didn’t get a video. You didn’t get a song.',3500);await say('You got letters. And they look completely random.',3700);await say('But behind all that randomness, one clear thought is hiding.',4400)}
  if(n)await say((n>1?n+' people have':'Somebody has')+' already put a hand on it.',2800)
  if(made<1&&presses()){say('One moment. I’m warming up my wand.');while(made<1){count(made,'Warming up');await wait(200)}$('note').textContent=''}
- say('Say the magic word, and I’ll let it out.');await wait(900);await answer('Abracadabra');reading=false;await drift;$('note').textContent=''
- await play(stage,{letter,near});await talk('It felt like you played a video.',2900)
+ say(tricks?'You know the magic word.':'Say the magic word, and I’ll let it out.');await wait(900);await answer('Abracadabra');reading=false;await drift;$('note').textContent=''
+ await play(stage,{letter,near});song();seen_()
+ if(tricks>1){page.remove('wall');put(stage.picture,{crop:whole});await talk(again('There it was, all along.','Voilà. Not so random, is it?','Still only letters. Still magic.'),2700)}else{
+ await talk('It felt like you played a video.',2900)
  // the film goes back to what it was: the same letters as in the beginning, and once more the picture
  const ends=o.waves.length?o.waves.map(w=>w.at):[0],first=Math.min(...ends),last=Math.max(...ends)+2.6*(o.bar||2),turned=(ms,to)=>animate(ms,u=>{const k=soft(to?u:1-u);put(letter(first-.2+(last-first+.2)*k),{crop:near(k)})})
  say('');page.add('wall');await turned(2600,false)
  // the magician comes back in front of the letters and says what the trick was
  page.remove('gone','show');page.add('low','bow');glyph.show(true);glyph.come();me.moved=performance.now();await wait(1100)
- for(const [line,ms] of [['But all I showed you was a strip of text.',3500],['An AI had a thought, and it can only write.',3500],['You just saw that thought. And you heard it.',3700],['That is a glyph.',2300]]){me.moved=performance.now();await say(line,ms)}
- glyph.wave();glyph.leave();say('');await wait(1500);page.remove('bow');page.add('gone');await turned(2000,true);page.remove('wall');put(stage.picture,{crop:whole});await talk('Voilà.',2300)
+ for(const [line,ms] of [['But all I showed you was a strip of text.',3500],['What you took for random was never random.',3600],['One thought was hiding behind it, all along.',3700],['You just saw it. And you heard it.',3000],['That is a glyph.',2300]]){me.moved=performance.now();await say(line,ms)}
+ glyph.wave();glyph.leave();say('');await wait(1500);page.remove('bow');page.add('gone');await turned(2000,true);page.remove('wall');put(stage.picture,{crop:whole});await talk('Voilà.',2300)}
  if(maker.name){page.add('signed');await say('Made by '+maker.name+'.',3000)}
  for(let mine=false;;){
-  if(!mine){say('Now you’re the magician. Remix it once, and pass it on.');const what=await answer('Remix it','Once more','Another glyph');if(what===2)return location.reload();if(what===1){await play(stage,{});continue}}
-  const old=mine?mine.of:rec,touch=matchMedia('(pointer: coarse)').matches;rec=old;page.add('low');say(touch?'Use one finger, then two, up to five.':'Move, press, scroll, shake it.');const layer=await play(stage,{live:true,hint:touch?'One finger plays along, two wobble, three stutter, four take voices out, five echo':'Move to play along, press to stutter, scroll to take voices out, shake to wobble'})
-  rec={...old,hands:[...old.hands||[],layer.events],tape:[...old.tape,...layer.notes].sort((a,b)=>a[0]-b[0])};mine={of:old}
-  await talk(layer.events.length?'That is your stamp on it.':'You didn’t touch it.',2500)
+  if(!mine){say(tricks>1?'Your turn. Remix it, or hand me another one.':'Now you’re the magician. Remix it once, and pass it on.');const what=await answer('Remix it','Once more','Another glyph');if(what===2)return location.reload();if(what===1){await play(stage,{});continue}}
+  const old=mine?mine.of:rec,touch=matchMedia('(pointer: coarse)').matches;rec=old;page.add('low');say(touch?'Tap along. You can’t play a wrong note.':'Click along. You can’t play a wrong note.');const layer=await play(stage,{live:true,hint:touch?'Tap for notes. Drag to bend the sound. Hold more fingers for effects':'Click for notes. Move to play along, hold to stutter, scroll to take voices out'})
+  const touched=layer.events.length+layer.notes.length;rec={...old,hands:[...old.hands||[],layer.events],tape:[...old.tape,...layer.notes].sort((a,b)=>a[0]-b[0])};mine={of:old}
+  await talk(touched?'That is your stamp on it.':'You didn’t touch it.',2500)
   let kept=false;for(;;){
-   if(!kept)say(layer.events.length?'This glyph exists only once. Pass it on.':'Try it again?');else say('Glyphing. A new way to experience inspiration.')
-   const what=kept?['Pass it on','Hear it','Another glyph']:layer.events.length?['Pass it on','Hear it','Do it again']:['Do it again','Another glyph'],a=what[await answer(...what)]
+   if(!kept)say(touched?'This glyph exists only once. Pass it on.':'Try it again?');else say('Glyphing. A new way to experience inspiration.')
+   const what=kept?['Pass it on','Hear it','Another glyph']:touched?['Pass it on','Hear it','Do it again']:['Do it again','Another glyph'],a=what[await answer(...what)]
    if(a==='Another glyph')return location.reload();if(a==='Do it again')break
    if(a==='Hear it'){await play(stage,{});continue}
-   const first=!kept;kept=await give();if(first&&kept)for(const [line,ms] of [['Everything is a game of perspective.',2700],['What you see is what you are hearing.',2900],['What you hear is what is being written.',2900],['And what is written is just random.',2700]])await say(line,ms)
+   const first=!kept;kept=await give();if(first&&kept)for(const [line,ms] of [['Everything is a game of perspective.',2700],['What you see is what you are hearing.',2900],['What you hear is what is being written.',2900],['And what looks random never was.',2900]])await say(line,ms)
   }
  }
 }
 // The new glyph as a file: straight into a chat where the browser can do that, else into the downloads.
 async function give(){
- $('note').textContent='Writing your glyph';await breath();const n=rec.hands.length,text=await seal(rec,10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000,'I didn’t send you an audio file. I didn’t send you a video file. I sent you a paragraph of text. Play it.'),file=new File([text],(rec.name+' by Glyph, remix '+n+'.md').replace(/[\\/:*?"<>|]+/g,' '),{type:'text/markdown'});$('note').textContent=''
- const plain=new File([text],file.name.replace(/md$/,'txt'),{type:'text/plain'}),out=[file,plain].find(f=>navigator.canShare?.({files:[f]}))  // not every phone shares .md
- if(matchMedia('(pointer: coarse)').matches&&out)try{await navigator.share({files:[out]});return true}catch(e){if(e.name==='AbortError')return false}
+ $('note').textContent='Writing your glyph';await breath();const n=rec.hands.length,text=await seal(rec,10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000,'I didn’t send you an audio file. I didn’t send you a video file. I sent you a paragraph of text. Play it.'),file=new File([text],(rec.name+' by Glyph, remix '+n+'.txt').replace(/[\\/:*?"<>|]+/g,' '),{type:'text/plain'});$('note').textContent=''
+ if(matchMedia('(pointer: coarse)').matches&&navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('note').textContent='Saved: '+file.name;return true
 }
+// The controls while a film runs. They come with the pointer, a tap or a key and go again, and stay while it stands still.
+const bar=(()=>{
+ const icons={play:'M7 4.5v15l13-7.5z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',loud:'M4 9v6h4l5 4.5v-15L8 9zM15.5 8.3v7.4a4.2 4.2 0 0 0 0-7.4zM15.5 4.6v2a6 6 0 0 1 0 10.8v2a8 8 0 0 0 0-14.8z',mute:'M4 9v6h4l5 4.5v-15L8 9zM22 9.4 20.6 8 18.5 10.100 16.400 8 15 9.400l2.100 2.100L15 13.600 16.400 15l2.100-2.100 2.100 2.100 1.400-1.400-2.100-2.100z',full:'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z',small:'M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z'}
+ const face=(id,name,label)=>{$(id).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';$(id).ariaLabel=$(id).title=label},clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+ let film_=null,timer=0,still_=false,mouse=true,dragged=false,shown=''
+ const near=()=>{page.add('near');clearTimeout(timer);timer=setTimeout(()=>{if(still_||dragged||$('bar').matches(':hover')||$('bar').querySelector(':focus-visible'))return near();page.remove('near')},2600)}
+ const toggle=()=>{still_=!still_;film_.pause(still_);face('go',still_?'play':'pause',still_?'Play':'Pause');near()},jump=to=>{film_.seek?.(to);near()},mute=()=>{if(!film_.seek)return;bar.muted=!bar.muted;film_.mute(bar.muted);voice();near()},voice=()=>face('mute',bar.muted?'mute':'loud',bar.muted?'Sound on':'Sound off')
+ const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}),frame=()=>face('full',document.fullscreenElement?'small':'full',document.fullscreenElement?'Leave full screen':'Full screen')
+ $('go').onclick=toggle;$('mute').onclick=mute;$('full').onclick=full;$('full').hidden=!document.fullscreenEnabled;addEventListener('fullscreenchange',frame);frame()
+ const paint=v=>{$('seek').style.setProperty('--u',100*v/$('seek').max+'%');const text=clock(v);if(text!==shown){shown=$('at').textContent=text;$('seek').ariaValueText=text+' of '+$('all').textContent}}
+ $('seek').oninput=()=>{dragged=true;paint(+$('seek').value);near()};$('seek').onchange=()=>{dragged=false;if(film_)jump(+$('seek').value)}
+ addEventListener('pointermove',()=>film_&&near());addEventListener('pointerdown',e=>{mouse=e.pointerType!=='touch';if(film_)near()})
+ addEventListener('click',e=>{if(film_&&mouse&&!e.composedPath().some(n=>n.id==='bar'||/^(BUTTON|A|INPUT)$/.test(n.nodeName)))toggle()})  // on the picture itself
+ addEventListener('keydown',e=>{
+  if(!film_||e.ctrlKey||e.metaKey||e.altKey)return;near();const own=e.target.closest?.('button,input,a'),k=e.key.toLowerCase(),step={arrowleft:-5,arrowright:5}[k]
+  if((k===' '&&!own)||k==='k')toggle();else if(step&&e.target.id!=='seek')jump(film_.now()+step);else if(k==='m')mute();else if(k==='f'&&document.fullscreenEnabled)full();else return;e.preventDefault()
+ })
+ // of: how long it is, now(), pause(on), and where the song is ready beforehand seek(second) and mute(on)
+ return {muted:false,open(of){film_=of;still_=dragged=false;shown='';$('seek').max=of.length;$('all').textContent=clock(of.length);$('seek').disabled=$('mute').hidden=!of.seek;face('go','pause','Pause');voice();page.add('play');near()},to(t){if(dragged)return;$('seek').value=t;paint(t)},close(){film_=null;clearTimeout(timer);page.remove('play','near')}}
+})()
 const talk=async(line,ms)=>{page.remove('show');page.add('low');await say(line,ms)}
 // Plays the record. letter: it opens with its text, instrument by instrument. live: a hand is on it, and what it does comes back as a layer: its movement, and the notes it played along.
 async function play({pages,things,picture},{letter,near,live,hint=''}){
- line++;title.className='off';fresh(live);used=true;const o=overture(rec,instruments,letter?undefined:0),{from,drop}=o,old=rec.hands||[],grid=gridOf(rec.tape),screen=projector(typeset,film,halo),late=()=>ctx.outputLatency||ctx.baseLatency||0
- let ready=false;page.add('low','lit');if(!letter){page.remove('wall');animate(1e9,(u,ms)=>{put(picture,{noise:Math.min(.12,ms/9000),time:ms/1000,crop:whole});return !ready&&!calm})}
- const whole_=live?null:await song(!!letter),tape=whole_?null:replay(ctx,{...rec,tape:o.tape},letter?from:drop);await ctx.resume();if(tape&&rec.bands.length)await tape.ready();ready=true;if(live)await wait(1500)
+ line++;title.className='off';fresh(live);used=true;const o=overture(rec,instruments,letter?undefined:0),{from,drop}=o,old=rec.hands||[],grid=gridOf(rec.tape),late=()=>ctx.outputLatency||ctx.baseLatency||0
+ let screen=projector(typeset,film,halo),ready=false,paused=false;page.add('low','lit');if(!letter){page.remove('wall');animate(1e9,(u,ms)=>{put(picture,{noise:Math.min(.12,ms/9000),time:ms/1000,crop:whole});return !ready&&!calm})}
+ const whole_=await song(!!letter),tape=!whole_?replay(ctx,{...rec,tape:o.tape},letter?from:drop):live?replay(ctx,{...rec,tape:[],hands:[]}):null;await ctx.resume();if(!whole_&&rec.bands.length)await tape.ready();ready=true;if(live)await wait(1500)
  // the browser may stop the sound: another device, a call, a sleeping computer. The film waits for it, and they go on together
- const mine_=ctx,wake=()=>{if(mine_.state!=='running'){mine_.resume();$('note').textContent='Tap to go on'}else if($('note').textContent==='Tap to go on')$('note').textContent=''},wakes=['pointerdown','keydown','focus'];ctx.onstatechange=wake;for(const k of wakes)addEventListener(k,wake)
- const rise=riseOf(o,letter),start=ctx.currentTime+(whole_?.08:0)-(letter?from-.6:drop-rise-.2),lit=[],seen=old.map(h=>hand(h,grid)),events=[],notes=[],mine=live?touching(tape,start,events,notes,screen,grid,old.length):null
- const out=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0;out.connect(ctx.destination)
- if(whole_){const s=ctx.createBufferSource();s.buffer=whole_.sound;s.connect(out);s.start(start+whole_.from)}else riser(ctx,start+drop-rise,start+drop)
+ const mine_=ctx,wake=()=>{if(paused)return;if(mine_.state!=='running'){mine_.resume();$('note').textContent='Tap to go on'}else if($('note').textContent==='Tap to go on')$('note').textContent=''},wakes=['pointerdown','keydown','focus'];ctx.onstatechange=wake;for(const k of wakes)addEventListener(k,wake)
+ const rise=riseOf(o,letter),begin=letter?from-.6:drop-rise-.2;let start=ctx.currentTime-begin,lit=[],seen=old.map(h=>hand(h,grid)),hit=false,voice=null
+ const events=[],notes=[],mine=live?touching(tape,()=>start,events,notes,screen,grid,whole_?0:old.length):null
+ const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0;if(live&&whole_)tape.first().record(out);else out.connect(loud).connect(ctx.destination);loud.gain.value=+!bar.muted
+ // The finished song from second t on; what sounded before goes quickly, so that it does not click.
+ const sound=t=>{const at=ctx.currentTime+.06,s=ctx.createBufferSource(),e=ctx.createGain();voice?.e.gain.setTargetAtTime(0,ctx.currentTime,.01);voice?.s.stop(at);s.buffer=whole_.sound;s.connect(e).connect(out);s.start(at,Math.max(0,t-whole_.from));start=at-t;voice={s,e}}
+ const seek=t=>{t=hold(t,begin,rec.length-.3);sound(t);shone=whole_.hits.findIndex(h=>h.at>=t);if(shone<0)shone=whole_.hits.length;lit=[];screen=projector(typeset,film,halo);seen=old.map(h=>hand(h,grid));hit=t>=drop}
+ if(whole_)sound(begin);else riser(ctx,start+drop-rise,start+drop)
  const feed=()=>{if(whole_){for(const h=whole_.hits;h[shone]?.at<ctx.currentTime-start+.8;)lights(h[shone++]);return}tape.play(start,document.hidden?2.5:.8,lights);if(!hushed&&ctx.currentTime-start>rec.length-2.4){hushed=true;tape.hush(.55)}},timer=setInterval(feed,90);feed()
  const now=()=>ctx.currentTime-late()-start
- if(letter){
-  // the wall turns into the picture while one steps back from it, and the players sit down one after the other
-  setTimeout(()=>say('Keep your eyes on the letters.').then(()=>wait(3300)).then(()=>say('')),700);let done=null
-  await animate(1e9,()=>{
-   const t=now(),u=hold((t-from)/(drop-rise-from),0,1),left=drop-t;if(left<=.12)return false;const k=hold(1-left/rise,0,1),names=o.waves.filter(w=>w.at<=t+.05).map(w=>w.name);$('note').textContent=k?'':[...new Set(names)].join(', ')
-   const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*columns,d.y*rows,t-d.at,d.loud]);if(!done&&u===1)done=picture
-   put(done||letter(t),{crop:near(soft(u)**1.7),hits,push:1.7,swirl:k,noise:.6*k*k,time:t})
-  });page.remove('wall')
- }else await animate(1e9,(u,ms)=>{const left=drop-now(),k=hold(1-left/rise,0,1);if(left<=.12)return false;put(picture,{swirl:k,noise:.12+.6*k*k,time:ms/1000,crop:whole})})
- line++;title.className='off';$('note').textContent=hint;if(hint)setTimeout(()=>$('note').textContent='',9000)
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,film.width,film.height);page.add('show');page.remove('low');mine?.go()
- // … and there it is: the film once more, out of the text
- let hit=false;await new Promise(done=>{const frame=()=>{const t=now();if(t>=drop){if(!hit){hit=true;$('flash').animate([{opacity:.85},{opacity:0}],{duration:700,easing:'ease-out'})}for(const h of seen)h.to(t);screen.draw(t,{...moment(rec,pages,things,t),touch:touches(mine?[...seen,mine.hand]:seen,t)})}if(t>rec.length)done();else requestAnimationFrame(frame)};frame()})
- clearInterval(timer);mine?.stop();ctx.onstatechange=null;for(const k of wakes)removeEventListener(k,wake);setTimeout(()=>whole_?out.gain.setTargetAtTime(0,ctx.currentTime,.1):tape.hush(.3),1);return {events,notes}
+ if(letter)setTimeout(()=>say(tricks?'Here it comes.':'Keep your eyes on the letters.').then(()=>wait(3300)).then(()=>say('')),700)
+ let scene='';const turn=to=>{
+  if(scene===to)return;scene=to
+  if(to==='opening'){page.remove('show');page.add('low');if(letter)page.add('wall');return}
+  line++;title.className='off';$('note').textContent=hint;if(hint)setTimeout(()=>$('note').textContent='',9000)
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,film.width,film.height);page.add('show');page.remove('low','wall');mine?.go()
+ }
+ if(!live)bar.open({length:rec.length-begin,now:()=>now()-begin,pause(on){paused=on;on?ctx.suspend():ctx.resume()},...whole_&&{seek:t=>seek(t+begin),mute:on=>loud.gain.value=+!on}})
+ await new Promise(done=>{const frame=()=>{
+  const t=now(),left=drop-t;if(t>rec.length)return done()
+  if(left>.12){
+   turn('opening');const k=hold(1-left/rise,0,1)
+   if(letter){  // the wall turns into the picture while one steps back from it, and the players sit down one after the other
+    const u=hold((t-from)/(drop-rise-from),0,1),names=o.waves.filter(w=>w.at<=t+.05).map(w=>w.name);$('note').textContent=k?'':[...new Set(names)].join(', ')
+    const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*columns,d.y*rows,t-d.at,d.loud]);put(u===1?picture:letter(t),{crop:near(soft(u)**1.7),hits,push:calm?0:1.7,swirl:calm?0:k,noise:.6*k*k,time:t})
+   }else put(picture,{swirl:calm?0:k,noise:.12+.6*k*k,time:t-begin,crop:whole})
+  }else{  // … and there it is: the film once more, out of the text
+   turn('film');if(t>=drop&&!hit){hit=true;$('flash').animate([{opacity:.85},{opacity:0}],{duration:700,easing:'ease-out'})}
+   for(const h of seen)h.to(t);screen.draw(t,{...moment(rec,pages,things,t),touch:touches(mine?[...seen,mine.hand]:seen,t)})
+  }
+  if(!live)bar.to(hold(t-begin,0,rec.length-begin));requestAnimationFrame(frame)
+ };frame()});bar.close()
+ clearInterval(timer);mine?.stop();ctx.onstatechange=null;for(const k of wakes)removeEventListener(k,wake);setTimeout(()=>tape?tape.hush(.3):out.gain.setTargetAtTime(0,ctx.currentTime,.1),1);return {events,notes}
 }
 // The hand of whoever listens. A mouse has one finger: moved it plays along and bends the tone, pressed it stutters, scrolled it takes voices out. A touch screen has five.
-function touching(tape,start,events,notes,screen,grid,layer){
+function touching(tape,begun,events,notes,screen,grid,layer){
+ let start=begun()
  const cast=rec.bands.flatMap(b=>b.cast).concat(rec.tape.flatMap(e=>e[2]==='bar'?e[5].map(n=>n[0]):[])),voice=['koto','guzheng','sitar','kalimba','steelpan'].find(w=>cast.includes(w))||(cast.includes('thump')?'bell':'harp'),seat=Math.max(0,...rec.tape.flatMap(e=>e[2]==='bar'||e[2]==='tap'?e[5].map(n=>n[1]):[]))+1
  const mine=hand(events,grid),bars=rec.tape.filter(e=>e[2]==='bar'),fingers=new Map();let act=null,all=null,on=false,rest=0,faded=0,wheel=.5,last=-1,before=0
  const t=()=>Math.ceil(1000*(ctx.currentTime-start))/1000,spot=e=>{const r=film.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top].map((v,i)=>+hold(v/[r.width,r.height][i],0,1).toFixed(3))},put_=(k,at)=>on&&events.push([t(),k,...at||[]])
- const moved=e=>{if(e.pointerType==='touch'){const k=fingers.get(e.pointerId);if(k!=null)put_(k,spot(e))}else{put_(0,spot(e));if(fingers.has('press'))put_(2,spot(e));clearTimeout(rest);rest=setTimeout(()=>put_(0),900)}}
- const down=e=>{if(e.pointerType==='touch'){const k=[0,1,2,3,4].find(k=>![...fingers.values()].includes(k));if(k!=null){fingers.set(e.pointerId,k);put_(k,spot(e))}}else{fingers.set('press',2);put_(2,spot(e))}}
- const up=e=>{const id=e.pointerType==='touch'?e.pointerId:'press',k=fingers.get(id);if(k!=null){fingers.delete(id);put_(k)}}
+ // A tap or a click is a note, at once. Only what stays or moves takes hold of the song itself, so nobody breaks it by drumming along.
+ const key=e=>e.pointerType==='touch'?e.pointerId:'press',grip=(id,at)=>{const h=fingers.get(id);if(!h||h.k!=null)return;clearTimeout(h.timer);const k=id==='press'?2:[0,1,2,3,4].find(k=>![...fingers.values()].some(o=>o.k===k));if(k!=null){h.k=k;put_(k,at||h.at)}},free=id=>{const h=fingers.get(id);if(!h)return;clearTimeout(h.timer);fingers.delete(id);if(h.k!=null)put_(h.k)}
+ const moved=e=>{const at=spot(e),id=key(e),h=fingers.get(id);if(h){if(h.k==null&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>16)grip(id,at);h.at=at;if(h.k!=null)put_(h.k,at)}if(id==='press'){put_(0,at);clearTimeout(rest);rest=setTimeout(()=>put_(0),900)}}
+ const down=e=>{const id=key(e),at=spot(e);free(id);fingers.set(id,{at,x:e.clientX,y:e.clientY,k:null,timer:setTimeout(()=>grip(id),210)});tapped(at,e.clientY/innerHeight)},up=e=>free(key(e))
  const scroll=e=>{e.preventDefault();wheel=hold(wheel+e.deltaY*.0011,0,1);put_(3,[.5,+wheel.toFixed(3)]);clearTimeout(faded);faded=setTimeout(()=>{put_(3);wheel=.5},800)}
  // notes along the way: always out of the chord that sounds, always on the grid, high up on the picture is high up in the song
+ function note(at,s,aim,loud,len,x,y,seen=at){
+  const bar=bars.findLast(b=>b[0]<=at+.01)||bars[0];if(!bar)return;const tones=[...new Set(bar[5].filter(n=>n[1]>=0&&n[4]>20&&!/^(Bass|Kick)$/.test(instruments[n[0]]?.[1])).map(n=>(Math.round(n[4])%12+12)%12))];if(!tones.length)return
+  const near=Array.from({length:44},(_,i)=>50+i).filter(n=>tones.includes(n%12)).sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),n=near[0]===before&&near[1]?near[1]:near[0],one=[+at.toFixed(4),bar[1],'tap',s,bar[4],[[voice,seat,0,loud,n,len,0,x,y,0]]];before=n
+  notes.push(one);all.bar(Object.assign([{who:voice,from:seat,step:0,late:0,loud,note:n,len,say:0}],{harmony:{key:bar[4]}}),start+one[0],s);screen.hit({at:seen,c:0,loud,x,y})
+ }
  function along(){
   const now=ctx.currentTime-start,[at,s]=grid(now+.03),h=mine.fingers[0];if(at<=last+.01)return;last=at;if(!h.on||h.speed<.12||h.speed<.75&&Math.round(at/s)%2)return
-  const bar=bars.findLast(b=>b[0]<=at+.01)||bars[0];if(!bar)return;const tones=[...new Set(bar[5].filter(n=>n[1]>=0&&n[4]>20&&!/^(Bass|Kick)$/.test(instruments[n[0]]?.[1])).map(n=>(Math.round(n[4])%12+12)%12))];if(!tones.length)return
-  const aim=88-32*h.y,near=Array.from({length:44},(_,i)=>50+i).filter(n=>tones.includes(n%12)).sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),note=near[0]===before&&near[1]?near[1]:near[0],loud=+(.3+.4*Math.min(1,h.speed/1.8)).toFixed(2),[x,y]=screen.page(h.x,h.y).map(v=>+v.toFixed(3));before=note
-  const one=[at-0,bar[1],'tap',s,bar[4],[[voice,seat,0,loud,note,2,0,x,y,0]]];one[0]=+at.toFixed(4);notes.push(one);all.bar(Object.assign([{who:voice,from:seat,step:0,late:0,loud,note,len:2,say:0}],{harmony:{key:bar[4]}}),start+one[0],s);screen.hit({at:one[0],c:0,loud,x,y})
+  note(at,s,88-32*h.y,+(.3+.4*Math.min(1,h.speed/1.8)).toFixed(2),2,...screen.page(h.x,h.y).map(v=>+v.toFixed(3)))
  }
- const beat=setInterval(()=>{const b=tape.now();if(!b)return;if(b!==all){all=b;act=steer(b,layer,start)}mine.to(ctx.currentTime-start,act);if(on)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll]]
+ // on the nearest half step, which is so fine that nobody waits for it: a little late sounds at once
+ function tapped([x,y],high){
+  if(!on||!all)return;const now=ctx.currentTime-start,[next,s]=grid(now),half=s/2,ahead=now<=next-half?next-half:next,at=now-(ahead-half)<.05?ahead-half:ahead
+  note(at,s,90-34*high,.85,3,...screen.page(x,y).map(v=>+v.toFixed(3)),Math.max(at,now))
+ }
+ tape.first().ready(Array.from({length:16},(_,i)=>({who:voice,note:48+3*i})),true)  // no tap has to wait until its sound is made
+ const beat=setInterval(()=>{start=begun();const b=tape.now();if(!b)return;if(b!==all){all=b;act=steer(b,layer,start)}mine.to(ctx.currentTime-start,act);if(on)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll]]
  for(const [k,f] of listen)addEventListener(k,f,{passive:false});document.body.style.touchAction='none'
  return {hand:mine,go:()=>on=true,stop(){on=false;clearInterval(beat);clearTimeout(rest);clearTimeout(faded);for(const k of new Set(events.map(e=>e[1])))events.push([+rec.length.toFixed(3),k]);for(const [k,f] of listen)removeEventListener(k,f);document.body.style.touchAction=''}}
 }
