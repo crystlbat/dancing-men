@@ -18,7 +18,7 @@ main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:cente
 #bar input{flex:1;min-width:0;height:44px;margin:0 6px;appearance:none;cursor:pointer;background:linear-gradient(90deg,#fff var(--u,0%),#ffffff66 0 var(--b,100%),#ffffff29 0) center/100% 3px no-repeat}#bar #vol{flex:0 1 92px;margin-left:-4px}#bar input:disabled{cursor:default}#bar input:focus-visible{outline:2px solid #ba9aff;border-radius:10px}#bar input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}#bar input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}#bar input::-moz-range-track{background:none}#bar input:disabled::-webkit-slider-thumb{opacity:0}#bar input:disabled::-moz-range-thumb{opacity:0}
 @media(max-width:560px){#bar{padding:2px 12px 6px}#at,#seek,#all{order:-1}#bar #seek{flex-basis:calc(100% - 112px)}#bar #vol{flex:0 1 132px}#full{margin-left:auto}.play #note{bottom:132px!important}.play.low main{padding-bottom:172px!important}}
 .play #note{bottom:86px}.play.low main{padding-bottom:max(13vh,128px)}.signed.play #by{visibility:hidden}
-#ways{position:fixed;z-index:1;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;display:flex;gap:6px;width:max-content;max-width:94vw;opacity:0;transition:.5s;pointer-events:none}.hands #ways{opacity:1}#ways p{margin:0;padding:9px 15px;border-radius:14px;color:#d9d4e8;font-size:13px;line-height:1.35;text-align:center;transition:.4s}#ways b{display:block;color:#fff;font-weight:600}#ways p{background:#0a090e4d;box-shadow:inset 0 1px 0 #ffffff1a;-webkit-backdrop-filter:blur(26px) saturate(1.8) brightness(.62);backdrop-filter:blur(26px) saturate(1.8) brightness(.62)}#ways .did{opacity:.55}#ways .now{opacity:1;color:#14121b;background:#fff;scale:1.12;font-variant-numeric:tabular-nums}#ways .now b{color:#14121b}
+#ways{position:fixed;z-index:1;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;display:flex;gap:6px;width:max-content;max-width:94vw;opacity:0;transition:.5s;pointer-events:none}#ways.on{opacity:1}#ways p{margin:0;padding:9px 15px;border-radius:14px;color:#d9d4e8;font-size:13px;line-height:1.35;text-align:center;transition:.4s}#ways b{display:block;color:#fff;font-weight:600}#ways p{background:#0a090e4d;box-shadow:inset 0 1px 0 #ffffff1a;-webkit-backdrop-filter:blur(26px) saturate(1.8) brightness(.62);backdrop-filter:blur(26px) saturate(1.8) brightness(.62)}#ways .did{opacity:.55}#ways .now{opacity:1;color:#14121b;background:#fff;scale:1.12;font-variant-numeric:tabular-nums}#ways .now b{color:#14121b}
 @media(max-width:560px){#ways{display:grid;grid-template-columns:1fr 1fr;width:94vw}}
 #mark{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;translate:-50%;margin:0;padding:6px 15px;border-radius:99px;color:#fff;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.show #mark{opacity:0}.show.near #mark{opacity:1}.story #skip{opacity:1;visibility:visible}.gone #spot{display:none}.bow #stage{filter:brightness(.55)}#stage{filter:brightness(1);transition:opacity 1.3s,filter .8s}
 h1{margin:0;min-height:1.1em;max-width:min(94vw,21em);font:800 clamp(28px,4.7vw,58px)/1.1 var(--title);letter-spacing:-.045em;text-wrap:balance;text-shadow:0 0 44px #050509,0 0 16px #050509;transition:opacity .25s}
@@ -402,7 +402,7 @@ const instruments={
  crash:['Crash','Effects',0,0,'d'],swell:['Cymbal swell','Effects',0,0,'d'],rise:['Riser','Effects',0,0,'d'],tam:['Great gong','Effects',0,0,'d']}
 
 return {instruments}})()
-const {creature,replay,pressed,presses,overture,hand,touches,gridOf,steer,speedOf,deck,projector,moment,letters,unseal,seal,hands}=(()=>{
+const {creature,ceiling,replay,pressed,presses,overture,touches,hand,hints,touching,gridOf,speedOf,deck,projector,moment,letters,unseal,seal,hands}=(()=>{
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,between=(v,a,b)=>Math.max(a,Math.min(b,v))
 function creature(me){
  const canvas=$('glyph'),spot=$('spot'),g=canvas.getContext('2d'),TAU=2*Math.PI,ramp='.:-=+*#%@',skin=[],any=(a,b)=>a+(b-a)*Math.random(),hold=(v,a,b)=>Math.min(b,Math.max(a,v)),fall=2600
@@ -610,15 +610,15 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
  }
  const osc=(type,n,to,drift=0)=>{const o=ctx.createOscillator();if(forms[type])o.setPeriodicWave(forms[type]);else o.type=type;o.frequency.value=hz(n);o.detune.value=drift;o.connect(to);return o},sway=(f,deep,to)=>{const o=ctx.createOscillator();o.frequency.value=f;o.connect(gain(deep,to));o.start();return o}
  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647*2-1,sound=(s,fill,n=1)=>{const b=ctx.createBuffer(n,s*rate,rate);for(let c=0;c<n;c++)fill(b.getChannelData(c));return b}
- const press=ctx.createDynamicsCompressor(),top=clean?2.1:.8,output=gain(0,ctx.destination),disc=ctx.createDelay(4)
+ const press=ctx.createDynamicsCompressor(),top=clean?2.1:.8,output=gain(0,ctx.destination),roof=ceiling(ctx,output,.7,.92),disc=ctx.createDelay(4)
   const fingers=Array.from({length:layers},()=>{
    const out=gain(1),dry=gain(1,out),wet=gain(0,out),loop=ctx.createDelay(1),again=gain(0,loop),into=gain(1,loop),repeat=ctx.createDelay(1),thrown=gain(0,repeat)
    loop.connect(again);loop.connect(wet);repeat.delayTime.value=Math.min(1,3*step);repeat.connect(gain(.46,repeat,out))
    const thin=filter('highpass',20,into),dark=filter('lowpass',20000,thin),warp=ctx.createDelay(.05),deep=gain(0,warp.delayTime),turn=ctx.createOscillator()
    thin.connect(dry);thin.connect(thrown);warp.delayTime.value=.005;warp.connect(dark);turn.frequency.value=3.4;turn.connect(deep);turn.start()
    return {warp,out,dry,wet,loop,again,into,thrown,thin,dark,deep,beat:[],song:[],was:{}}
-  }),last=fingers.at(-1).out,arm=gain(1,fingers[0].warp)
-  fingers.forEach((f,i)=>f.out.connect(fingers[i+1]?.warp??output))
+  }),arm=gain(1,fingers[0].warp)
+  fingers.forEach((f,i)=>f.out.connect(fingers[i+1]?.warp??roof))
  press.connect(disc);disc.connect(arm)
  if(clean){press.threshold.value=-13;press.ratio.value=5}
  const trim=10**(({symphony:-2.6,rave:-1.6,piano:1.5,drone:2.3,italy:1.1,india:1.1,reggae:1}[id]??0)/20)
@@ -781,7 +781,7 @@ function band(ctx,{id,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pump:giv
   note('sine',pitch,t,duration,.145*v,out,.016,0,.73)
   note('sine',pitch+12,t,duration*.85,.044*v,out,.012,0,.46)
  }
- return {get step(){return step},tap(to){last.connect(to);return()=>last.disconnect(to)},bass,sampleInput:lowShelf,soloSample(on){ensemble.gain.setTargetAtTime(on?0:trim,ctx.currentTime,.015)},
+ return {get step(){return step},tap(to){roof.connect(to);return()=>roof.disconnect(to)},bass,sampleInput:lowShelf,soloSample(on){ensemble.gain.setTargetAtTime(on?0:trim,ctx.currentTime,.015)},
   dj({filter:f,echo:e},t=ctx.currentTime,slow=.04){const to=(p,v)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,slow)}
    to(dark.frequency,f<.5?180*110**(2*f):20000);to(thin.frequency,f>.5?20*160**(2*f-1):20);for(const n of [dark,thin])to(n.Q,.8+5*Math.abs(f-.5));to(send.gain,.75*e)},
   tempo(b,s){step=240/b/grid;swing=s;for(const d of [far,echo,thrown])d.delayTime.setTargetAtTime(Math.min(1,3*step),ctx.currentTime,.04)},
@@ -945,7 +945,7 @@ const turnAt=({from,open,ms},gone)=>{const k=ms?between(gone/ms,0,1):1,t=k*k*(3-
 function projector(typeset,canvas,halo){
  const W=1920,H=1080,logo=new Path2D('M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2zM3 5v2h2V5zm5 0v2h2V5zM3 9h2v2H3zm5 0h2v2H8z'),g=canvas.getContext('2d',{alpha:false}),soft=halo.getContext('2d'),fit=canvas.width/W
  const shade=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.62);shade.addColorStop(0,'#0000');shade.addColorStop(1,'#000a')
- let last=null,beat=0,power=[],drops=[],said=[],seen=[0,.05,1,.9];const cam=[[.5,.5,.2],[.5,.5,.2]]
+ let last=null,beat=0,power=[],drops=[],seen=[0,.05,1,.9];const cam=[[.5,.5,.2],[.5,.5,.2]]
  function aim(t,{unit,gone,busy}){
   const u=t/unit,near=drops.filter(d=>d.heard),sum=near.reduce((a,d)=>a+d.loud,0),spot=sum?[near.reduce((a,d)=>a+d.x*d.loud,0)/sum,near.reduce((a,d)=>a+d.y*d.loud,0)/sum]:[.5,.5]
   if(gone)return [.5,.5,1];if(u<1.4)return [.5,.5,.2];if(busy)return u%12<9?[.5,.5,1]:[.5+.3*(spot[0]-.5),.5+.3*(spot[1]-.5),.8]
@@ -961,34 +961,24 @@ function projector(typeset,canvas,halo){
    const e=calm?0:power[(k-1)%Math.max(1,power.length)]||0,s=calm?0:1,b=things.born?.[k],x=b?between((t-b[0])/b[1],0,1):things.born?0:1;things.pose[k][3]=x*x*(3-2*x);if(!k)continue
    things.pose[k]=[s*(1.6*Math.sin(t/unit*1.57+k*2.1)-(cam[1][0]-.5)*9*k/things.n),-4.5*e,1+.05*e,things.pose[k][3]];things.mid[k][2]=s*.014*Math.sin(t/unit*.785+k*1.7);things.mid[k][3]=.5*e
   }
-  const hits=drops.filter(d=>d.heard).sort((a,b)=>b.at-a.at).slice(0,32).map(d=>[d.x*page.W,d.y*page.H,clock-d.at,d.loud])
-  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(typeset(page,canvas.width,canvas.height,{before:v.before,t:v.turned,noise:v.noise,time:t,crop,hits,push:calm?0:1.7*page.W/576,things,swirl:v.swirl,touch:v.touch}),0,0)
+  const touch=calm?v.touch:act(t,v,dt),hits=drops.filter(d=>d.heard).sort((a,b)=>b.at-a.at).slice(0,32).map(d=>[d.x*page.W,d.y*page.H,clock-d.at,d.loud])
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(typeset(page,canvas.width,canvas.height,{before:v.before,t:v.turned,noise:v.noise,time:t,crop,hits,push:calm?0:1.7*page.W/576,things,swirl:v.swirl,touch}),0,0)
   soft.filter='blur(3px)';soft.drawImage(canvas,0,0,halo.width,halo.height);g.setTransform(fit,0,0,fit,0,0)
   if(!page.paper){g.globalCompositeOperation='lighter';g.globalAlpha=.14+.2*beat;g.drawImage(halo,0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=shade;g.fillRect(0,0,W,H)}
-  words(t,v);desk(t,v,dt)
+  title(t,v)
  }
- let hands=null,moved=[],near=0
- function desk(t,{desk,page,gone},dt){
-  if(!desk)return;if(hands?.length!==desk.length){hands=desk.map(d=>d[1]);moved=desk.map(()=>-99)}
-  desk.forEach(([,x],i)=>{if(Math.abs(x-hands[i])>.006)moved[i]=t;hands[i]+=(x-hands[i])*(1-Math.exp(-2.6*dt))})
-  near+=((!gone&&t-Math.max(...moved)<3.5&&t>=Math.max(...moved))-near)*(1-Math.exp(-3.5*dt));if(near<.02)return
-  const w=300,x0=W/2-w*desk.length/2,f=g.createLinearGradient(0,0,0,190),shadeOf=a=>page.paper?`rgba(255,255,255,${a})`:`rgba(5,5,9,${a})`;f.addColorStop(0,shadeOf(.78*near));f.addColorStop(1,shadeOf(0));g.fillStyle=f;g.fillRect(0,0,W,190)
-  g.textBaseline='alphabetic';desk.forEach(([name],i)=>{
-   const x=x0+i*w+22,on=between(1-(t-moved[i]-1.5)/1.2,0,1),head=Math.round(hands[i]*15);g.fillStyle=page.paper?'#1b1922':'#fff';g.globalAlpha=near*(.45+.55*on);g.textAlign='left';g.font='500 26px system-ui, sans-serif';g.fillText(name,x,58)
-   g.font='700 24px Menlo, Consolas, monospace';for(let k=0;k<16;k++){const here=k===head;g.fillStyle=here?page.paper?'#6d3fe0':'#cbb2ff':page.paper?'#1b1922':'#fff';g.globalAlpha=near*(here?1:k<head?.35+.4*on:.22);g.fillText(here?'@':k<head?'=':'·',x+k*15.5,96)}
-  });g.globalAlpha=1
+ let hands=null,thought='',waves=[],grief=0
+ function act(t,{say,desk,gone,lost,touch},dt){
+  const now=!gone&&t>3.6&&say?.[1]||'';if(now!==thought){thought=now;if(now)waves.push(t)}
+  const was=grief;grief+=((lost?1:0)-grief)*(1-Math.exp(-1.6*dt));if(was>.5&&grief<=.5)waves.push(t)
+  let off=[0,0,0,0,0];if(desk){hands??=desk.map(d=>d[1]);off=desk.map(([,x],i)=>{const d=x-hands[i];hands[i]+=d*(1-Math.exp(-.9*dt));return d});if(off[2]>.12&&t-(waves.at(-1)??-9)>.5)waves.push(t)}
+  waves=waves.filter(at=>t-at<1.5);const [tempo,filter,,swing,players]=off,all={trail:[],filter:0,wobble:0,thin:0,cut:0,...touch},ring=waves.at(-1)
+  if(ring!=null){const u=(t-ring)/1.5,r=.75*(1-(1-u)**2),push=1.5*(1-u)**2;all.trail=[...all.trail,...Array.from({length:14},(_,i)=>{const a=Math.PI*2*i/14,x=Math.cos(a),y=Math.sin(a);return [.5+x*r*H/W,.5+y*r,x*push*H/W,y*push]})].slice(-24)}
+  all.filter=between(all.filter+1.5*filter-.8*grief,-1,1);all.wobble=Math.min(1,all.wobble+1.2*Math.abs(tempo)+1.2*Math.abs(swing)+.35*grief);all.thin=Math.min(.8,all.thin+1.2*Math.max(0,-players)+.45*grief);return all
  }
- function words(t,{say,page,gone,name}){
-  const paper=page.paper,ink=paper?'#1b1922':'#fff',ground=a=>paper?`rgba(255,255,255,${a})`:`rgba(5,5,9,${a})`,now=said.at(-1),text=!gone&&t>3.6&&say?.[1]||''
-  if(text!==(now?.gone?'':now?.text||'')){if(now&&!now.gone)now.gone=t;if(text)said.push({ask:say[0],text,at:t+(now?.3:0)})}
-  said=said.filter(w=>!w.gone||t-w.gone<.35);g.textAlign='center';g.textBaseline='alphabetic'
-  const line=(s,y,font,a,color=ink)=>{g.globalAlpha=between(a,0,1);g.font=font;g.fillStyle=color;g.fillText(s,W/2,y);g.globalAlpha=1},serif=px=>`italic 500 ${px}px Georgia, serif`,plain=px=>`500 ${px}px system-ui, sans-serif`
-  for(const w of said){
-   const a=between((t-w.at)/.4,0,1)*(w.gone?between(1-(t-w.gone)/.3,0,1):1);if(!a)continue
-   g.font=serif(58);const rows=[''];for(const word of w.text.split(' ')){const more=(rows.at(-1)+' '+word).trim();if(g.measureText(more).width>W*.72&&rows.at(-1))rows.push(word);else rows[rows.length-1]=more}
-   const top=H-96-(rows.length-1)*70,f=g.createLinearGradient(0,top-300,0,H);f.addColorStop(0,ground(0));f.addColorStop(1,ground(.82*a));g.fillStyle=f;g.fillRect(0,top-300,W,H)
-   if(w.ask)line(w.ask,top-72,plain(28),.72*a);rows.forEach((r,i)=>line(r,top+i*70,serif(58),a))
-  }
+ function title(t,{page,gone,name}){
+  const paper=page.paper,ink=paper?'#1b1922':'#fff',ground=a=>paper?`rgba(255,255,255,${a})`:`rgba(5,5,9,${a})`;g.textAlign='center';g.textBaseline='alphabetic'
+  const line=(s,y,font,a)=>{g.globalAlpha=between(a,0,1);g.font=font;g.fillStyle=ink;g.fillText(s,W/2,y);g.globalAlpha=1},serif=px=>`italic 500 ${px}px Georgia, serif`,plain=px=>`500 ${px}px system-ui, sans-serif`
   const sign=gone?between((t-gone-2.2)/.8,0,1):between((3.5-t)/.6,0,1);if(!sign)return
   g.fillStyle=ground((gone?.7:.5)*sign);g.fillRect(0,0,W,H)
   let px=150;g.font=serif(px);while(px>50&&g.measureText(name).width>W*.84)g.font=serif(px-=8)
@@ -999,7 +989,7 @@ function projector(typeset,canvas,halo){
 }
 function moment({show,name,gone},pages,things,t){
  const at=k=>show[k]?.findLast(e=>e[0]<=t)??show[k]?.[0],n=Math.max(0,show.turn.findLastIndex(e=>e[0]<=t)),[from,[p,a,b,ms]]=show.turn[n],page=pages[p]
- return {page,before:pages[show.turn[n-1]?.[1][0]]||page,...turnAt({from:a,open:b,ms},1000*(t-from)),things:at('things')?.[1]&&t>=at('things')[0]?things:null,busy:!!at('busy')?.[1],say:at('say')?.[1]||null,unit:at('unit')?.[1]||2,desk:show.desk?.[0][0]<=t?at('desk')[1]:null,name,gone:t>=gone?gone:undefined}
+ return {page,before:pages[show.turn[n-1]?.[1][0]]||page,...turnAt({from:a,open:b,ms},1000*(t-from)),things:at('things')?.[1]&&t>=at('things')[0]?things:null,busy:!!at('busy')?.[1],lost:show.lost?.[0][0]<=t&&!!at('lost')[1],say:at('say')?.[1]||null,unit:at('unit')?.[1]||2,desk:show.desk?.[0][0]<=t?at('desk')[1]:null,name,gone:t>=gone?gone:undefined}
 }
 function replay(ctx,{bands,tape,hands=[]},from=0,later){
  const acts=hands.map((h,k)=>{const h_=hand(h,gridOf(tape)),did=new Map();return (t,start)=>h_.to(t,(at,s)=>players.forEach(all=>{let d=did.get(all);if(!d)did.set(all,d=steer(all,k,start));d(at,s)}))})
@@ -1033,7 +1023,7 @@ async function pressed(rec,tape,first,{from,rate,also,tell=()=>{}}){
  const later=(t,what)=>{const f=Math.ceil(t*rate/128);if(f*128/rate<=ctx.currentTime)return what();if(f*128>=ctx.length)return;if(due.has(f))return due.get(f).push(what)
   due.set(f,[what]);ctx.suspend((f*128+1)/rate).then(()=>{for(const w of due.get(f))w();due.delete(f);ctx.resume()})}
  try{await module(ctx,piecesCode)}catch(e){console.error(e);return}
- const cut=new AudioWorkletNode(ctx,'pieces',{channelCount:2,channelCountMode:'explicit'});out.connect(cut).connect(ctx.destination);Object.defineProperty(ctx,'destination',{value:out})
+ const cut=new AudioWorkletNode(ctx,'pieces',{channelCount:2,channelCountMode:'explicit'});out.connect(ceiling(ctx,cut,.8,.85));cut.connect(ctx.destination);Object.defineProperty(ctx,'destination',{value:out})
  const song={pieces,hits,from,rate,long,heard:()=>{},get done(){return pieces.length*piece/rate},
   get enough(){const d=this.done,v=d/((performance.now()-begun)/1000);return d>=long||d>=6&&(long-d)/v*1.2<long-5}}
  cut.port.onmessage=({data})=>{pieces.push(data);song.heard(pieces.length-1);tell(Math.min(1,song.done/long))}
@@ -1041,6 +1031,8 @@ async function pressed(rec,tape,first,{from,rate,also,tell=()=>{}}){
  feed();for(let t=3;t<long;t+=3)later(t,feed);later(rec.length-2.4-from,()=>all.hush(.55))
  song.whole=ctx.startRendering().then(()=>{});return song
 }
+const bend=(x,knee,top)=>{const a=Math.abs(x);return a<=knee?x:Math.sign(x)*(knee+(top-knee)*Math.tanh((a-knee)/(top-knee)))}
+function ceiling(ctx,to,knee,top){const roof=ctx.createWaveShaper();roof.curve=Float32Array.from({length:8193},(_,i)=>bend(i/4096-1,knee,top));roof.connect(to);return roof}
 const deckCode=`registerProcessor('deck',class extends AudioWorkletProcessor{
  constructor(){super();this.p=[];this.go=[];this.now=null;this.free=false;this.G=2048;this.H=1024;this.old=[new Float32Array(2048),new Float32Array(2048)];this.k=1024;this.last=0;this.w=Float32Array.from({length:2048},(_,i)=>.5-.5*Math.cos(Math.PI*i/1024))
   this.port.onmessage=({data:d})=>{if(d.pcm)this.p[d.i]=d.pcm;else this.go.push(d)}}
@@ -1128,8 +1120,60 @@ async function unseal(text){
  let json;try{json=new TextDecoder().decode(await through(full.subarray(4,4+size),new DecompressionStream('gzip')))}catch{throw torn()}
  return JSON.parse(json)
 }
+function hints(box){
+ const touch=matchMedia('(pointer: coarse)').matches,all=[['tap',touch?'Tap':'Click','play a note'],['hold','Hold','stutter'],['tempo',touch?'Two fingers up':'Scroll up','faster'],['mix',touch?'Two fingers sideways':'Scroll sideways','drums or melody']],timers={}
+ const tell=(id,how,what)=>{const p=box.querySelector('[data-way='+id+']');if(p){p.firstChild.textContent=how;p.lastChild.textContent=what}return p}
+ return {
+  open(tempo){box.replaceChildren(...all.filter(w=>tempo||w[0]!=='tempo').map(([id,how,what])=>{const p=document.createElement('p'),b=document.createElement('b');p.dataset.way=id;b.textContent=how;p.append(b,what);return p}));box.classList.add('on')},
+  did(id,...now){const w=all.find(w=>w[0]===id),p=tell(id,now[0]||w[1],now[1]||w[2]);if(!p)return;p.classList.add('did','now');clearTimeout(timers[id]);timers[id]=setTimeout(()=>{p.classList.remove('now');tell(...w)},now[0]?900:260)},
+  close(){box.classList.remove('on')}}
+}
+function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,hit,grid,layer=0,film,ways}){
+ const voice=['koto','guzheng','sitar','kalimba','steelpan'].find(w=>cast.includes(w))||(cast.includes('thump')?'bell':'harp')
+ const mine=hand(events,grid),fingers=new Map();let act=null,all=null,on=false,rest=0,faded=0,last=-1,before=0,tempo=1,many=null,roll=null
+ const t=()=>Math.ceil(1000*clock.now())/1000,spot=e=>{const r=film.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top].map((v,i)=>+between(v/[r.width,r.height][i],0,1).toFixed(3))},put_=(k,at)=>on&&events.push([t(),k,...at||[]])
+ const speed_=k=>{if(!clock.turn||!on)return;tempo=between(k,.7,1.4);const now=Math.abs(tempo-1)<.012?1:tempo;clock.turn(now);ways.did('tempo',Math.round(clock.bpm())+' BPM',now===1?'as it was':(now>1?'+':'−')+Math.abs(Math.round(100*now-100))+' %')}
+ const fade_=x=>{if(!on)return;put_(3,[.5,+between(x,0,1).toFixed(3)]);ways.did('mix',Math.abs(x-.5)<.06?'Everything':x<.5?'Melody':'Drums',Math.abs(x-.5)<.06?'plays':x<.5?'drums step back':'melody steps back')}
+ const key=e=>e.pointerType==='touch'?e.pointerId:'press',grip=(h,k,at)=>{clearTimeout(h.timer);if(h.k===k)return;if(h.k!=null)put_(h.k);h.k=k;if(k!=null)put_(k,at||h.at);if(k===2)ways.did('hold')},free=id=>{const h=fingers.get(id);if(!h)return;grip(h,null);fingers.delete(id);if(many){if(many.axis==='x')put_(3);if(many.echo)put_(4);many=null;for(const h of fingers.values())h.spent=true}}
+ const none=()=>{for(const id of [...fingers.keys()])free(id)},menu=e=>e.preventDefault()
+ const middle=()=>{const l=[...fingers.values()];return [l.reduce((a,h)=>a+h.x,0)/l.length,l.reduce((a,h)=>a+h.y,0)/l.length]}
+ const moved=e=>{
+  const at=spot(e),id=key(e);if(id==='press'&&!e.buttons)free(id);const h=fingers.get(id)
+  if(h){h.at=at;h.x=e.clientX;h.y=e.clientY
+   if(many){const [x,y]=middle(),dx=(x-many.x)/innerWidth,dy=(y-many.y)/innerHeight;if(many.echo)put_(4,at);else{if(!many.axis&&Math.hypot(x-many.x,y-many.y)>14)many.axis=Math.abs(x-many.x)>Math.abs(y-many.y)?'x':'y';if(many.axis==='y')speed_(many.tempo*Math.exp(-.7*dy));else if(many.axis)fade_(.5+1.3*dx)}return}
+   if(!h.spent&&h.k==null&&Math.hypot(h.x-h.x0,h.y-h.y0)>16)grip(h,id==='press'?2:0,at);if(h.k!=null)put_(h.k,at)}
+  if(id==='press'){put_(0,at);clearTimeout(rest);rest=setTimeout(()=>put_(0),900)}
+ }
+ const down=e=>{
+  if(e.target.closest?.('button,input,a'))return;const id=key(e),at=spot(e);free(id);const h={at,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,k:null};fingers.set(id,h)
+  if(fingers.size>1){for(const h of fingers.values())grip(h,null);const [x,y]=middle();many={x,y,tempo,axis:null,echo:fingers.size>3};if(many.echo)put_(4,at);return}
+  h.timer=setTimeout(()=>grip(h,2),210);tapped(at,e.clientY/innerHeight);ways.did('tap')
+ },up=e=>free(key(e))
+ const scroll=e=>{
+  e.preventDefault();if(e.ctrlKey)return;const notch=!/Mac/.test(navigator.platform)&&Math.abs(e.deltaY)>=90&&!e.deltaX,by=e.deltaMode?30:1;clearTimeout(faded);faded=setTimeout(()=>{if(roll?.axis==='x')put_(3);roll=null},700)
+  roll??={x:0,y:0,axis:null};roll.x+=e.deltaX*by;roll.y+=e.deltaY*by;if(!roll.axis&&Math.hypot(roll.x,roll.y)>6)roll.axis=Math.abs(roll.x)>Math.abs(roll.y)?'x':'y'
+  if(roll.axis==='y')speed_(tempo*Math.exp((notch?-1:1)*.00028*e.deltaY*by));else if(roll.axis)fade_(.5+roll.x*.0011)
+ }
+ function note(at,s,aim,loud,len,x,y,seen=at){
+  const bar=barAt(at+.01);if(!bar)return;const tones=[...new Set(bar[5].filter(n=>n[1]>=0&&n[4]>20&&!/^(Bass|Kick)$/.test(instruments[n[0]]?.[1])).map(n=>(Math.round(n[4])%12+12)%12))];if(!tones.length)return
+  const near=Array.from({length:44},(_,i)=>50+i).filter(n=>tones.includes(n%12)).sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),n=near[0]===before&&near[1]?near[1]:near[0],one=[+at.toFixed(4),bar[1],'tap',s,bar[4],[[voice,seat,0,loud,n,len,0,x,y,0]]];before=n
+  notes.push(one);all.bar(Object.assign([{who:voice,from:seat,step:0,late:0,loud,note:n,len,say:0,x,y}],{harmony:{key:bar[4]},tap:true}),clock.when(one[0]),s/clock.speed());hit?.({at:seen,c:0,loud,x,y})
+ }
+ function along(){
+  const now=clock.now(),[at,s]=grid(now+.03),h=mine.fingers[0];if(at<=last+.01)return;last=at;if(!h.on||h.speed<.12||h.speed<.75&&Math.round(at/s)%2)return
+  note(at,s,88-32*h.y,+(.3+.4*Math.min(1,h.speed/1.8)).toFixed(2),2,...page(h.x,h.y).map(v=>+v.toFixed(3)))
+ }
+ function tapped([x,y],high){
+  if(!on||!all)return;const now=clock.now(),[next,s]=grid(now),half=s/2,ahead=now<=next-half?next-half:next,at=now-(ahead-half)<.05?ahead-half:ahead
+  note(at,s,90-34*high,.85,3,...page(x,y).map(v=>+v.toFixed(3)),Math.max(at,now))
+ }
+ const beat=setInterval(()=>{const b=band();if(!b)return;if(b!==all){all=b;b.ready(Array.from({length:16},(_,i)=>({who:voice,note:48+3*i})),true);
+  act=steer(b,layer,clock.when)}mine.to(clock.now(),act);if(on)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll],['contextmenu',menu],['blur',none]]
+ for(const [k,f] of listen)addEventListener(k,f,{passive:false});document.body.style.touchAction='none'
+ return {hand:mine,go(){on=true;ways.open(!!clock.turn)},stop(end=t()){on=false;none();ways.close();clearInterval(beat);clearTimeout(rest);clearTimeout(faded);for(const k of new Set(events.map(e=>e[1])))events.push([+end.toFixed(3),k]);for(const [k,f] of listen)removeEventListener(k,f);document.body.style.touchAction=''}}
+}
 
-return {creature,replay,pressed,presses,overture,hand,touches,gridOf,steer,speedOf,deck,projector,moment,letters,unseal,seal,hands}})()
+return {creature,ceiling,replay,pressed,presses,overture,touches,hand,hints,touching,gridOf,speedOf,deck,projector,moment,letters,unseal,seal,hands}})()
 
 const $=id=>document.getElementById(id),page=document.body.classList,title=document.querySelector('h1'),[halo,film]=document.querySelectorAll('#stage canvas'),g=film.getContext('2d',{alpha:false})
 const wait=ms=>new Promise(done=>setTimeout(done,ms)),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,hold=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u)
@@ -1282,6 +1326,7 @@ const bar=(()=>{
  return {loud:(muted?0:level)**2,open(of){film_=of;still_=dragged=false;shown='';$('seek').max=of.length;$('all').textContent=clock(of.length);$('seek').disabled=!of.seek;face('go','pause','Pause');voice();page.add('play');near()},to(t,has){$('seek').style.setProperty('--b',Math.min(100,100*has/$('seek').max)+'%');if(dragged)return;$('seek').value=t;paint(t)},close(){film_=null;clearTimeout(timer);page.remove('play','near')}}
 })()
 const talk=async(line,ms)=>{page.remove('show');page.add('low');await say(line,ms)}
+const ways=hints($('ways'))
 async function play({pages,things,picture},{letter,near,live,hint=''}){
  line++;title.className='off';fresh(live);used=true;const o=overture(rec,instruments,letter?undefined:0),{from,drop}=o,old=rec.hands||[],grid=gridOf(rec.tape),late=()=>ctx.outputLatency||ctx.baseLatency||0
  let screen=projector(typeset,film,halo),ready=false,paused=false,waiting=false;page.add('low','lit');if(!letter){page.remove('wall');animate(1e9,(u,ms)=>{put(picture,{noise:Math.min(.12,ms/9000),time:ms/1000,crop:whole});return !ready&&!calm})}
@@ -1291,8 +1336,10 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
  const rise=riseOf(o,letter),begin=letter?from-.6:drop-rise-.2;let lit=[],seen=old.map(h=>hand(h,grid)),hit=false
  let at0=ctx.currentTime,p0=begin,r=1,turned=1;const base=speedOf(whole_?rec.speed:[]),speed=[],filmAt=t=>p0+(t-at0)*r,when=p=>at0+(p-p0)/r
  const run=(p,at)=>{at0=at;p0=p;box?.go(at,p-whole_.from,r)},pace=()=>{if(!box)return;const p=filmAt(ctx.currentTime),want=+hold(base(p)*turned,.5,2).toFixed(4);if(want===r)return;const at=ctx.currentTime+.03,p1=filmAt(at);r=want;run(p1,at);if(live){if(speed.length&&p1-speed.at(-1)[0]<.05)speed.at(-1)[1]=r;else speed.push([+p1.toFixed(3),r])}}
- const events=[],notes=[],mine=live?touching(tape,{now:()=>filmAt(ctx.currentTime),when,speed:()=>r,...box&&{turn(k){turned=k;pace()}}},events,notes,screen,grid,whole_?0:old.length):null
- const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0;box?.connect(out);if(live&&whole_)tape.first().record(out);else out.connect(loud).connect(ctx.destination);const volume=v=>{loud.gain.setTargetAtTime(v,ctx.currentTime,.02);if(!hushed)tape?.volume(v)};loud.gain.value=bar.loud;tape?.volume(bar.loud)
+ const events=[],notes=[],bars=rec.tape.filter(e=>e[2]==='bar'),barAt=t=>bars.findLast(b=>b[0]<=t)||bars[0],played=rec.tape.flatMap(e=>/^(bar|tap)$/.test(e[2])?e[5]:[])
+ const mine=live?touching({instruments,band:()=>tape.now(),barAt,cast:[...rec.bands.flatMap(b=>b.cast),...played.map(n=>n[0])],seat:Math.max(0,...played.map(n=>n[1]))+1,events,notes,page:screen.page,hit:screen.hit,grid,layer:whole_?0:old.length,film,ways,
+  clock:{now:()=>filmAt(ctx.currentTime),when,speed:()=>r,bpm(){const b=barAt(filmAt(ctx.currentTime));return 240/(rec.bands[b[1]].grid||16)/b[3]*r},...box&&{turn(k){turned=k;pace()}}}}):null
+ const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0;box?.connect(out);if(live&&whole_)tape.first().record(out);else{out.connect(ceiling(ctx,loud,.8,.85));loud.connect(ctx.destination)}const volume=v=>{loud.gain.setTargetAtTime(v,ctx.currentTime,.02);if(!hushed)tape?.volume(v)};loud.gain.value=bar.loud;tape?.volume(bar.loud)
  const seek=t=>{t=hold(t,begin,rec.length-.3);r=base(t)*turned;run(t,ctx.currentTime+.06);shone=whole_.hits.findIndex(h=>h.at>=t);if(shone<0)shone=whole_.hits.length;lit=[];screen=projector(typeset,film,halo);seen=old.map(h=>hand(h,grid));hit=t>=drop}
  if(whole_)seek(begin);else riser(ctx,ctx.currentTime+drop-rise-begin,ctx.currentTime+drop-begin)
  const stock=()=>{const has=whole_.done,p=filmAt(ctx.currentTime)-whole_.from;if(has>=whole_.long||p+(waiting?4:.5)<has){if(waiting){waiting=false;$('note').textContent='';if(!paused)ctx.resume()}}else if(!waiting){waiting=true;$('note').textContent='One moment';ctx.suspend()}}
@@ -1320,59 +1367,7 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
   }
   if(!live)bar.to(hold(t-begin,0,rec.length-begin),whole_?whole_.done+whole_.from-begin:1e9);requestAnimationFrame(frame)
  };frame()});bar.close()
- clearInterval(timer);mine?.stop();ctx.onstatechange=null;for(const k of wakes)removeEventListener(k,wake);setTimeout(()=>{tape?.hush(.3);out.gain.setTargetAtTime(0,ctx.currentTime,.1);setTimeout(()=>box?.drop(),1200)},1);return {events,notes,speed:speed.length?[...(rec.speed||[]).filter(e=>e[0]<speed[0][0]),...speed]:rec.speed}
-}
-const ways=(()=>{
- const touch=matchMedia('(pointer: coarse)').matches,all=[['tap',touch?'Tap':'Click','play a note'],['hold','Hold','stutter'],['tempo',touch?'Two fingers up':'Scroll up','faster'],['mix',touch?'Two fingers sideways':'Scroll sideways','drums or melody']],timers={}
- const tell=(id,how,what)=>{const p=$('ways').querySelector('[data-way='+id+']');if(p){p.firstChild.textContent=how;p.lastChild.textContent=what}return p}
- return {
-  open(tempo){$('ways').replaceChildren(...all.filter(w=>tempo||w[0]!=='tempo').map(([id,how,what])=>{const p=document.createElement('p'),b=document.createElement('b');p.dataset.way=id;b.textContent=how;p.append(b,what);return p}));page.add('hands')},
-  did(id,...now){const w=all.find(w=>w[0]===id),p=tell(id,now[0]||w[1],now[1]||w[2]);if(!p)return;p.classList.add('did','now');clearTimeout(timers[id]);timers[id]=setTimeout(()=>{p.classList.remove('now');tell(...w)},now[0]?900:260)},
-  close(){page.remove('hands')}}
-})()
-function touching(tape,clock,events,notes,screen,grid,layer){
- const cast=rec.bands.flatMap(b=>b.cast).concat(rec.tape.flatMap(e=>e[2]==='bar'?e[5].map(n=>n[0]):[])),voice=['koto','guzheng','sitar','kalimba','steelpan'].find(w=>cast.includes(w))||(cast.includes('thump')?'bell':'harp'),seat=Math.max(0,...rec.tape.flatMap(e=>e[2]==='bar'||e[2]==='tap'?e[5].map(n=>n[1]):[]))+1
- const mine=hand(events,grid),bars=rec.tape.filter(e=>e[2]==='bar'),fingers=new Map();let act=null,all=null,on=false,rest=0,faded=0,last=-1,before=0,tempo=1,many=null,roll=null
- const t=()=>Math.ceil(1000*clock.now())/1000,spot=e=>{const r=film.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top].map((v,i)=>+hold(v/[r.width,r.height][i],0,1).toFixed(3))},put_=(k,at)=>on&&events.push([t(),k,...at||[]])
- const speed_=k=>{if(!clock.turn||!on)return;tempo=hold(k,.7,1.4);const now=Math.abs(tempo-1)<.012?1:tempo,bar=bars.findLast(b=>b[0]<=clock.now())||bars[0];clock.turn(now);ways.did('tempo',Math.round(15/bar[3]*clock.speed())+' BPM',now===1?'as it was':(now>1?'+':'−')+Math.abs(Math.round(100*now-100))+' %')}
- const fade_=x=>{if(!on)return;put_(3,[.5,+hold(x,0,1).toFixed(3)]);ways.did('mix',Math.abs(x-.5)<.06?'Everything':x<.5?'Melody':'Drums',Math.abs(x-.5)<.06?'plays':x<.5?'drums step back':'melody steps back')}
- const key=e=>e.pointerType==='touch'?e.pointerId:'press',grip=(h,k,at)=>{clearTimeout(h.timer);if(h.k===k)return;if(h.k!=null)put_(h.k);h.k=k;if(k!=null)put_(k,at||h.at);if(k===2)ways.did('hold')},free=id=>{const h=fingers.get(id);if(!h)return;grip(h,null);fingers.delete(id);if(many){if(many.axis==='x')put_(3);if(many.echo)put_(4);many=null;for(const h of fingers.values())h.spent=true}}
- const none=()=>{for(const id of [...fingers.keys()])free(id)},menu=e=>e.preventDefault()
- const middle=()=>{const l=[...fingers.values()];return [l.reduce((a,h)=>a+h.x,0)/l.length,l.reduce((a,h)=>a+h.y,0)/l.length]}
- const moved=e=>{
-  const at=spot(e),id=key(e);if(id==='press'&&!e.buttons)free(id);const h=fingers.get(id)
-  if(h){h.at=at;h.x=e.clientX;h.y=e.clientY
-   if(many){const [x,y]=middle(),dx=(x-many.x)/innerWidth,dy=(y-many.y)/innerHeight;if(many.echo)put_(4,at);else{if(!many.axis&&Math.hypot(x-many.x,y-many.y)>14)many.axis=Math.abs(x-many.x)>Math.abs(y-many.y)?'x':'y';if(many.axis==='y')speed_(many.tempo*Math.exp(-.7*dy));else if(many.axis)fade_(.5+1.3*dx)}return}
-   if(!h.spent&&h.k==null&&Math.hypot(h.x-h.x0,h.y-h.y0)>16)grip(h,id==='press'?2:0,at);if(h.k!=null)put_(h.k,at)}
-  if(id==='press'){put_(0,at);clearTimeout(rest);rest=setTimeout(()=>put_(0),900)}
- }
- const down=e=>{
-  if(e.target.closest?.('button,input,a'))return;const id=key(e),at=spot(e);free(id);const h={at,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,k:null};fingers.set(id,h)
-  if(fingers.size>1){for(const h of fingers.values())grip(h,null);const [x,y]=middle();many={x,y,tempo,axis:null,echo:fingers.size>3};if(many.echo)put_(4,at);return}
-  h.timer=setTimeout(()=>grip(h,2),210);tapped(at,e.clientY/innerHeight);ways.did('tap')
- },up=e=>free(key(e))
- const scroll=e=>{
-  e.preventDefault();if(e.ctrlKey)return;const notch=!/Mac/.test(navigator.platform)&&Math.abs(e.deltaY)>=90&&!e.deltaX,by=e.deltaMode?30:1;clearTimeout(faded);faded=setTimeout(()=>{if(roll?.axis==='x')put_(3);roll=null},700)
-  roll??={x:0,y:0,axis:null};roll.x+=e.deltaX*by;roll.y+=e.deltaY*by;if(!roll.axis&&Math.hypot(roll.x,roll.y)>6)roll.axis=Math.abs(roll.x)>Math.abs(roll.y)?'x':'y'
-  if(roll.axis==='y')speed_(tempo*Math.exp((notch?-1:1)*.00028*e.deltaY*by));else if(roll.axis)fade_(.5+roll.x*.0011)
- }
- function note(at,s,aim,loud,len,x,y,seen=at){
-  const bar=bars.findLast(b=>b[0]<=at+.01)||bars[0];if(!bar)return;const tones=[...new Set(bar[5].filter(n=>n[1]>=0&&n[4]>20&&!/^(Bass|Kick)$/.test(instruments[n[0]]?.[1])).map(n=>(Math.round(n[4])%12+12)%12))];if(!tones.length)return
-  const near=Array.from({length:44},(_,i)=>50+i).filter(n=>tones.includes(n%12)).sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),n=near[0]===before&&near[1]?near[1]:near[0],one=[+at.toFixed(4),bar[1],'tap',s,bar[4],[[voice,seat,0,loud,n,len,0,x,y,0]]];before=n
-  notes.push(one);all.bar(Object.assign([{who:voice,from:seat,step:0,late:0,loud,note:n,len,say:0}],{harmony:{key:bar[4]}}),clock.when(one[0]),s/clock.speed());screen.hit({at:seen,c:0,loud,x,y})
- }
- function along(){
-  const now=clock.now(),[at,s]=grid(now+.03),h=mine.fingers[0];if(at<=last+.01)return;last=at;if(!h.on||h.speed<.12||h.speed<.75&&Math.round(at/s)%2)return
-  note(at,s,88-32*h.y,+(.3+.4*Math.min(1,h.speed/1.8)).toFixed(2),2,...screen.page(h.x,h.y).map(v=>+v.toFixed(3)))
- }
- function tapped([x,y],high){
-  if(!on||!all)return;const now=clock.now(),[next,s]=grid(now),half=s/2,ahead=now<=next-half?next-half:next,at=now-(ahead-half)<.05?ahead-half:ahead
-  note(at,s,90-34*high,.85,3,...screen.page(x,y).map(v=>+v.toFixed(3)),Math.max(at,now))
- }
- tape.first().ready(Array.from({length:16},(_,i)=>({who:voice,note:48+3*i})),true)
- const beat=setInterval(()=>{const b=tape.now();if(!b)return;if(b!==all){all=b;act=steer(b,layer,clock.when)}mine.to(clock.now(),act);if(on)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll],['contextmenu',menu],['blur',none]]
- for(const [k,f] of listen)addEventListener(k,f,{passive:false});document.body.style.touchAction='none'
- return {hand:mine,go(){on=true;ways.open(!!clock.turn)},stop(){on=false;ways.close();clearInterval(beat);clearTimeout(rest);clearTimeout(faded);for(const k of new Set(events.map(e=>e[1])))events.push([+rec.length.toFixed(3),k]);for(const [k,f] of listen)removeEventListener(k,f);document.body.style.touchAction=''}}
+ clearInterval(timer);mine?.stop(rec.length);ctx.onstatechange=null;for(const k of wakes)removeEventListener(k,wake);setTimeout(()=>{tape?.hush(.3);out.gain.setTargetAtTime(0,ctx.currentTime,.1);setTimeout(()=>box?.drop(),1200)},1);return {events,notes,speed:speed.length?[...(rec.speed||[]).filter(e=>e[0]<speed[0][0]),...speed]:rec.speed}
 }
 function riser(ctx,from,to){
  const out=ctx.createGain(),noise=ctx.createBufferSource(),b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0),env=(v,t,up,down)=>{const e=ctx.createGain();e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(v,t+up);e.gain.exponentialRampToValueAtTime(.0001,t+up+down);e.connect(out);return e}
