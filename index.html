@@ -10,7 +10,8 @@
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 #glyph{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}.gone #glyph{opacity:0}
 main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}
-#spot{height:clamp(120px,30vh,270px);width:min(70%,300px);cursor:pointer}.gone #spot{display:none}
+#spot{height:clamp(120px,30vh,270px);width:min(70%,300px);cursor:pointer}.close #spot{pointer-events:none}#glyph{opacity:1}.close #glyph{opacity:.62}.close h1{text-shadow:0 0 26px #050509,0 0 26px #050509,0 0 70px #050509,0 0 6px #050509}
+#skip{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50%;padding:9px 18px;border-radius:99px;background:#15141dcc;color:#d9d4e8;font-size:14px;opacity:0;visibility:hidden;transition:.4s}#by{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;padding:8px 16px;border-radius:99px;background:#15141dcc;color:#e4d8ff;font-size:14px;visibility:hidden;white-space:nowrap}#by:focus-visible{outline:2px solid #ba9aff}.signed.low #by[href]{visibility:visible}.signed.show #by[href]{visibility:hidden}.signed #note{bottom:64px}.signed.low main{padding-bottom:max(12vh,104px)}.story #skip{opacity:1;visibility:visible}.gone #spot{display:none}
 h1{margin:0;min-height:1.1em;max-width:min(94vw,21em);font:800 clamp(28px,4.7vw,58px)/1.1 var(--title);letter-spacing:-.045em;text-wrap:balance;text-shadow:0 0 44px #050509,0 0 16px #050509;transition:opacity .25s}
 h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(var(--n)*85ms) cubic-bezier(.2,.9,.3,1.2) forwards}@keyframes come{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
 #give{display:flex;align-items:center;gap:6px;width:min(560px,92vw);padding:7px;border-radius:18px;background:#15141dcc;box-shadow:inset 0 0 0 1px #ffffff24,0 18px 60px #000a;opacity:0;visibility:hidden;translate:0 10px;transition:.4s}
@@ -27,8 +28,9 @@ h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(
 <div id="stage"><canvas width="240" height="135" aria-hidden="true"></canvas><canvas width="1920" height="1080" role="img" aria-label="The picture in this glyph record"></canvas></div>
 <canvas id="glyph" aria-hidden="true"></canvas>
 <main><div id="spot" aria-hidden="true"></div><h1 aria-live="polite"></h1>
-<form id="give"><textarea id="prompt" rows="1" aria-label="Glyph record" placeholder="Paste it, or drop the file" spellcheck="false"></textarea><label>Choose file<input id="file" type="file" accept=".md,.txt,text/markdown,text/plain"></label></form>
+<form id="give"><textarea id="prompt" rows="1" aria-label="Glyph record" placeholder="Paste or drop it" spellcheck="false"></textarea><label>Choose file<input id="file" type="file" accept=".md,.txt,text/markdown,text/plain"></label></form>
 <div id="acts"></div></main>
+<a id="by" target="_blank" rel="noopener"></a><button id="skip" type="button">I have a glyph</button>
 <p id="note" role="status"></p><div id="flash"></div>
 <script type="module">
 const {ascii,cellW,cellH,drop,font}=(()=>{
@@ -431,11 +433,17 @@ const {creature,replay,overture,hand,touches,gridOf,steer,projector,moment,lette
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,between=(v,a,b)=>Math.max(a,Math.min(b,v))
 function creature(me){
  const canvas=$('glyph'),spot=$('spot'),g=canvas.getContext('2d'),TAU=2*Math.PI,ramp='.:-=+*#%@',skin=[],any=(a,b)=>a+(b-a)*Math.random(),hold=(v,a,b)=>Math.min(b,Math.max(a,v)),fall=2600
- const wind=(mid,size,rings,part)=>{for(let r=0;r<rings;r++){const up=((r+.5)/rings-.5)*Math.PI,n=Math.max(5,Math.round(TAU*Math.cos(up)*size[0]/.1));for(let i=0;i<n;i++)skin.push({mid,size,part,r,i,up:Math.sin(up),out:Math.cos(up),a:(i/n+r*.037)*TAU,far:any(0,TAU),late:Math.random()})}}
+ const wind=(mid,size,rings,part)=>{for(let r=0;r<rings;r++){const up=((r+.5)/rings-.5)*Math.PI,n=Math.max(5,Math.round(TAU*Math.cos(up)*size[0]/.1));for(let i=0;i<n;i++)skin.push({mid,size,part,r,i,n,up:Math.sin(up),out:Math.cos(up),a:(i/n+r*.037)*TAU,far:any(0,TAU),late:Math.random()})}}
  wind([0,0,0],[1,1,1],21,0);for(const s of [-1,1]){wind([s*.55,-.94,0],[.2,.25,.2],5,1);wind([s*.4,1,.1],[.28,.13,.3],3,2)}
  // from its shade to its light, and a warm edge where the light does not reach
  const tones=Array.from({length:50},(_,i)=>{const l=i%10/9,edge=Math.floor(i/10)/4,mix=(a,b,c)=>Math.round((a+(b-a)*l)*(1-edge)+c*edge);return `rgb(${mix(108,252,255)},${mix(76,247,126)},${mix(222,255,206)})`})
  let on=false,last=0,born=0,gone=0,x=0,y=0,vx=0,vy=0,s=0,vs=0,yaw=0,pitch=0,spin=0,jump=null,blink=0,look=[0,0],looked=0,rested=0,slept=false,flying=[],ripples=[]
+ // Whole words around each ring, with the room that is left shared out between them. Text without words runs on.
+ let wound='',rings=new Map();const letter=(words,{n,r,i})=>{
+  if(words!==wound){wound=words;rings.clear()}const key=n+' '+r;let t=rings.get(key)
+  if(t==null){const all=words.trim().split(/\s+/),some=[];let left=n;if(all.every(w=>w.length<n))for(let k=r*3;all[k%all.length].length<left;k++){some.push(all[k%all.length]);left-=some.at(-1).length+1}
+   t=some.length?some.map((w,k)=>w+' '.repeat(1+Math.floor(left*(k+1)/some.length)-Math.floor(left*k/some.length))).join(''):Array.from({length:n},(_,i)=>words[(r*7+i)%words.length]).join('');rings.set(key,t)}
+  return t[i]||' '}
  const hop=(power,by=0)=>{if(jump||y>0||gone)return;jump={at:performance.now()+110,power,by};vs-=3.4}
  function frame(ms){
   if(!on)return;requestAnimationFrame(frame)
@@ -449,7 +457,7 @@ function creature(me){
    if(y>0||vy>0){y+=vy*dt;vy-=fall*dt;x+=vx*dt;if(y<=0){vs+=vy/115;ripples.push({at:now,x:home+x});y=vy=vx=0}}
   }
   vs+=(-240*s-12*vs)*dt;s=hold(s+vs*dt,-.34,.3)
-  if(!quiet&&now-born>1300&&now-rested>620&&!jump&&y===0&&!gone){
+  if(!quiet&&now-born>1300&&now-rested>620&&!jump&&y===0&&!gone&&!me.blind){
    const side=Math.min(300,w/2-R*1.4),to=typing||!me.mouse||now-me.moved>7000?0:hold(me.mouse[0]-home,-side,side),way=to-x
    if(slept&&!asleep)hop(430);else if(!asleep&&Math.abs(way)>(to?120:8))hop(370,hold(way,-95,95));else if(!asleep&&now-rested>7000&&Math.random()<dt*.35)hop(any(300,520))
    if(jump)rested=now;slept=asleep
@@ -467,13 +475,13 @@ function creature(me){
   g.textAlign='center';g.textBaseline='middle'
   ripples=ripples.filter(r=>now-r.at<800);g.font=`600 ${R*.14}px Menlo,Consolas,monospace`;g.fillStyle='#c9b0ff'
   for(const r of ripples){const age=(now-r.at)/800;g.globalAlpha=.6*(1-age)**2;for(let i=0;i<34;i++){const a=i/34*TAU,far=R*(.6+1.5*(1-(1-age)**2));g.fillText('·',r.x+Math.cos(a)*far,floor+Math.sin(a)*far*.17)}}
-  const eyes=[-.33,.33].map(e=>turn(Math.sin(e)*.98,-.17,Math.cos(e)*.98)),words=me.words&&me.words+' '
+  const eyes=(me.blind?[]:[-.33,.33]).map(e=>turn(Math.sin(e)*.98,-.17,Math.cos(e)*.98)),words=me.words&&me.words+' '
   for(const back of [true,false])for(const p of skin){
    const a=p.part?p.a:p.a+spin,nx=p.out*Math.sin(a),nz=p.out*Math.cos(a);let v=[p.mid[0]+nx*p.size[0],p.mid[1]+p.up*p.size[1],p.mid[2]+nz*p.size[2]],n=[nx,p.up,nz]
    if(p.part<2){v=turn(...v);n=p.part?turn(...n):v}
    if(n[2]<0!==back||p.part&&v[0]*v[0]+v[1]*v[1]<.97)continue
    if(!p.part&&!back&&formed===1&&eyes.some(e=>((v[0]-e[0])/.17)**2+((v[1]-e[1])/.25)**2<1))continue
-   const mark=words?words[(p.r*7+p.i)%words.length]:'';if(mark===' ')continue
+   const mark=words?letter(words,p):'';if(mark===' ')continue
    const light=back?0:hold(.1+.94*(-.45*n[0]-.6*n[1]+.6*n[2]),0,1),edge=back?0:hold(.95*n[0]+.4*n[1]-.45,0,1)
    let X=cx+v[0]*R*wide,Y=mid+v[1]*R*tall,alpha=back?.15:.42+.58*light
    const into=hold((now-born-p.late*230)/430,0,1),out=gone?hold((now-gone-p.late*220)/1000,0,1):0
@@ -483,7 +491,7 @@ function creature(me){
    g.globalAlpha=alpha;g.fillStyle=tones[Math.round(light*9)+10*Math.round(edge*4)];g.fillText(mark||(back?'·':ramp[Math.round(light*8)]),X,Y)
   }
   // two tall eyes: they blink, close when it sleeps and smile when you are about to press Draw
-  const happy=gone||jump?.power>700||$('draw')?.matches(':hover:enabled'),dozing=asleep&&!happy,shut=now-blink,lid=shut>0&&shut<170?hold(Math.abs(shut-60)/70,.07,1):1,awake=hold((now-born-640)/120,.05,1)
+  const happy=gone||jump?.power>700||$('draw')?.matches(':hover:enabled'),dozing=asleep&&!happy,shut=now-blink,lid=shut>0&&shut<170?hold(Math.abs(shut-60)/70,.07,1):1,awake=hold((now-Math.max(born,me.woke||-1e9)-640)/120,.05,1)
   g.globalAlpha=formed*(1-left);g.fillStyle=g.strokeStyle='#fff';g.shadowColor='#d6c2ff';g.shadowBlur=R*.3*k;g.lineCap='round';g.lineWidth=R*.065
   for(const [ex,ey,ez] of eyes){const X=cx+ex*R*wide,Y=mid+ey*R*tall,slim=hold(ez+.12,.35,1);g.beginPath();if(happy)g.arc(X,Y+R*.05,R*.12*slim,Math.PI*1.08,Math.PI*1.92);else if(dozing)g.arc(X,Y,R*.12*slim,Math.PI*.12,Math.PI*.88);else g.ellipse(X,Y,R*.1*slim,R*.185*lid*awake,0,0,TAU);happy||dozing?g.stroke():g.fill()}
   g.shadowBlur=0;g.fillStyle='#e6dbff'
@@ -1167,10 +1175,12 @@ const $=id=>document.getElementById(id),page=document.body.classList,title=docum
 const wait=ms=>new Promise(done=>setTimeout(done,ms)),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,hold=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u)
 const me={mouse:null,moved:-1e9,typed:-1e9,words:'',from:null},glyph=creature(me)
 let taken=false,line=0,next=null
+// Who signs the end, with a link to them. Without a name nobody does.
+const maker={name:'',link:''};if(maker.link){$('by').href=maker.link;$('by').textContent='Find '+maker.name+' on LinkedIn'}
 // Glyph talks, one line after the other. A newer line takes the place of one that is still to come.
 async function say(text,ms=0){
  const mine=++line;title.className='off';await wait(260);if(mine!==line)return
- const all=text.split(' ').filter(Boolean);title.replaceChildren(...all.flatMap((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.setProperty('--n',i);return [e,' ']}));title.className='';glyph.talk(all.length);if(ms)await Promise.race([wait(ms),new Promise(go=>next=go)])
+ const all=text.split(' ').filter(Boolean);title.replaceChildren(...all.flatMap((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.setProperty('--n',i);return [e,' ']}));title.className='';glyph.talk(all.length);if(ms&&!(hurry&&page.contains('story')))await Promise.race([wait(ms),new Promise(go=>next=go)])
 }
 addEventListener('pointerdown',()=>next?.())  // whoever knows the line already touches the page and goes on
 const animate=(ms,draw)=>new Promise(done=>{const from=performance.now(),step=()=>{const u=calm?1:Math.min(1,(performance.now()-from)/ms);if(draw(u,performance.now()-from)===false||u===1)done();else requestAnimationFrame(step)};step()})
@@ -1180,16 +1190,33 @@ const put=(cells,more)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCom
 const image=src=>new Promise((done,no)=>{const i=new Image();i.onload=()=>done(i);i.onerror=()=>no(Error('A picture in this glyph is broken.'));i.src=src})
 const whole=[0,.05,1,.9],breath=()=>new Promise(done=>setTimeout(done,12))
 
+// The welcome. It begins so close that there are only letters; one step back they are somebody. The letters around its body are the sentence itself.
+const invite='Give me one, and I’ll show you.',story=[['I’m Glyph.',2300],['I’m nothing but a string of characters.',3100],['A picture, a song, a film: they fit in there too.',3900],['That is a glyph. One text you can see, hear and play.',4300],['Up close it’s noise. Step back, and it’s an experience.',4300]]
+let hurry=false;const over=()=>taken||hurry
+// u: 0 is with the nose on it, 1 is where it stands
+const stand=u=>{const s=$('spot');if(u>=1){s.style.transform='';return}s.style.transform='';const b=s.getBoundingClientRect(),far=1.35*Math.hypot(innerWidth,innerHeight)/b.height,z=far**(1-u);s.style.transform=`translateY(${(innerHeight/2-(b.top+b.height/2))*(z-1)/(far-1)-.063*b.height*(z-1)}px) scale(${z})`}
+const arrive=()=>{page.remove('close');stand(1);if(me.blind){me.blind=false;me.woke=performance.now()}}
 async function hello(){
- me.moved=performance.now();glyph.show(true);glyph.come();await wait(1000);if(taken)return;await say('Hey, did you get the glyph?',2500);if(taken)return
- await say('Put it here.',500);if(taken)return;page.add('ask');if(matchMedia('(hover: hover)').matches)$('prompt').focus()
+ let met=false;try{met=!!localStorage.glyphMet;localStorage.glyphMet=1}catch{}
+ me.words='everything is a game of perspective. ';me.moved=performance.now();me.blind=!met&&!calm;if(me.blind){page.add('close');stand(0)}
+ glyph.show(true);glyph.come();await wait(met?1000:1300);if(taken)return
+ if(!met){
+  page.add('story');await say('Welcome.',2300);if(!over()&&me.blind)await say('Look closely. These are only letters.',3300)
+  if(!over()&&me.blind){say('Now take one step back.');await wait(900);page.remove('close');await animate(3200,u=>{stand(soft(u));if(me.blind&&u>.62){me.blind=false;me.woke=performance.now()}return over()?false:undefined});if(!over())await wait(700)}
+ }
+ arrive()
+ if(!met)for(const [line,ms] of story){if(over())break;me.moved=performance.now();await say(line,ms)}
+ me.moved=performance.now()
+ page.remove('story');if(taken)return;await say(met&&!hurry?'Welcome back. '+invite:invite,500);if(taken)return;page.add('ask');if(matchMedia('(hover: hover)').matches)$('prompt').focus()
 }
+$('skip').onclick=e=>{e.stopPropagation();hurry=true;next?.()}
+addEventListener('keydown',e=>{if(page.contains('story')&&/^( |Enter|ArrowRight)$/.test(e.key)&&e.target.id!=='skip'){e.preventDefault();next?.()}})
 let rec,ctx,used=false
 const fresh=()=>{if(ctx&&!used)return;const old=ctx;ctx=new (window.AudioContext||webkitAudioContext)();used=false;if(old)setTimeout(()=>old.close(),1800)}
 async function take(text){
  if(taken)return;taken=true;let cut
- try{cut=letters(text);rec=await unseal(text)}catch(e){page.add('ask');$('prompt').value='';await say(e.message,4200);taken=false;return say('Put it here.')}
- page.remove('ask');$('prompt').value='';me.words=cut.body.slice(0,900)
+ try{cut=letters(text);rec=await unseal(text)}catch(e){hurry=true;page.remove('story');arrive();page.add('ask');$('prompt').value='';await say(e.message,4200);taken=false;return say(invite)}
+ page.remove('ask','story');arrive();$('prompt').value='';me.words=cut.body.slice(0,900)
  // the letters fly into its belly while everything is made ready
  let eating=true;(async()=>{for(let at=0;eating;at+=14){me.typed=performance.now();glyph.feed(cut.body.slice(at,at+14),cut.body.slice(at,at+at%43));await wait(120)}})()
  say('Mmm. What you are going to see is absolute magic.');const from=performance.now(),count=(k,what)=>$('note').textContent=what+' '+Math.round(100*k)+'%'
@@ -1233,7 +1260,11 @@ async function magic(cut,stage){
  await wait(1100);await say('Here is a '+spoken(rec.length)+' audio visual experience that I want you to have.',4300);await say('I didn’t send you an audio file.',2700);await say('I didn’t send you a video file.',2700);await say('I sent you a paragraph of text.',3000)
  if(n)await say((n>1?n+' people have':'Somebody has')+' already put a hand on it.',2800)
  say('');await wait(300);await answer('Play it');reading=false;await drift;$('note').textContent=''
- await play(stage,{letter,near});await talk('You played it.',2100);await talk('And voilà, now we are jamming.',2900)
+ await play(stage,{letter,near});await talk('It felt like you played a video.',2900)
+ // the film goes back to what it was: the same letters as in the beginning, and once more the picture
+ const ends=o.waves.length?o.waves.map(w=>w.at):[0],first=Math.min(...ends),last=Math.max(...ends)+2.6*(o.bar||2),turned=(ms,to)=>animate(ms,u=>{const k=soft(to?u:1-u);put(letter(first-.2+(last-first+.2)*k),{crop:near(k)})})
+ say('');page.add('wall');await turned(2600,false);await talk('All I showed you was a strip of text.',3400);say('');await turned(2000,true);page.remove('wall');put(stage.picture,{crop:whole});await talk('That’s it. Voilà.',2700)
+ if(maker.name){page.add('signed');await say('Made by '+maker.name+'.',3000)}
  for(let mine=false;;){
   if(!mine){say('Your turn. Remix it once, and pass it on.');const what=await answer('Remix it','Once more','Another glyph');if(what===2)return location.reload();if(what===1){await play(stage,{});continue}}
   const old=mine?mine.of:rec,touch=matchMedia('(pointer: coarse)').matches;rec=old;page.add('low');say(touch?'Use one finger, then two, up to five.':'Move, press, scroll, shake it.');const layer=await play(stage,{live:true,hint:touch?'One finger plays along, two wobble, three stutter, four take voices out, five echo':'Move to play along, press to stutter, scroll to take voices out, shake to wobble'})
