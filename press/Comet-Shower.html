@@ -100,17 +100,25 @@ h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(
 body.embedded.play:not(.hand) :is(#mark,h1){display:none}
 body.widePlayer #nowPlaying iframe{position:fixed;inset:0;width:100%;height:100dvh;z-index:5000;border-radius:0}
 body.widePlayer #store{overflow:hidden}
-#playAlong{position:fixed;z-index:81;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 86px);left:50%;transform:translateX(-50%);padding:0 18px;height:44px;display:flex;align-items:center;gap:10px;white-space:nowrap;background:#100d1bed;border:1px solid #cbb6ee66;border-radius:24px;color:var(--ink);font:550 14px "DM Sans",sans-serif;cursor:pointer}
-#playAlong[hidden],#touchMusic[hidden],body.reading #playAlong{display:none}
+#interaction{position:fixed;z-index:81;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 86px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#interaction button{padding:0 13px;height:44px;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#100d1bed;border:1px solid #cbb6ee66;border-radius:24px;color:var(--ink);font:550 14px var(--type);cursor:pointer}
+#interaction[hidden],#touchMusic[hidden],body.reading #interaction{display:none}
+#paintLight:before{content:'✧';font-size:18px}
+@media(max-width:355px){#interaction button{padding:0 9px;font-size:12px}}
 #playAlong:before{content:'';width:12px;height:9px;background:currentColor;box-shadow:0 -4px 0 -2px #100d1b,0 -6px 0 -2px currentColor;margin-top:4px;border-radius:2px}
-#playAlong[aria-pressed=true]{color:var(--glint);border-color:currentColor}
+#interaction button[aria-pressed=true]{color:var(--glint);border-color:currentColor}
 #playAlong[aria-pressed=true]:before{transform:rotate(-20deg)}
 body.playingAlong #bar{opacity:1;visibility:visible;translate:-50% 0;z-index:82}
 #touchMusic{position:fixed;inset:0;z-index:3;touch-action:none;cursor:crosshair;overflow:hidden}
 #touchMusic span{position:absolute;font:600 28px var(--type);color:var(--glint);pointer-events:none;transform:translate(-50%,-50%);text-shadow:0 0 14px var(--ink)}
 @media(prefers-reduced-motion:no-preference){#touchMusic span{animation:playNote .7s ease-out forwards}}
 @keyframes playNote{to{opacity:0;transform:translate(-50%,-110%) scale(2)}}
-@media(orientation:portrait) and (max-width:900px){#playAlong{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 128px)}body.play.concert #tour{bottom:210px}body.play.concert #note{bottom:198px!important}}
+@media(orientation:portrait) and (max-width:900px){#interaction{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 128px)}body.play.concert #tour{bottom:210px}body.play.concert #note{bottom:198px!important}}
+#touchMenu{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));width:48px;height:42px;z-index:86;border-radius:28px;background:#100d1b99;color:#f4e9ff;letter-spacing:2px;cursor:pointer}
+body.portal.play:not(.hand) #framing{right:76px}
+body.portal.immersive :is(#bar,#interaction,#framing,#note,#tour){display:none!important}
+body.portal.immersive #stage canvas+canvas{width:max(100vw,177.78dvh)!important;mask-image:none!important;-webkit-mask-image:none!important}
+body.portal:not(.immersive) #bar{opacity:1;visibility:visible;translate:-50% 0}
 </style></head>
 <body>
 <div id="stage"><canvas width="240" height="135" aria-hidden="true"></canvas><canvas width="1920" height="1080" role="img" aria-label="The picture in this glyph record"></canvas></div>
@@ -2076,11 +2084,11 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
    turn('opening');const k=hold(1-left/rise,0,1)
    if(letter){
     const u=hold((t-from)/(drop-rise-from),0,1),names=o.waves.filter(w=>w.at<=t+.05).map(w=>w.name);$('note').textContent=k?'':[...new Set(names)].join(', ')
-    const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*across,d.y*down,t-d.at,d.loud]);put(u===1?picture:letter(t),{crop:near(soft(u)**1.7),hits,push:calm?0:1.7,swirl:calm?0:soft(k),noise:.2*k*k,time:t})
-   }else put(picture,{swirl:calm?0:soft(k),noise:.05+.2*k*k,time:t-begin,crop:whole})
+    const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*across,d.y*down,t-d.at,d.loud]);put(u===1?picture:letter(t),{crop:near(soft(u)**1.7),hits,push:calm?0:1.7,swirl:calm?0:soft(k),noise:.2*k*k,time:t,touch:here.paintLight?.(touches([],t))})
+   }else put(picture,{swirl:calm?0:soft(k),noise:.05+.2*k*k,time:t-begin,crop:whole,touch:here.paintLight?.(touches([],t))})
   }else{
    turn('film');if(t>=drop&&!hit){hit=true;$('flash').animate([{opacity:.3},{opacity:0}],{duration:900,easing:'ease-out'})}
-   for(const h of seen)h.to(t);screen.draw(t,{...moment(rec,pages,things,t),touch:touches(mine?[...seen,mine.hand]:seen,t)});glow();toured(t)
+   for(const h of seen)h.to(t);const movement=touches(mine?[...seen,mine.hand]:seen,t);screen.draw(t,{...moment(rec,pages,things,t),touch:here.paintLight?.(movement)??movement});glow();toured(t)
   }
   if(!live)bar.to(hold(t-begin,0,rec.length-begin),whole_?whole_.done+whole_.from-begin:1e9);requestAnimationFrame(frame)
  };frame()});if(stopAlong)stopAlong();bar.close();$('tour').classList.remove('on')
@@ -2125,21 +2133,73 @@ function cutPhone(t,drop,end,beat){
 here.along=({audio,now,barAt,paused})=>{
  const lock=document.createElement('button'),pad=document.createElement('div'),full=$('full')
  lock.id='playAlong';pad.id='touchMusic'
- document.body.append(pad,lock)
+ const paint=document.createElement('button'),tools=document.createElement('div')
+ paint.id='paintLight';tools.id='interaction'
+ tools.append(lock,paint)
+ document.body.append(pad,tools)
+ const portal=page.contains('portal')
+ let painting=false,marks=[]
+ const menu=document.createElement('button')
+ menu.id='touchMenu';menu.textContent='•••';menu.ariaLabel='Playback and interaction controls'
+ if(portal){
+  document.body.append(menu)
+  page.add('immersive')
+  menu.onclick=()=>{menu.ariaExpanded=String(!page.toggle('immersive'))}
+ }
+ function choosePaint(on){
+  painting=on
+  if(!on)marks=[]
+  paint.ariaPressed=String(on)
+  paint.textContent=on?'Stop painting':'Paint light'
+  paint.title='Move the letters without playing notes'
+  pad.hidden=!enabled&&!painting
+  page.toggle('playingAlong',enabled||painting)
+ }
+ // A fading touch belongs to this viewing only. Use canvas coordinates even
+ // when the reel crops and slides the picture. Never write to the score.
+ here.paintLight=touch=>{
+  if(!(painting||portal&&enabled)||!marks.length||calm)return touch
+  const t=performance.now()
+  marks=marks.filter(m=>t-m.at<1150)
+  if(!marks.length)return touch
+  const trail=touch.trail.slice()
+  for(const m of marks){
+   const age=(t-m.at)/1150,energy=.43*(1-age)**2
+   for(let i=0;i<4;i++){
+    const angle=i*Math.PI/2+age*1.7
+    const dx=Math.cos(angle),dy=Math.sin(angle),r=.028+.09*age
+    trail.push([m.x+dx*r*m.ratio,m.y+dy*r,dx*energy,dy*energy])
+   }
+  }
+  return {...touch,trail:trail.slice(-24)}
+ }
+ function mark(e){
+  const box=film.getBoundingClientRect()
+  const x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height
+  if(!(x>=0&&x<=1&&y>=0&&y<=1))return
+  const at=performance.now()
+  if(e.type==='pointermove'&&at-(marks.at(-1)?.at??-100)<45)return
+  marks.push({x,y,at,ratio:box.height/box.width})
+  if(marks.length>5)marks.shift()
+  const ink=document.createElement('span')
+  ink.textContent=String.fromCharCode(33+Math.floor((x*37+y*59)%93))
+  ink.style.left=e.clientX+'px';ink.style.top=e.clientY+'px'
+  pad.append(ink);setTimeout(()=>ink.remove(),700)
+ }
  const host=page.contains('embedded')?parent.document.body:document.body
  let enabled=false,wide=false,last=-1,tones=[]
  function set(on){
   enabled=on
-  pad.hidden=!on
+  pad.hidden=!on&&!painting
   lock.ariaPressed=String(on)
   lock.textContent=on?'Playing along · Lock':'Play along'
   lock.title=on?'Lock the picture':'Unlock the picture to play notes'
-  page.toggle('playingAlong',on)
+  page.toggle('playingAlong',on||painting)
  }
  function view(){
-  wide=!!document.fullscreenElement||host.classList.contains('widePlayer')
-  page.toggle('concert',wide);lock.hidden=!wide
-  if(!wide)set(false)
+  wide=portal||!!document.fullscreenElement||host.classList.contains('widePlayer')
+  page.toggle('concert',wide);tools.hidden=!wide
+  if(!wide){set(false);choosePaint(false)}
  }
  function expand(){
   host.classList.toggle('widePlayer')
@@ -2148,7 +2208,7 @@ here.along=({audio,now,barAt,paused})=>{
   full.title=full.ariaLabel
  }
  const original=full.onclick,hidden=full.hidden
- full.hidden=false
+ full.hidden=portal
  full.onclick=()=>{
   if(document.fullscreenElement)return original()
   if(wide||!document.fullscreenEnabled)return expand()
@@ -2157,12 +2217,17 @@ here.along=({audio,now,barAt,paused})=>{
  function escape(e){if(e.key==='Escape'&&host.classList.contains('widePlayer'))expand()}
  addEventListener('keydown',escape)
  document.addEventListener('fullscreenchange',view)
- set(false);view()
- lock.onclick=()=>{set(!enabled);sync();if(enabled&& !paused())audio.resume().catch(()=>{})}
+ set(portal);choosePaint(false);view()
+ if(portal)window.dispatchEvent(new Event('glyph-ready'))
+ paint.onclick=()=>{set(false);choosePaint(!painting);sync()}
+ lock.onclick=()=>{choosePaint(false);set(!enabled);sync();if(enabled&& !paused())audio.resume().catch(()=>{})}
  const bus=audio.createGain()
  bus.connect(audio.destination)
  function touch(e){
-  if(!enabled||paused()||!bar.loud||e.button>0)return
+  if(painting&&!paused()&&e.button<=0)return mark(e)
+  if(!enabled||paused()||e.button>0)return
+  if(portal)mark(e)
+  if(!bar.loud)return
   const t=audio.currentTime
   if(t-last<.065)return
   const barNow=barAt(now())
@@ -2186,24 +2251,26 @@ here.along=({audio,now,barAt,paused})=>{
    osc.frequency.value=k*440*2**((key-69)/12);level.gain.value=k===1?1:.16
    osc.connect(level).connect(env);osc.start(t);osc.stop(t+1.4)
   }
+  if(portal)return
   const flash=document.createElement('span')
   flash.textContent=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][key%12]
   flash.style.left=e.clientX+'px';flash.style.top=e.clientY+'px'
   pad.append(flash);setTimeout(()=>flash.remove(),700)
  }
  pad.onpointerdown=touch
- pad.onpointermove=e=>{if(e.buttons&&audio.currentTime-last>.145)touch(e)}
+ pad.onpointermove=e=>{if(e.buttons&&(painting||audio.currentTime-last>.145))touch(e)}
  pad.onclick=e=>e.stopPropagation()
  let previous=-1
  const sync=()=>{
   const level=enabled?bar.loud:0
   if(level!==previous){bus.gain.setTargetAtTime(level,audio.currentTime,.012);previous=level}
-  lock.disabled=paused()
+  lock.disabled=paint.disabled=paused()
  }
  sync()
  const timer=setInterval(sync,75)
  return ()=>{
-  clearInterval(timer);bus.disconnect();pad.remove();lock.remove();set(false)
+  menu.remove();page.remove('immersive')
+  clearInterval(timer);bus.disconnect();pad.remove();tools.remove();set(false);choosePaint(false);delete here.paintLight
   page.remove('concert');host.classList.remove('widePlayer')
   full.onclick=original;full.hidden=hidden
   removeEventListener('keydown',escape);document.removeEventListener('fullscreenchange',view)

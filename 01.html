@@ -29,7 +29,24 @@ button{background:var(--accent)}#keep{display:block;color:var(--accent);padding:
 small{margin:4px 0 12px;font-size:13px}nav{border-top:1px solid #ffffff30;padding:16px 0;gap:14px}
 #channel{color:#d3cfe3;font-size:14px}
 </style>
-<main>
+<style>
+#veil{position:fixed;inset:0;background:#060819;z-index:5;width:100%;height:100%;touch-action:none;transition:opacity .8s}
+#gate[hidden]{display:none}
+#gate{position:fixed;inset:0;display:grid;place-content:center;text-align:center;z-index:6;background:radial-gradient(ellipse,#070921ed 0%,#07092197 40%,transparent 85%);padding:20px}
+#gate strong{font:clamp(34px,6vw,54px)/1.1 News,Georgia;letter-spacing:-.032em;margin:22px 0 10px}
+#gate small{color:var(--accent);font:12px monospace;letter-spacing:.19em}
+#gate button{width:min(265px,80vw);margin:7px auto}
+#inline{background:none;color:#e0dfea;padding:12px}
+#gate p{font:15px DM,sans-serif;color:#d7d3e3}
+#close{width:auto;z-index:7;top:max(14px,env(safe-area-inset-top));padding:10px 16px;font-size:14px}
+#veil.fading{opacity:0;pointer-events:none}
+</style>
+<canvas id="veil" aria-hidden="true"></canvas>
+<section id="gate"><small>COMET SHOWER</small><strong>Enter full screen?</strong>
+<p>Play with sound</p>
+<button id="enter">Enter full screen</button>
+<button id="inline">Play in browser</button></section>
+<main hidden>
 <header><span>GLYPH PRESS</span><span id="edition">NO. 01</span></header>
 <div class="art"><img id="cover" alt="Comet Shower"></div>
 <p id="line">You’re holding a piece of music.</p>
@@ -39,8 +56,8 @@ small{margin:4px 0 12px;font-size:13px}nav{border-top:1px solid #ffffff30;paddin
 <nav><a id="save" hidden download="Comet Shower.txt">Keep the score</a><a href="press/01.pdf">Read the magazine</a><a href="press/01.png" download="Comet Shower.png">Score image</a></nav>
 <a id="channel" href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a>
 </main>
-<iframe hidden title="Comet Shower player" allow="autoplay; fullscreen"></iframe>
-<button hidden id="close">← Back</button>
+<iframe id="frame" hidden title="Comet Shower player" allow="autoplay; fullscreen"></iframe>
+<button hidden id="close">‹ Record</button>
 <script>
 const el=id=>document.getElementById(id)
 const edition=/^#[1-6]$/.test(location.hash)?Number(location.hash[1]):1
@@ -48,7 +65,76 @@ el('cover').src='press/sky-'+edition+'.jpg'
 el('edition').textContent='01   /   PRINT 0'+edition
 document.documentElement.style.setProperty('--accent',['#ffae7b','#9dd7ff','#e4c4ff','#a2f1d3','#f8aed3','#ffde90'][edition-1])
 const frame=document.querySelector('iframe'),start=el('start'),statusLine=el('status')
-let score,audio,timer,session=0
+let score,audio,timer,session=0,loading
+const gate=el('gate'),veil=el('veil'),main=document.querySelector('main')
+const glow=veil.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+const source=new Image()
+source.src='press/field.jpg'
+let anim,epoch=0,waves=[],lastChime=-1
+function redraw(t){
+ const w=innerWidth,h=innerHeight,k=Math.min(2,devicePixelRatio)
+ if(veil.width!==Math.round(w*k)||veil.height!==Math.round(h*k)){
+  veil.width=Math.round(w*k);veil.height=Math.round(h*k)
+ }
+ glow.setTransform(k,0,0,k,0,0)
+ const beat=reduce||!epoch?0:(t-epoch)/1000
+ const v=1.13+.06*Math.sin(beat*2)
+ const width=Math.max(w,h*16/9)*v,height=width*9/16
+ glow.fillStyle='#070a1b';glow.fillRect(0,0,w,h)
+ waves=waves.filter(a=>t-a.time<1400)
+ if(source.naturalWidth){
+  for(let y=0;y<h;y+=4){
+   const s=y/h
+   let dx=beat?Math.sin(s*11-beat*4)*12+Math.sin(s*21+beat*3)*5:0
+   for(const a of waves){
+    const age=(t-a.time)/1400,dy=Math.abs(y-a.y)
+    dx+=Math.sin(dy*.047-age*15)*Math.exp(-dy/230)*35*(1-age)**2
+   }
+   glow.drawImage(source,0,(.5+(y-h/2)/height)*source.height,source.width,4.4/height*source.height,(w-width)/2+dx,y,width,4.4)
+  }
+ }
+ if(!veil.hidden)anim=requestAnimationFrame(redraw)
+}
+function ripple(e){
+ if(!epoch||!audio)return
+ if(!reduce)waves.push({time:performance.now(),y:e.clientY})
+ if(audio.currentTime-lastChime<.14)return
+ lastChime=audio.currentTime
+ const note=[81,76,73,69,64][Math.min(4,Math.floor(e.clientY/innerHeight*5))]
+ const env=audio.createGain(),osc=audio.createOscillator()
+ osc.frequency.value=440*2**((note-69)/12)
+ env.gain.setValueAtTime(0,lastChime);env.gain.linearRampToValueAtTime(.07,lastChime+.012)
+ env.gain.exponentialRampToValueAtTime(.0001,lastChime+1.25)
+ osc.connect(env).connect(audio.destination);osc.start();osc.stop(lastChime+1.3)
+}
+veil.onpointerdown=ripple
+veil.onpointermove=e=>{if(e.buttons)ripple(e)}
+function showRecord(){
+ epoch=0;cancelAnimationFrame(anim);gate.hidden=veil.hidden=true;main.hidden=false
+}
+function enter(full){
+ if(full){
+  try{
+   const root=document.documentElement
+   const request=root.requestFullscreen||root.webkitRequestFullscreen
+   request?.call(root)?.catch(()=>{})
+  }catch{}
+ }
+ gate.hidden=main.hidden=true
+ veil.hidden=false;veil.classList.remove('fading')
+ epoch=performance.now();waves=[];lastChime=-1
+ cancelAnimationFrame(anim);anim=requestAnimationFrame(redraw)
+ play()
+}
+el('enter').onclick=()=>enter(true)
+el('inline').onclick=()=>enter(false)
+if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled){
+ gate.querySelector('strong').textContent='Fill your screen?'
+ el('enter').textContent='Play edge to edge'
+ el('inline').textContent='View the record'
+ el('inline').onclick=showRecord
+}
+anim=requestAnimationFrame(redraw)
 async function load(){
  start.disabled=true
  try{
@@ -62,13 +148,14 @@ async function load(){
   el('save').hidden=false
   start.textContent='▶   Play Comet Shower'
   statusLine.textContent='Includes the original score, instruments and remix controls.'
-  start.onclick=play
+  start.onclick=()=>enter(false)
  }catch{
   statusLine.textContent='Could not verify the score. Check your connection.'
-  start.textContent='Try again';start.onclick=load
+  start.textContent='Try again';start.onclick=()=>{loading=load()}
  }finally{start.disabled=false}
 }
 function stop(){
+ showRecord()
  session++;frame.onload=null;frame.src='about:blank'
  frame.hidden=el('close').hidden=true
  audio?.close().catch(()=>{});audio=null
@@ -88,7 +175,7 @@ function finish(){
  start.textContent='Stay here';start.onclick=stay
 }
 function stay(){
- clearInterval(timer);timer=null;start.onclick=play
+ clearInterval(timer);timer=null;start.onclick=()=>enter(false)
  start.textContent='▶   Play again';statusLine.textContent='Original score verified'
 }
 async function play(){
@@ -96,7 +183,10 @@ async function play(){
  start.disabled=true;start.textContent='Opening the player…'
  try{
   audio=new (window.AudioContext||window.webkitAudioContext)()
-  await audio.resume()
+  const resume=audio.resume()
+  el('close').hidden=false
+  await Promise.all([resume,loading])
+  if(!score)throw Error('score')
   if(id!==session)return
   await new Promise((resolve,reject)=>{
    frame.onload=()=>frame.contentWindow.playRecord?resolve():reject()
@@ -106,7 +196,14 @@ async function play(){
   frame.hidden=el('close').hidden=false
   const player=frame.contentWindow
   player.addEventListener('glyph-ended',()=>{if(id===session)finish()},{once:true})
+  player.document.body.classList.add('portal')
+  player.addEventListener('glyph-ready',()=>{
+   if(id!==session)return
+   veil.classList.add('fading')
+   setTimeout(()=>{if(id===session)veil.hidden=true},850)
+  },{once:true})
   await player.playRecord(1,audio,score)
+  if(id===session&& !veil.hidden)throw Error('player')
  }catch{
   if(id===session){stop();statusLine.textContent='Unable to play. Check your connection and try again.'}
  }
@@ -114,5 +211,5 @@ async function play(){
 el('close').onclick=stop
 document.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(timer)stay()}))
 window.addEventListener('pagehide',()=>{if(timer)stay()})
-load()
+loading=load()
 </script></html>
