@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Comet Shower · Glyph Press 01</title>
+<style>
+@font-face{font-family:News;src:url(fonts/newsreader.woff2)}
+@font-face{font-family:DM;src:url(fonts/dm-sans.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#0f1129;color:#fff7e5;font:16px DM,system-ui;display:grid;min-height:100svh;place-items:center}
+main{width:min(92vw,510px);padding:28px 0;text-align:center}header{display:flex;justify-content:space-between;border-bottom:1px solid;font:12px monospace;letter-spacing:.17em;padding:0 0 12px;color:#ffab74}
+img{width:100%;display:block;margin:18px auto 0}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{width:100%;padding:17px;background:#ffb184;border:0;border-radius:50px;color:#131225;font-weight:650}
+button:disabled{opacity:.7}p{font:26px/1.25 News,Georgia;margin:12px 0 22px}
+nav{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:24px 0;font-size:14px}a{text-underline-offset:5px}
+small{color:#c1bfd3;display:block;font-size:14px;margin:16px auto 4px}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0f1129}
+#close{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;width:auto;padding:11px 16px;background:#101127da;color:#fff7e5;font-size:14px}
+[hidden]{display:none}
+</style>
+<style>
+:root{--accent:#ffab74}
+header{color:var(--accent)}main{width:min(90vw,480px);padding:22px 0}
+.art{position:relative;overflow:hidden;max-width:min(100%,54svh);margin:0 auto}
+.art img{margin:0;mask-image:linear-gradient(transparent,#000 9%,#000 82%,transparent)}
+.art:after{content:"";position:absolute;left:59%;top:66%;width:4px;height:4px;border-radius:100%;background:var(--accent);box-shadow:0 0 12px 4px var(--accent);animation:trail 5s infinite ease-out}
+@keyframes trail{0%{opacity:0;transform:translate(-38px,-140px)}38%{opacity:1}55%,100%{opacity:0;transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.art:after{display:none}}
+button{background:var(--accent)}#keep{display:block;color:var(--accent);padding:14px;font-size:17px}
+small{margin:4px 0 12px;font-size:13px}nav{border-top:1px solid #ffffff30;padding:16px 0;gap:14px}
+#channel{color:#d3cfe3;font-size:14px}
+</style>
+<main>
+<header><span>GLYPH PRESS</span><span id="edition">NO. 01</span></header>
+<div class="art"><img id="cover" alt="Comet Shower"></div>
+<p id="line">You’re holding a piece of music.</p>
+<button disabled id="start">Opening the score…</button>
+<a id="keep" href="press/Comet-Shower.html" download>Download the offline player ↧</a>
+<small role="status" id="status">Reading the drawing</small>
+<nav><a id="save" hidden download="Comet Shower.txt">Keep the score</a><a href="press/01.pdf">Read the magazine</a><a href="press/01.png" download="Comet Shower.png">Score image</a></nav>
+<a id="channel" href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a>
+</main>
+<iframe hidden title="Comet Shower player" allow="autoplay; fullscreen"></iframe>
+<button hidden id="close">← Back</button>
+<script>
+const el=id=>document.getElementById(id)
+const edition=/^#[1-6]$/.test(location.hash)?Number(location.hash[1]):1
+el('cover').src='press/sky-'+edition+'.jpg'
+el('edition').textContent='01   /   PRINT 0'+edition
+document.documentElement.style.setProperty('--accent',['#ffae7b','#9dd7ff','#e4c4ff','#a2f1d3','#f8aed3','#ffde90'][edition-1])
+const frame=document.querySelector('iframe'),start=el('start'),statusLine=el('status')
+let score,audio,timer,session=0
+async function load(){
+ start.disabled=true
+ try{
+  const res=await fetch('press/01.txt')
+  if(!res.ok)throw Error()
+  const bytes=await res.arrayBuffer()
+  const hash=await crypto.subtle.digest('SHA-256',bytes)
+  if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!=='a82fdcedc6365022a9f6f8c494a01df144a79b1799bd56cdc5a8ecaf9600338b')throw Error()
+  score=new TextDecoder().decode(bytes)
+  el('save').href=URL.createObjectURL(new Blob([bytes],{type:'text/plain'}))
+  el('save').hidden=false
+  start.textContent='▶   Play Comet Shower'
+  statusLine.textContent='Includes the original score, instruments and remix controls.'
+  start.onclick=play
+ }catch{
+  statusLine.textContent='Could not verify the score. Check your connection.'
+  start.textContent='Try again';start.onclick=load
+ }finally{start.disabled=false}
+}
+function stop(){
+ session++;frame.onload=null;frame.src='about:blank'
+ frame.hidden=el('close').hidden=true
+ audio?.close().catch(()=>{});audio=null
+ start.disabled=false;start.textContent='▶   Play again'
+}
+function finish(){
+ stop()
+ el('line').textContent='You just listened to a page of text.'
+ let seconds=7
+ const tick=()=>statusLine.textContent='Opening YouTube in '+seconds+' seconds'
+ tick()
+ timer=setInterval(()=>{
+  if(document.hidden)return
+  if(--seconds>0)return tick()
+  stay();location.assign(el('channel').href)
+ },1000)
+ start.textContent='Stay here';start.onclick=stay
+}
+function stay(){
+ clearInterval(timer);timer=null;start.onclick=play
+ start.textContent='▶   Play again';statusLine.textContent='Original score verified'
+}
+async function play(){
+ const id=++session
+ start.disabled=true;start.textContent='Opening the player…'
+ try{
+  audio=new (window.AudioContext||window.webkitAudioContext)()
+  await audio.resume()
+  if(id!==session)return
+  await new Promise((resolve,reject)=>{
+   frame.onload=()=>frame.contentWindow.playRecord?resolve():reject()
+   frame.src='./?deck'
+  })
+  if(id!==session)return
+  frame.hidden=el('close').hidden=false
+  const player=frame.contentWindow
+  player.addEventListener('glyph-ended',()=>{if(id===session)finish()},{once:true})
+  await player.playRecord(1,audio,score)
+ }catch{
+  if(id===session){stop();statusLine.textContent='Unable to play. Check your connection and try again.'}
+ }
+}
+el('close').onclick=stop
+document.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(timer)stay()}))
+window.addEventListener('pagehide',()=>{if(timer)stay()})
+load()
+</script></html>

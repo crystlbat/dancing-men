@@ -61,7 +61,7 @@ async function read(image,max){
   const a=hit.bytes
   if(a.length<180){
    const link=new TextDecoder().decode(a)
-   if(link==='https://crystlbat.github.io/dancing-men/?play=1'){offer(1);return true}
+   if(link==='https://crystlbat.github.io/dancing-men/?play=1'||link.replace(/#[1-6]$/,'')==='https://crystlbat.github.io/dancing-men/01.html'){offer(1);return true}
    const cue=link.match(/^https:\/\/crystlbat\.github\.io\/dancing-men\/scan\.html\?disc=([1-6])$/)
    if(cue){offer(cue[1]);return true}
    continue

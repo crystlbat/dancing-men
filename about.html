@@ -2249,7 +2249,7 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
  bar.open({live,length:rec.length-begin,now:()=>now()-begin,pause(on){paused=on;on?ctx.suspend():waiting||ctx.resume();reveal.pause(on)},volume,...whole_&&!live&&{seek:t=>seek(t+begin)}})
  const enough=()=>{if(live&&scene==='film')until||=now()},leave=e=>{if(e.key==='Escape')enough()};$('enough').onclick=enough;if(live)addEventListener('keydown',leave)
  await new Promise(done=>{const frame=()=>{
-  pace();const t=now(),left=drop-t;cutPhone(t,drop,rec.length,o.bar);if(t>rec.length||until)return done()
+  pace();const t=now(),left=drop-t;cutPhone(t,drop,rec.length,o.bar);if(t>rec.length&&!until&&location.search==="?deck")window.dispatchEvent(new Event("glyph-ended"));if(t>rec.length||until)return done()
   if(left>.12){
    turn('opening');const k=hold(1-left/rise,0,1)
    if(letter){
