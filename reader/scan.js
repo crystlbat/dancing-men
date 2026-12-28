@@ -25,7 +25,7 @@ function stop(){
 function offer(n){
  stop();$('#play').hidden=false
  $('#hint').textContent='Comet Shower · Drawn music by GLYPHS'
- tell(recovered?'Verified · 374,615 bytes recovered from paper.':'Disc 0'+n+' recognised. The online performance is ready.')
+ tell(recovered?'Verified · 374,615 bytes ready to play.':'Disc 0'+n+' recognised. The online performance is ready.')
 }
 const disc=new URL(location.href).searchParams.get('disc')
 if(/^[1-6]$/.test(disc))offer(disc)
@@ -46,7 +46,11 @@ async function assemble(){
  }
  const raw=new Blob(flat).slice(0,311666).stream().pipeThrough(new DecompressionStream('deflate'))
  const data=await new Response(raw).arrayBuffer()
- if(hex(new Uint8Array(await crypto.subtle.digest('SHA-256',data)))!==fingerprint)throw Error('Record verification failed. Please scan the sheets again.')
+ await verifyRecord(data)
+}
+async function verifyRecord(data){
+ if(hex(new Uint8Array(await crypto.subtle.digest('SHA-256',data)))!==fingerprint)throw Error('This file does not match the Comet Shower record.')
+ if(recovered)URL.revokeObjectURL($('#save').href)
  recovered=new TextDecoder().decode(data)
  $('#save').href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));$('#save').hidden=false
  offer(6)
@@ -102,14 +106,84 @@ async function photo(file){
   await read(g.getImageData(0,0,work.width,work.height),32)
  }finally{img.close()}
 }
+// This edition stores one RGB pixel per QR module. Read the original marks
+// directly, without rendering pages or executing any PDF actions.
+function ascii85(source){
+ const bytes=[]
+ let n=0, count=0
+ function emit(length){
+  for(let j=0;j<length;j++)bytes.push((n>>>(24-j*8))&255)
+  n=count=0
+ }
+ for(const char of source.replace(/\s/g,'')){
+  if(char==='z'&&!count){emit(4);continue}
+  const v=char.charCodeAt(0)-33
+  if(v<0||v>84)throw Error('Invalid image stream')
+  n=n*85+v
+  if(++count===5)emit(4)
+ }
+ if(count){
+  for(let j=count;j<5;j++)n=n*85+84
+  emit(count-1)
+ }
+ return new Uint8Array(bytes)
+}
+async function readBook(file){
+ if(file.size>32*1024*1024)throw Error('Choose the original Comet Shower PDF under 32 MB.')
+ const pdf=new TextDecoder('latin1').decode(await file.arrayBuffer())
+ const image=/\/Subtype\s*\/Image\s*\/BitsPerComponent\s+8\s*\/ColorSpace\s*\/DeviceRGB\s*\/Filter\s*\[\s*\/ASCII85Decode\s*\/FlateDecode\s*\]\s*\/Height\s+187\s*\/Length\s+\d+\s*\/Width\s+187\s*>>\s*stream\s*([!-uz\s]{1,16000})~>/g
+ const tile=new ImageData(187,187)
+ const sheet=document.createElement('canvas')
+ sheet.width=sheet.height=187
+ const pen=sheet.getContext('2d')
+ work.width=work.height=748
+ g.imageSmoothingEnabled=false
+ let count=0
+ try{
+  for(const match of pdf.matchAll(image)){
+   if(++count>144)break
+   try{
+    const reader=new Blob([ascii85(match[1])]).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
+    let offset=0
+    const rgb=new Uint8Array(187*187*3)
+    try{
+     for(;;){
+      const {value,done}=await reader.read()
+      if(done)break
+      rgb.set(value,offset);offset+=value.length
+     }
+    }finally{await reader.cancel()}
+    if(offset!==rgb.length)continue
+    for(let i=0;i<rgb.length;i+=3){
+     const k=i/3*4
+     tile.data[k]=tile.data[k+1]=tile.data[k+2]=rgb[i]
+     tile.data[k+3]=255
+    }
+    pen.putImageData(tile,0,0)
+    g.drawImage(sheet,0,0,748,748)
+   }catch{continue} // One damaged symbol per plate is recoverable.
+   await read(g.getImageData(0,0,748,748),1)
+   if(count%8===0)await new Promise(resolve=>setTimeout(resolve,0))
+  }
+ }finally{g.imageSmoothingEnabled=true}
+ if(!count)throw Error('Choose the original Comet Shower magazine or personal PDF.')
+ if(!recovered)throw Error('Incomplete score. Add photos of the missing codes or choose the original PDF.')
+}
 $('#files').onchange=async e=>{
  if(working)return
  stop();working=true;$('#scan').disabled=true
  try{
-  for(const file of e.target.files){tell('Reading '+file.name+'…');await photo(file)}
+  for(const file of e.target.files){
+   tell('Reading '+file.name+'…')
+   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))await readBook(file)
+   else if(file.type==='text/plain'||/\.txt$/i.test(file.name)){
+    if(file.size!==374615)throw Error('Choose the original Comet Shower text file.')
+    await verifyRecord(await file.arrayBuffer())
+   }else await photo(file)
+  }
   if(recovered)offer(6)
   else if(statusLine.textContent.startsWith('Reading'))tell('No new symbols found. Try a sharper crop.')
- }catch(e){tell('Could not read this image. '+e.message)}
+ }catch(e){tell('Could not open file. '+e.message)}
  finally{working=false;$('#scan').disabled=false;$('#files').value=''}
 }
 $('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#files').click()}}

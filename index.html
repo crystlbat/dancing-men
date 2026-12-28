@@ -253,6 +253,7 @@ body.play:not(.hand) #framing,#bar button,#tour{font-family:"DM Sans",sans-serif
 #store.listening .track[aria-current=true]{background:#c2a3fc0f}
 body.embedded #store:not([hidden]):has(#loading:not(:empty)){display:block}
 body.embedded #store :is(header,#library,footer){display:none}
+#store footer{flex-wrap:wrap}
 </style></head>
 <body>
 <div id="stage"><canvas width="240" height="135" aria-hidden="true"></canvas><canvas width="1920" height="1080" role="img" aria-label="The picture in this glyph record"></canvas></div>
@@ -289,7 +290,7 @@ body.embedded #store :is(header,#library,footer){display:none}
 <div class="outro"><h3>More from Glyphh</h3><a class="youtube" href="https://www.youtube.com/@playedbyGLYPHH" target="_blank" rel="noopener">▶　@playedbyGLYPHH on YouTube ↗</a></div>
 </article>
 <div id="loading" role="status"></div>
-<footer><a id="channel" href="https://www.youtube.com/@playedbyGLYPHH" target="_blank" rel="noopener">Glyphh on YouTube ↗</a><button id="local">Open a .txt record ↗</button></footer>
+<footer><a id="channel" href="https://www.youtube.com/@playedbyGLYPHH" target="_blank" rel="noopener">Glyphh on YouTube ↗</a><a href="scan.html">Open PDF or QR ↗</a><button id="local">Open a .txt record ↗</button></footer>
 </section>
 <a id="returnHome" href="./" hidden>← Records</a>
 <main><div id="spot" aria-hidden="true"></div><h1 aria-live="polite"></h1>
