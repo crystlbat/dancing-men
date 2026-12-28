@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glyph Sheet Music · Comet Shower</title>
+<style>
+@font-face{font-family:News;src:url(fonts/newsreader.woff2)}
+@font-face{font-family:DM;src:url(fonts/dm-sans.woff2)}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#292143,#0c0b16 75%);margin:0;min-height:100svh;color:#e4dafa;font:16px/1.5 DM,system-ui,sans-serif}
+main{max-width:530px;margin:auto;padding:30px 22px 56px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header{color:#9ee3d7;font:12px monospace;letter-spacing:.12em}
+h1{font:400 clamp(38px,10vw,59px)/1.02 News,Georgia,serif;letter-spacing:-.04em;margin:26px 0 8px}p{color:#bdb7d3;margin:8px 0 18px}
+button,.button,summary{font:600 15px DM,system-ui;color:#ddcff8;padding:14px 16px;border:1px solid #685e81;background:#201c31;border-radius:12px;text-align:center;cursor:pointer;flex:1;display:block}
+button:disabled{opacity:.45}a{color:#b7a6d6}#scan,#play{background:#d3bcfc;color:#170d2e}
+#scene{margin:22px auto;position:relative;background:#0d0a19;aspect-ratio:1.65;overflow:hidden;border-radius:14px}
+#scene img,video{width:100%;height:100%;position:absolute;object-fit:cover}#scene:after{content:'';position:absolute;inset:12%;border:1px solid #fff5;border-radius:9px;pointer-events:none}
+#status{font:14px/1.55 monospace;margin:15px 0;color:#9ee3d7;white-space:pre-wrap}
+summary{font-weight:500;border:none;background:none;text-decoration:underline}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:16px 0}#grid span{text-align:center;border:1px solid #72648790;border-radius:6px;padding:10px 0;font:12px/1.6 monospace;color:#bbb1da}
+#grid .ok{color:#affadf;background:#21655b55;border-color:#76cdbc}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#090815;z-index:3}#back{position:fixed;z-index:5;top:12px;left:12px;padding:11px 15px}
+[hidden]{display:none!important}#play{width:100%;margin-bottom:10px}#save{display:block;text-align:center;margin:18px}small{color:#b9afce}
+</style>
+<main><header><span>G L Y P H S</span><span>VOL. 01 ／ 06 DISCS</span></header>
+<h1>Glyph Sheet Music</h1>
+<p id="hint">Point your camera at a listening code inside the book. Or choose a photo of the code.</p>
+<div id="scene"><img src="reader/cover.jpg" alt="Comet Shower in coloured text"><video hidden muted playsinline></video></div>
+<button id="play" hidden>Play Comet Shower</button>
+<nav><button id="scan">Scan a code</button><label class="button" for="files" tabindex="0">Choose photos</label><input type="file" accept="image/*" multiple id="files" hidden></nav>
+<div id="status" role="status" aria-live="polite"></div>
+<details id="more"><summary>Read all six plates from paper</summary>
+<p>Crop each photo to the square plate, including its outer edges. Use the highest resolution available. Choose all six images or add one at a time. Keep this tab open. For a missed code, scan it close up.</p>
+<div id="grid"></div><small id="missing"></small>
+<a id="save" download="Comet Shower.txt" hidden>Save the recovered Glyph</a>
+</details>
+<p><small>Images stay on this device. Listening codes open an online copy. Full recovery reads the printed data.</small></p>
+<a href="./">Visit the record shelf</a>
+</main>
+<iframe title="Glyphh player" id="frame" hidden allow="autoplay; fullscreen"></iframe><button id="back" hidden>← Book</button>
+<script src="reader/zxing.js"></script><script src="reader/scan.js"></script>
