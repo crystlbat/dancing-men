@@ -74,6 +74,18 @@ async function photo(file){
  const img=await createImageBitmap(file)
  try{
   const w=img.width,h=img.height
+  if(w===2244&&h===2244){
+   work.width=work.height=748
+   g.imageSmoothingEnabled=false
+   try{
+    for(let j=0;j<144;j++){
+     g.drawImage(img,j%12*187,Math.floor(j/12)*187,187,187,0,0,748,748)
+     await read(g.getImageData(0,0,748,748),1)
+     if(!j&&!plates[0].size)break
+    }
+    if(plates[0].size)return
+   }finally{g.imageSmoothingEnabled=true}
+  }
   if(Math.abs(w/h-1)<.05&&w>=1750){
    const before=plates.reduce((n,p)=>n+p.size,0)
    work.width=work.height=748

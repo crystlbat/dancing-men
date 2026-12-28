@@ -2628,6 +2628,26 @@ here.along=({audio,now,barAt,paused})=>{
  const param=Number(new URLSearchParams(location.search).get('record'))
  choose(Number.isInteger(param)&&catalog[param]?param:0)
  $('spin').onclick=$('sleeve').onclick=()=>playRecord(current)
+ const direct=new URLSearchParams(location.search).get('play')
+ if(!embedded && direct!==null && /^\d+$/.test(direct) && catalog[+direct]){
+  choose(+direct)
+  const gate=document.createElement('dialog')
+  gate.style.cssText='background:#121322;color:#fbf5e5;border:1px solid #777891;border-radius:16px;padding:26px;max-width:88vw'
+  const start=document.createElement('button')
+  start.style.cssText='font:24px Georgia;color:inherit;background:none;border:0;cursor:pointer;padding:14px'
+  start.textContent='▶  Play '+catalog[+direct].name
+  gate.append(start);document.body.append(gate)
+  const begin=()=>{gate.remove();spin(+direct)}
+  start.onclick=begin
+  try{
+   fresh(true)
+   if(ctx.state==='running')begin()
+   else{
+    gate.showModal()
+    ctx.resume().then(()=>{if(gate.open)begin()}).catch(()=>{})
+   }
+  }catch{if(!gate.open)gate.showModal()}
+ }
 })()
 
 </script></body></html>
