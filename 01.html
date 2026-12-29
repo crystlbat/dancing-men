@@ -39,11 +39,31 @@ small{margin:4px 0 12px;font-size:13px}nav{border-top:1px solid #ffffff30;paddin
 #inline{background:none;color:#e0dfea;padding:12px}
 #gate p{font:15px DM,sans-serif;color:#d7d3e3}
 #close{width:auto;z-index:7;top:max(14px,env(safe-area-inset-top));padding:10px 16px;font-size:14px}
+#gate{overflow:auto;align-content:safe center;background:radial-gradient(ellipse,#080c23fa,#080c23c9 46%,#080c2333)}
+#gate p{font:17px/1.5 DM,system-ui;max-width:19em;margin:0 auto 23px;text-wrap:balance}
+#gate strong{margin:14px 0 12px}
+#host{display:block;width:80px;height:68px;margin:0 auto 10px;filter:drop-shadow(0 0 24px #ad94ffad)}
+#skip{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:8;width:auto;background:#101127da;color:#f6e6d0;padding:10px 16px;font-size:14px}
+#whisper{position:fixed;z-index:7;bottom:max(9dvh,env(safe-area-inset-bottom));left:0;right:0;pointer-events:none;text-align:center;text-shadow:0 2px 12px #000;font:clamp(25px,6.3vw,44px)/1.18 News,Georgia;padding:18px;text-wrap:balance;background:radial-gradient(ellipse,#090923ae,transparent 72%)}
+#whisper:empty{display:none}
+#whisper small{font:15px/1.45 DM,system-ui;margin:8px auto;color:#d7d3f2}
+@media(max-height:510px){#gate{padding:8px}#host{width:42px;height:35px;margin:0 auto}#gate strong{font-size:30px;margin:6px}#gate p{font-size:15px;margin:0 auto 6px}#gate button{padding:12px;margin:1px auto}#whisper{bottom:1%;font-size:22px;padding:5px}}
+@media(prefers-reduced-motion:no-preference){
+ #host{animation:arrive .95s ease-out both,float 4s .95s ease-in-out infinite}
+ #host .eyes{animation:blink 4.5s infinite;transform-origin:center}
+ @keyframes arrive{from{opacity:0;transform:translateY(18px) scale(.65)}}
+ @keyframes float{50%{transform:translateY(-7px) rotate(-4deg)}}
+ @keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.05)}}
+}
 #veil.fading{opacity:0;pointer-events:none}
 </style>
 <canvas id="veil" aria-hidden="true"></canvas>
-<section id="gate"><small>COMET SHOWER</small><strong>Enter full screen?</strong>
-<p>Play with sound</p>
+<button hidden id="skip">Skip intro</button>
+<div id="whisper" aria-live="polite"></div>
+<section id="gate">
+<svg id="host" viewBox="0 0 13 11" aria-hidden="true"><path fill="#c9b8ff" d="M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2z"/><path class="eyes" fill="#121231" d="M3 5h2v2H3zM8 5h2v2H8z"/></svg>
+<strong>Hey, I’m Glyphh.</strong>
+<p>May I borrow your screen and turn it into an instrument?</p>
 <button id="enter">Enter full screen</button>
 <button id="inline">Play in browser</button></section>
 <main hidden>
@@ -71,7 +91,38 @@ const gate=el('gate'),veil=el('veil'),main=document.querySelector('main')
 const glow=veil.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 const source=new Image()
 source.src='press/field.jpg'
-let anim,epoch=0,waves=[],lastChime=-1
+let anim,epoch=0,waves=[],lastChime=-1,pull=0,intro,played=false
+const whisper=el('whisper'),skip=el('skip')
+function caption(line,detail=''){
+ whisper.textContent=line
+ if(detail){const small=document.createElement('small');small.textContent=detail;whisper.append(small)}
+ if(!reduce)whisper.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:450})
+}
+function dismiss(){
+ intro?.abort();intro=null;skip.hidden=true;whisper.textContent=''
+}
+skip.onclick=dismiss
+async function introduce(signal){
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ skip.hidden=false
+ const run=async()=>{
+  if(!reduce)await bloom(source.src,'press/sky-sheet.png',signal)
+  if(signal.aborted)return
+  caption('Tap anywhere in the sky.', 'Try a little higher. Hear the difference?')
+  await Promise.race([pause(3400),new Promise(done=>veil.addEventListener('pointerdown',()=>setTimeout(done,1300),{once:true,signal}))])
+  if(signal.aborted)return
+  caption('Wait… let me pull back.')
+  await pause(800)
+  if(signal.aborted)return
+  pull=performance.now()
+  await pause(reduce?100:2100)
+  if(signal.aborted)return
+  caption('You’re playing the photograph.', 'Comet Shower   ·   Keep playing along.')
+  await pause(2350)
+ }
+ await Promise.race([run(),new Promise(done=>signal.addEventListener('abort',done,{once:true}))])
+ if(!signal.aborted){skip.hidden=true;whisper.textContent=''}
+}
 function redraw(t){
  const w=innerWidth,h=innerHeight,k=Math.min(2,devicePixelRatio)
  if(veil.width!==Math.round(w*k)||veil.height!==Math.round(h*k)){
@@ -80,25 +131,33 @@ function redraw(t){
  glow.setTransform(k,0,0,k,0,0)
  const beat=reduce||!epoch?0:(t-epoch)/1000
  const v=1.13+.06*Math.sin(beat*2)
- const width=Math.max(w,h*16/9)*v,height=width*9/16
+ const u=pull?(reduce?1:Math.min(1,Math.max(0,(t-pull)/2200))):0
+ const zoom=u*u*(3-2*u)
+ const width=Math.max(w,h*16/9)*v*(1-zoom)+Math.min(w*.94,h*.6*16/9)*zoom,height=width*9/16
  glow.fillStyle='#070a1b';glow.fillRect(0,0,w,h)
  waves=waves.filter(a=>t-a.time<1400)
  if(source.naturalWidth){
   for(let y=0;y<h;y+=4){
+   if(y<(h-height)/2-4||y>(h+height)/2)continue
    const s=y/h
    let dx=beat?Math.sin(s*11-beat*4)*12+Math.sin(s*21+beat*3)*5:0
    for(const a of waves){
     const age=(t-a.time)/1400,dy=Math.abs(y-a.y)
     dx+=Math.sin(dy*.047-age*15)*Math.exp(-dy/230)*35*(1-age)**2
    }
-   glow.drawImage(source,0,(.5+(y-h/2)/height)*source.height,source.width,4.4/height*source.height,(w-width)/2+dx,y,width,4.4)
+   glow.drawImage(source,0,(.5+(y-h/2)/height)*source.height,source.width,4.4/height*source.height,(w-width)/2+dx*(1-.9*zoom),y,width,4.4)
   }
+ }
+ for(const a of waves){
+  const u=(t-a.time)/1400
+  glow.strokeStyle='rgba(244,212,173,'+(.8*(1-u))+')'
+  glow.beginPath();glow.arc(a.x,a.y,5+85*u,0,2*Math.PI);glow.stroke()
  }
  if(!veil.hidden)anim=requestAnimationFrame(redraw)
 }
 function ripple(e){
  if(!epoch||!audio)return
- if(!reduce)waves.push({time:performance.now(),y:e.clientY})
+ if(!reduce&&waves.length<36)waves.push({time:performance.now(),x:e.clientX,y:e.clientY})
  if(audio.currentTime-lastChime<.14)return
  lastChime=audio.currentTime
  const note=[81,76,73,69,64][Math.min(4,Math.floor(e.clientY/innerHeight*5))]
@@ -124,7 +183,7 @@ function readSheet(){
  })
 }
 function showRecord(){
- epoch=0;cancelAnimationFrame(anim);gate.hidden=veil.hidden=true;main.hidden=false
+ dismiss();epoch=0;cancelAnimationFrame(anim);gate.hidden=veil.hidden=true;main.hidden=false
 }
 function enter(full){
  if(full){
@@ -136,7 +195,7 @@ function enter(full){
  }
  gate.hidden=main.hidden=true
  veil.hidden=false;veil.classList.remove('fading')
- epoch=performance.now();waves=[];lastChime=-1
+ pull=0;epoch=performance.now();waves=[];lastChime=-1
  cancelAnimationFrame(anim);anim=requestAnimationFrame(redraw)
  loading??=load(true)
  play()
@@ -144,7 +203,7 @@ function enter(full){
 el('enter').onclick=()=>enter(true)
 el('inline').onclick=()=>enter(false)
 if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled){
- gate.querySelector('strong').textContent='Fill your screen?'
+
  el('enter').textContent='Play edge to edge'
  el('inline').textContent='View the record'
  el('inline').onclick=()=>{showRecord();loading??=load()}
@@ -154,7 +213,7 @@ async function load(fromSheet=false){
  start.disabled=true
  try{
   let bytes
-  if(fromSheet)try{bytes=await readSheet();await bloom(source.src,"press/sky-sheet.png")}catch{}
+  if(fromSheet)try{bytes=await readSheet()}catch{}
   if(!bytes){
    const res=await fetch('press/01.txt')
    if(!res.ok)throw Error()
@@ -204,6 +263,9 @@ async function play(){
   audio=new (window.AudioContext||window.webkitAudioContext)()
   const resume=audio.resume()
   el('close').hidden=false
+  const welcome=played?null:(intro=new AbortController())
+  played=true
+  const opening=welcome?introduce(welcome.signal):Promise.resolve()
   await Promise.all([resume,loading])
   if(!score)throw Error('score')
   if(id!==session)return
@@ -221,6 +283,8 @@ async function play(){
    veil.classList.add('fading')
    setTimeout(()=>{if(id===session)veil.hidden=true},850)
   },{once:true})
+  await opening
+  if(id!==session)return
   await player.playRecord(1,audio,score)
   if(id===session&& !veil.hidden)throw Error('player')
  }catch{

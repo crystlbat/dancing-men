@@ -1,5 +1,5 @@
 // Nine decoded panels settle onto the sleeve before it opens into the stage.
-function bloom(art,code){
+function bloom(art,code,signal){
  const root=document.createElement('div')
  root.style.cssText='position:fixed;inset:0;z-index:6;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse,#110c2388,transparent 75%)'
  const size='min(73vw,55dvh,418px)'
@@ -21,16 +21,20 @@ function bloom(art,code){
  rings.style.cssText='position:absolute;inset:0;background:radial-gradient(circle,#130e23 3%,#edd2b2 3.4%,#1b1330 4% 13%,#ffdba7 13.4%,transparent 14%),repeating-radial-gradient(circle,#fff2 0 1px,transparent 1px 4px);opacity:0'
  record.append(rings)
  if(calm){root.remove();return Promise.resolve()}
+ signal?.addEventListener('abort',()=>root.remove(),{once:true})
  const run=async()=>{
   const pause=ms=>new Promise(r=>setTimeout(r,ms))
   for(let i=0;i<9;i++){
+   if(signal?.aborted)return
    label.textContent='0'+(i+1)+'  /  09'
    record.children[i].animate([{opacity:0,transform:'translateY(22px) scale(1.3)'},{opacity:.9,offset:.4},{opacity:.34,transform:'none'}],{duration:540,fill:'forwards'})
    await pause(215)
   }
+  if(signal?.aborted)return
   label.textContent='G L Y P H H'
   rings.animate([{opacity:0},{opacity:1}],{duration:510,fill:'forwards'})
   await record.animate([{borderRadius:'3%',transform:'rotate(0deg)'},{borderRadius:'50%',transform:'rotate(20deg)',offset:.38},{borderRadius:'50%',transform:'rotate(205deg)'}],{duration:1200,fill:'forwards',easing:'ease-in-out'}).finished
+  if(signal?.aborted)return
   await record.animate([{transform:'rotate(205deg)'},{transform:'rotate(265deg) scale(5)',filter:'blur(8px)',opacity:0}],{duration:580,easing:'ease-in',fill:'forwards'}).finished
  }
  return run().finally(()=>root.remove())
