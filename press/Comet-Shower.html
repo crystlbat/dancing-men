@@ -77,6 +77,17 @@ h1.off{opacity:0}h1 span{display:inline-block;opacity:0;animation:come .5s calc(
 @media(max-width:600px){#bar{gap:2px 4px}#turntable{width:min(85vw,52dvh);top:42%}#needleText{font-size:11px;bottom:calc(var(--deck-height,115px) + 30px)}}
 @media(max-height:535px){#turntable{width:48dvh;top:38%}#needleText{font-size:11px;bottom:calc(var(--deck-height,62px) + 17px)}#needleText small{display:none}}
 @media(prefers-reduced-motion:reduce){#unfolding{transition:none}#printLayer{opacity:.35}}
+dialog.inscription{inset:0;margin:auto;max-width:min(90vw,460px);width:90vw;max-height:85dvh;overflow:auto;box-sizing:border-box;background:linear-gradient(155deg,#292036f7,#0d0d1bf7);padding:clamp(20px,5vw,40px);border:1px solid #665470;border-radius:22px;color:#fbead0;text-align:center;box-shadow:0 16px 60px #0006;overflow-wrap:anywhere}
+.inscription::backdrop{background:#080617aa;backdrop-filter:blur(8px)}
+.inscription small,.inscription em{display:block;position:static;font:15px/1.5 system-ui;color:#d0bbec}
+.inscription p{position:static;margin:20px 0;white-space:pre-wrap;font:italic clamp(23px,5vw,34px)/1.24 Georgia;color:#ffebcc}
+.inscription canvas{display:block;position:static;touch-action:none;width:100%;height:auto;margin:18px 0 10px;background:#08061388;border-radius:14px;cursor:crosshair}
+.inscription form,.inscription footer{position:static;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0;margin:18px 0 0}
+.inscription input,.inscription button{position:static;background:#332841;color:#f4e2c9;border:0;border-radius:12px;padding:12px;font:16px system-ui;min-width:0;max-width:100%}
+.inscription input{flex:1}
+.inscription footer button:last-child{background:#efd3ae;color:#180e23;padding-inline:26px}
+.inscription [hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.inscription[open] p{animation:unfoldGift 1.35s both}@keyframes unfoldGift{from{opacity:0;filter:blur(12px);transform:translateY(12px)}to{opacity:1;filter:blur(0);transform:none}}}
 #framing{display:none}
 @media(orientation:portrait) and (max-width:900px){
  #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -1866,7 +1877,63 @@ async function magic(cut,stage){
  await warm();say('');$('note').textContent=''
  await perform(stage,letter)
 }
+function drawMark(canvas,paths){
+ const g=canvas.getContext('2d')
+ g.clearRect(0,0,canvas.width,canvas.height)
+ g.lineWidth=4;g.lineCap=g.lineJoin='round';g.strokeStyle='#f3cea1'
+ if(!Array.isArray(paths))return
+ for(const path of paths.slice(0,128)){
+  if(!Array.isArray(path))continue
+  g.beginPath()
+  for(const point of path.slice(0,4096)){
+   if(Array.isArray(point)&&point.length===2&&point.every(Number.isFinite))g.lineTo(point[0],point[1])
+  }
+  g.stroke()
+ }
+}
+function inscribe(writing){
+ return new Promise(resolve=>{
+  const box=document.createElement('dialog')
+  box.className='inscription'
+  box.innerHTML='<small></small><p></p><em></em><canvas width="640" height="210"></canvas><form><input maxlength="48" placeholder="Name or initials" aria-label="Name or initials"><button type="reset">Clear</button></form><footer><button type="button"></button><button type="button"></button></footer>'
+  const q=s=>box.querySelector(s),ink=q('canvas'),input=q('input'),[back,done]=box.querySelectorAll('footer button')
+  const message=rec.gift||{},mark=rec.signature||{},short=v=>typeof v==='string'?v.slice(0,48):''
+  const paths=[]
+  let active,count=0,result=null
+  q('small').textContent=writing?'YOUR REMIX':short(message.to)?'For '+short(message.to):'GLYPHH'
+  q('p').textContent=writing?'Sign your take':typeof message.body==='string'?message.body.slice(0,280):'A signed performance'
+  q('em').textContent=writing?'Draw below or type a name. It travels with your copy.':[short(message.from)&&'— '+short(message.from),short(mark.name)&&'Remixed by '+short(mark.name)].filter(Boolean).join('   ·   ')
+  if(writing){
+   ink.setAttribute('aria-label','Draw your signature')
+   const point=e=>{
+    if(!active||count>=4096)return
+    const r=ink.getBoundingClientRect()
+    active.push([Math.round((e.clientX-r.left)*640/r.width),Math.round((e.clientY-r.top)*210/r.height)])
+    count++;drawMark(ink,paths)
+   }
+   ink.onpointerdown=e=>{
+    if(!e.isPrimary||paths.length>=128)return
+    ink.setPointerCapture(e.pointerId);active=[];paths.push(active);point(e)
+   }
+   ink.onpointermove=e=>{if(e.isPrimary)point(e)}
+   ink.onpointerup=ink.onpointercancel=()=>{active=null}
+   q('form').onreset=()=>{paths.length=count=0;active=null;drawMark(ink,paths)}
+   q('form').onsubmit=e=>{e.preventDefault();done.click()}
+  }else{
+   q('form').remove();back.hidden=true
+   if(mark.paths?.length)drawMark(ink,mark.paths)
+   else ink.remove()
+  }
+  done.textContent=writing?'Save copy':'Play'
+  back.textContent='Cancel'
+  done.onclick=()=>{result={name:input.value.trim(),paths};box.close()}
+  back.onclick=()=>box.close()
+  box.onclose=()=>{box.remove();resolve(result)}
+  document.body.append(box);box.showModal();done.focus()
+ })
+}
 async function perform(stage,letter,first=stage.picture){
+ if(rec.gift||rec.signature)await inscribe(false)
  const back=leaf.cells;shut();rest();if(keys){keys.r.hush(.25);setTimeout(()=>{keys?.c.close();keys=null},900)}
  await play({...stage,picture:first},{letter,near});page.remove('show');page.add('low');song();seen_()
  const all=()=>{page.remove('wall');put(stage.picture,{crop:whole})}
@@ -1898,10 +1965,15 @@ async function encore(stage){
   }else{worn(old);continue}
   let kept=false;for(;;){
    if(!kept)say(here.rare);else say(here.kept)
-   const what=kept?[here.more_,'Hear it again',here.other]:touched?[here.pass,'Hear it again','Do it again',...here.out]:['Do it again',here.other],a=what[await answer(...what)]
+   const what=kept?[here.more_,'Hear it again',here.other]:touched?['Sign & save',here.pass,'Hear it again','Do it again',...here.out]:['Do it again',here.other],a=what[await answer(...what)]
    if(a===here.other||here.out.includes(a))return here.leave();if(a==='Do it again'){here.cooked(false);break}
    if(a==='Hear it again'){await again();continue}
    if(kept){await here.more();continue}
+   if(a==='Sign & save'){
+    const signature=await inscribe(true)
+    if(!signature)continue
+    if(signature.paths.length||signature.name)rec={...rec,signature}
+   }
    kept=await here.keep(stage);if(kept){here.cooked(false);for(const [line,ms] of here.morals)await say(line,ms)}
   }
  }
