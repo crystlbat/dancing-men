@@ -19,12 +19,15 @@ function progress(){
  $('#missing').textContent=missed.length?missed.join(' · ')+'. Count left to right, skipping the label. 23 symbols per disc are enough.':''
 }
 function stop(){
- scanning=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true
- $('#scan').textContent='Scan a code'
+ $('#capture').hidden=true;scanning=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true
+ $('#scan').textContent='Scan a photo'
 }
 function offer(n){
  stop();$('#play').hidden=false
  $('#hint').textContent='Comet Shower · Drawn music by GLYPHS'
+ if(!recovered){
+  $('#save').href='press/01.txt';$('#save').hidden=false
+ }
  tell(recovered?'Verified · 374,615 bytes ready to play.':'Disc 0'+n+' recognised. The online performance is ready.')
 }
 const disc=new URL(location.href).searchParams.get('disc')
@@ -58,6 +61,9 @@ async function verifyRecord(data){
 async function original(data){
  const text=new TextDecoder().decode(data),title=text.match(/^# Glyph record: (.+)/)
  if(!title)throw Error('Choose an original Glyphh score.')
+ const {unseal}=await import('./canvas-kit.js')
+ const record=await unseal(text)
+ if(!Array.isArray(record.pages)||!record.pages.length||!Array.isArray(record.tape)||!Array.isArray(record.bands)||!(record.length>0))throw Error('Incomplete score.')
  if(recovered)URL.revokeObjectURL($('#save').href)
  recovered=text
  stop()
@@ -68,16 +74,58 @@ async function original(data){
  $('#play').textContent='Play full score'
  tell(data.byteLength.toLocaleString()+' bytes recovered from your file.')
 }
-async function read(image,max){
+function sheetBytes(url){
+ return new Promise(resolve=>{
+  const w=new Worker('reader/sheet.js')
+  const end=value=>{clearTimeout(timer);w.terminate();resolve(value)}
+  const timer=setTimeout(()=>end(null),60000)
+  w.onerror=()=>end(null)
+  w.onmessage=({data:d})=>{
+   if(d.art)return
+   if(d.count)return tell('Reading the score · '+d.count+' / 9')
+   end(d.bytes)
+  }
+  w.postMessage(url)
+ })
+}
+async function linked(id){
+ const live=scanning
+ let capture
+ if(live){
+  const snapshot=document.createElement('canvas')
+  snapshot.width=video.videoWidth;snapshot.height=video.videoHeight
+  snapshot.getContext('2d').drawImage(video,0,0)
+  capture=new Promise(resolve=>snapshot.toBlob(resolve))
+  working=$('#scan').disabled=true;stop()
+ }
+ try{
+  tell('Opening the printed score…')
+  const sky=id==='sky'
+  let data=sky?null:await sheetBytes(new URL(id+'.png',location.href).href)
+  if(!data){
+   const r=await fetch(sky?'press/01.txt':id+'.txt',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+   if(!r.ok)throw Error('Score unavailable.')
+   data=await r.arrayBuffer()
+  }
+  if(sky)await verifyRecord(data)
+  else await original(data)
+ }catch{
+  if(!live)throw Error('This print’s online score is unavailable.')
+  suggest(await capture)
+  tell('Link found, but the score is unavailable. Try again or start a new drawing.')
+ }finally{if(live)working=$('#scan').disabled=false}
+}
+async function read(image,max,active=()=>true){
  const hits=await ZXingWASM.readBarcodes(image,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:max})
+ if(!active())return false
  for(const hit of hits){
   const a=hit.bytes
   if(a.length<180){
    const link=new TextDecoder().decode(a)
-   if(/^https:\/\/crystlbat\.github\.io\/dancing-men\/score\.html#[a-f0-9]{20}$/.test(link)){stop();location.assign(link);return true}
-   if(link==='https://crystlbat.github.io/dancing-men/?play=1'||link.replace(/#[1-6]$/,'')==='https://crystlbat.github.io/dancing-men/01.html'){offer(1);return true}
+   if(/^https:\/\/crystlbat\.github\.io\/dancing-men\/score\.html#[a-f0-9]{20}$/.test(link)){await linked(link.split('#')[1]);return true}
+   if(link==='https://crystlbat.github.io/dancing-men/?play=1'||link.replace(/(?:\?edition=gift-print)?#[1-6]$/,'')==='https://crystlbat.github.io/dancing-men/01.html'){await linked('sky');return true}
    const cue=link.match(/^https:\/\/crystlbat\.github\.io\/dancing-men\/scan\.html\?disc=([1-6])$/)
-   if(cue){offer(cue[1]);return true}
+   if(cue){await linked('sky');return true}
    continue
   }
   if(a.length!==2305||String.fromCharCode(...a.slice(0,4))!=='GLY1'||hex(a.slice(4,36))!==fingerprint)continue
@@ -87,7 +135,7 @@ async function read(image,max){
   tell('Disc 0'+(d+1)+' · '+plates[d].size+' of 24 symbols read')
   if(!recovered&&plates.every(p=>p.size>=23))await assemble()
  }
- return hits.length>0
+ return false
 }
 const work=document.createElement('canvas'),g=work.getContext('2d',{willReadFrequently:true})
 async function photo(file){
@@ -183,71 +231,121 @@ async function readBook(file){
  if(!count)throw Error('Choose the original Comet Shower magazine or personal PDF.')
  if(!recovered)throw Error('Incomplete score. Add photos of the missing codes or choose the original PDF.')
 }
-$('#files').onchange=async e=>{
- if(working)return
+let candidate=null
+const scene=$('#scene'),cover=$('#scene img')
+function clearStudy(){
+ URL.revokeObjectURL($('#seedDownload').href)
+ $('#seedDownload').hidden=$('#startOver').hidden=true
+ scene.querySelector('canvas')?.remove()
+ cover.hidden=false
+}
+function resetScan(){
+ clearStudy();candidate=null
+ $('#study').hidden=$('#play').hidden=$('#save').hidden=$('#capture').hidden=true
+ scene.classList.remove('photo')
+ URL.revokeObjectURL(cover.src);cover.src='reader/cover.jpg';cover.alt='Comet Shower in coloured text'
+ URL.revokeObjectURL($('#save').href);recovered=''
+ $('#play').textContent='Play Comet Shower';$('#save').download='Comet Shower.txt'
+ $('#hint').textContent='Scan a print or choose a file. You can also start a drawing from a photo.'
+}
+function suggest(file){
+ candidate=file
+ URL.revokeObjectURL(cover.src);cover.src=URL.createObjectURL(file);cover.alt='Photograph for a new drawing'
+ scene.classList.add('photo')
+ $('#hint').textContent='This photo can become a starting point in Glyphh Studio.'
+ $('#study').hidden=false
+ tell('No complete score found. Try another scan, or use the visible picture to start fresh.')
+}
+$('#startOver').onclick=()=>{clearStudy();suggest(candidate)}
+$('#study').onclick=async()=>{
+ if(!candidate||working)return
+ working=true;$('#study').disabled=$('#scan').disabled=true
+ tell('Fitting the photograph to characters…')
+ let image
+ try{
+  const {photoSeed}=await import('./seed.js')
+  image=await createImageBitmap(candidate)
+  const {text,title,preview}=photoSeed(image)
+  preview.setAttribute('aria-label','New character drawing from photograph')
+  cover.hidden=$('#study').hidden=true
+  scene.append(preview)
+  const link=$('#seedDownload')
+  link.download=title+'.txt'
+  link.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}))
+  link.hidden=$('#startOver').hidden=false
+  $('#hint').textContent='New drawing from a photograph · No original music or messages recovered.'
+  tell('In Studio, choose Seed from Glyph to draw a variation, or Open a string to view this canvas.')
+ }catch{tell('Could not read this picture. Try a clear PNG or JPEG.')}
+ finally{image?.close();working=false;$('#study').disabled=$('#scan').disabled=false}
+}
+$('#capture').onclick=async()=>{
+ if(!scanning||working||!video.videoWidth)return
+ const snap=document.createElement('canvas')
+ snap.width=video.videoWidth;snap.height=video.videoHeight
+ snap.getContext('2d').drawImage(video,0,0)
  stop()
- if(recovered){
-  const img=$('#scene img')
-  URL.revokeObjectURL(img.src);img.src='reader/cover.jpg';img.alt='Comet Shower in coloured text'
-  URL.revokeObjectURL($('#save').href);recovered=''
-  $('#play').hidden=$('#save').hidden=true
-  $('#play').textContent='Play Comet Shower';$('#save').download='Comet Shower.txt'
- }
+ const file=await new Promise(resolve=>snap.toBlob(resolve,'image/png'))
+ if(file)await processFiles([file])
+}
+$('#files').onchange=e=>processFiles(Array.from(e.target.files))
+async function processFiles(files){
+ if(working)return
+ stop();resetScan()
+ let lastPhoto=null
  working=true;$('#scan').disabled=true
  try{
-  for(const file of e.target.files){
+  for(const file of files){
    tell('Reading '+file.name+'…')
    if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))await readBook(file)
    else if(file.type==='text/plain'||/\.txt$/i.test(file.name)){
     return await original(await file.arrayBuffer())
    }else{
+    lastPhoto=file
     if(file.type==='image/png'||/\.png$/i.test(file.name)){
-     let data=await (await import('./photo.js')).readPhoto(file)
+     let data=await (await import('./photo.js')).readPhoto(file).catch(()=>null)
      const header=new DataView(await file.slice(0,24).arrayBuffer())
      if(!data&&header.byteLength===24&&header.getUint32(16)%555===0&&header.getUint32(20)>=header.getUint32(16)){
       const url=URL.createObjectURL(file)
       try{
-       data=await new Promise(resolve=>{
-        const w=new Worker('reader/sheet.js')
-        w.onerror=()=>{w.terminate();resolve(null)}
-        w.onmessage=({data:d})=>{
-         if(d.art)return
-         if(d.count)return tell('Reading the score · '+d.count+' / 9')
-         w.terminate();resolve(d.bytes)
-        }
-        w.postMessage(url)
-       })
+       data=await sheetBytes(url)
       }finally{URL.revokeObjectURL(url)}
      }
      if(data){
-      await original(data)
+      try{await original(data)}catch{await photo(file);if($('#play').hidden)suggest(file);return}
       const img=$('#scene img')
       URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(file);img.alt=$('#hint').textContent
       return
      }
     }
     await photo(file)
+    if(!$('#play').hidden)return
    }
   }
   if(recovered)offer(6)
+  else if(lastPhoto)suggest(lastPhoto)
   else if(statusLine.textContent.startsWith('Reading'))tell('No new symbols found. Try a sharper crop.')
- }catch(e){tell('Could not open file. '+e.message)}
+ }catch(e){
+  if(lastPhoto&&lastPhoto.type.startsWith('image/')){suggest(lastPhoto);tell('Could not recover the score. '+e.message+' You can still make a new drawing.')}
+  else tell('Could not open file. '+e.message)
+ }
  finally{working=false;$('#scan').disabled=false;$('#files').value=''}
 }
 $('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#files').click()}}
 $('#scan').onclick=async()=>{
  if(scanning)return stop()
- scanning=true;$('#scan').textContent='Stop camera'
+ resetScan();scanning=true;$('#scan').textContent='Stop camera'
  try{
   const camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false})
   if(!scanning){camera.getTracks().forEach(t=>t.stop());return}
   stream=camera;video.srcObject=stream;video.hidden=false;await video.play()
-  tell('Centre one code in the frame.')
+  scene.classList.add('photo')
+  $('#capture').hidden=false
+  tell('Centre a code or capture the whole photograph for a new canvas.')
   while(scanning){
    const side=Math.min(video.videoWidth,video.videoHeight)
    if(side&&!working){
     work.width=work.height=side;g.drawImage(video,(video.videoWidth-side)/2,(video.videoHeight-side)/2,side,side,0,0,side,side)
-    await read(g.getImageData(0,0,side,side),4)
+    await read(g.getImageData(0,0,side,side),4,()=>scanning)
    }
    await new Promise(r=>setTimeout(r,260))
   }
