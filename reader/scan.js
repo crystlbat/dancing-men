@@ -202,7 +202,23 @@ $('#files').onchange=async e=>{
     return await original(await file.arrayBuffer())
    }else{
     if(file.type==='image/png'||/\.png$/i.test(file.name)){
-     const data=await (await import('./photo.js')).readPhoto(file)
+     let data=await (await import('./photo.js')).readPhoto(file)
+     const header=new DataView(await file.slice(0,24).arrayBuffer())
+     if(!data&&header.byteLength===24&&header.getUint32(16)%555===0&&header.getUint32(20)>=header.getUint32(16)){
+      const url=URL.createObjectURL(file)
+      try{
+       data=await new Promise(resolve=>{
+        const w=new Worker('reader/sheet.js')
+        w.onerror=()=>{w.terminate();resolve(null)}
+        w.onmessage=({data:d})=>{
+         if(d.art)return
+         if(d.count)return tell('Reading the score · '+d.count+' / 9')
+         w.terminate();resolve(d.bytes)
+        }
+        w.postMessage(url)
+       })
+      }finally{URL.revokeObjectURL(url)}
+     }
      if(data){
       await original(data)
       const img=$('#scene img')

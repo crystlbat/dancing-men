@@ -11,7 +11,7 @@ h2{font-size:32px}p{max-width:58ch;color:#d3cbd6}a{color:#e2beff;text-underline-
 #save[hidden]{display:none}#title{overflow-wrap:anywhere}figure{margin:28px 0 0;background:url(press/field.jpg) center/cover;height:clamp(110px,24vw,220px)}
 button{font:inherit;border:0;border-radius:32px;padding:13px 22px;cursor:pointer;background:#d6befb;color:#130f23;margin:0 12px 12px 0}
 iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e1c}
-#close{position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;font-size:14px;background:#161125df;color:#ffeede}
+#close{position:fixed;z-index:7;top:max(16px,env(safe-area-inset-top));left:16px;font-size:14px;background:#161125df;color:#ffeede}
 </style>
 <main><header>G L Y P H H <a href="about.html">About the instrument</a></header>
 <section><h1 id="title">One string,<br><i>many forms.</i></h1>
@@ -29,7 +29,7 @@ iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e
 <p><a href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a></p></main>
 <iframe hidden id="frame" title="Full performance" allow="autoplay; fullscreen"></iframe>
 <button hidden id="close">‹ Score</button>
-<script>
+<script src="reader/bloom.js"></script><script>
 const id=location.hash.slice(1),byId=id=>document.getElementById(id)
 async function read(){
  if(!id)return
@@ -37,9 +37,31 @@ async function read(){
  status.textContent='Opening the score…'
  try{
   if(id!=='sky'&&!/^[a-f0-9]{20}$/.test(id))throw Error()
-  const response=await fetch(id==='sky'?'press/01.txt':id+'.txt',{cache:'no-store'})
-  if(!response.ok)throw Error()
-  const blob=await response.blob(),name=(await blob.slice(0,1024).text()).match(/^# Glyph record: (.+)/)
+  const sheetUrl=new URL(id==='sky'?'press/sky-sheet.png':id+'.png',location.href)
+  let blob,art,pattern
+  try{
+   blob=await new Promise((resolve,reject)=>{
+    const worker=new Worker('reader/sheet.js')
+    const finish=bytes=>{clearTimeout(timer);worker.terminate();bytes?resolve(new Blob([bytes],{type:'text/plain'})):reject(Error())}
+    const timer=setTimeout(()=>finish(),60000)
+    worker.onerror=()=>finish()
+    worker.onmessage=({data})=>{
+     if(data.art){art=URL.createObjectURL(data.art);pattern=URL.createObjectURL(data.pattern);return}
+     if(data.count)status.textContent='Reading the score · '+data.count+' / 9'
+     else finish(data.bytes)
+    }
+    worker.postMessage(sheetUrl.href)
+   })
+   const sheet=document.createElement('a')
+   sheet.href=sheetUrl;sheet.download=id+'-sheet.png';sheet.textContent='Save QR sheet ↓'
+   status.after(sheet,document.createElement('br'),document.createElement('br'))
+  }catch{
+   const response=await fetch(id==='sky'?'press/01.txt':id+'.txt',{cache:'no-store'})
+   if(!response.ok)throw Error()
+   blob=await response.blob()
+  }
+  if(art)document.querySelector('figure').style.backgroundImage='url('+art+')'
+  const name=(await blob.slice(0,1024).text()).match(/^# Glyph record: (.+)/)
   if(!name)throw Error()
   byId('title').textContent=name[1]
   const save=byId('save')
@@ -69,7 +91,8 @@ async function read(){
     const player=frame.contentWindow
     player.document.body.classList.add('portal')
     player.addEventListener('glyph-ended',()=>close.click(),{once:true})
-    await player.playRecord(1,audio,text)
+    if(pattern)await bloom(art,pattern)
+    if(mine===audio)await player.playRecord(1,audio,text)
    }catch{close.click();status.textContent='Unable to play. Try downloading the score.'}
   }
   status.textContent='This performance fits in one text file. Keep it and play it your way.'

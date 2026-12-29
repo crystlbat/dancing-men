@@ -53,12 +53,13 @@ small{margin:4px 0 12px;font-size:13px}nav{border-top:1px solid #ffffff30;paddin
 <button disabled id="start">Opening the score…</button>
 <a id="keep" href="press/Comet-Shower.html" download>Download the offline player ↧</a>
 <small role="status" id="status">Reading the drawing</small>
-<nav><a href="score.html#sky">The Glyphh guide</a><a id="save" hidden download="Comet Shower.txt">Keep the score</a><a href="press/01.pdf">Read the magazine</a><a href="press/01.png" download="Comet Shower.png">Score image</a></nav>
+<nav><a href="press/sky-sheet.png" download>Keep the QR sheet</a><a href="score.html#sky">The Glyphh guide</a><a id="save" hidden download="Comet Shower.txt">Keep the score</a><a href="press/01.pdf">Read the magazine</a><a href="press/01.png" download="Comet Shower.png">Score image</a></nav>
 <a id="channel" href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a>
 </main>
+
 <iframe id="frame" hidden title="Comet Shower player" allow="autoplay; fullscreen"></iframe>
 <button hidden id="close">‹ Record</button>
-<script>
+<script src="reader/bloom.js"></script><script>
 const el=id=>document.getElementById(id)
 const edition=/^#[1-6]$/.test(location.hash)?Number(location.hash[1]):1
 el('cover').src='press/sky-'+edition+'.jpg'
@@ -109,6 +110,19 @@ function ripple(e){
 }
 veil.onpointerdown=ripple
 veil.onpointermove=e=>{if(e.buttons)ripple(e)}
+function readSheet(){
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker('reader/sheet.js')
+  const done=bytes=>{clearTimeout(limit);worker.terminate();bytes?resolve(bytes):reject(Error('Sheet unavailable'))}
+  const limit=setTimeout(()=>done(),6500)
+  worker.onerror=()=>done()
+  worker.onmessage=({data})=>{
+   if(data.art||data.count)return
+   done(data.bytes)
+  }
+  worker.postMessage(new URL('press/sky-sheet.png',location.href).href)
+ })
+}
 function showRecord(){
  epoch=0;cancelAnimationFrame(anim);gate.hidden=veil.hidden=true;main.hidden=false
 }
@@ -124,6 +138,7 @@ function enter(full){
  veil.hidden=false;veil.classList.remove('fading')
  epoch=performance.now();waves=[];lastChime=-1
  cancelAnimationFrame(anim);anim=requestAnimationFrame(redraw)
+ loading??=load(true)
  play()
 }
 el('enter').onclick=()=>enter(true)
@@ -132,15 +147,19 @@ if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled){
  gate.querySelector('strong').textContent='Fill your screen?'
  el('enter').textContent='Play edge to edge'
  el('inline').textContent='View the record'
- el('inline').onclick=showRecord
+ el('inline').onclick=()=>{showRecord();loading??=load()}
 }
 anim=requestAnimationFrame(redraw)
-async function load(){
+async function load(fromSheet=false){
  start.disabled=true
  try{
-  const res=await fetch('press/01.txt')
-  if(!res.ok)throw Error()
-  const bytes=await res.arrayBuffer()
+  let bytes
+  if(fromSheet)try{bytes=await readSheet();await bloom(source.src,"press/sky-sheet.png")}catch{}
+  if(!bytes){
+   const res=await fetch('press/01.txt')
+   if(!res.ok)throw Error()
+   bytes=await res.arrayBuffer()
+  }
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!=='a82fdcedc6365022a9f6f8c494a01df144a79b1799bd56cdc5a8ecaf9600338b')throw Error()
   score=new TextDecoder().decode(bytes)
@@ -211,5 +230,4 @@ async function play(){
 el('close').onclick=stop
 document.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(timer)stay()}))
 window.addEventListener('pagehide',()=>{if(timer)stay()})
-loading=load()
 </script></html>
