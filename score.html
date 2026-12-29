@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glyphh · One string, many forms</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e1c;color:#eee6da;font:17px/1.55 system-ui}
+main{width:min(92%,760px);margin:auto;padding:32px 0 80px}header,section{border-bottom:1px solid #44394c;padding:20px 0}
+header,small{font:13px monospace;letter-spacing:.14em;color:#d1b3ef}header{display:flex;justify-content:space-between}
+h1,h2{font:normal clamp(42px,7vw,78px)/1.04 Georgia;letter-spacing:-.04em;margin:.55em 0}
+h2{font-size:32px}p{max-width:58ch;color:#d3cbd6}a{color:#e2beff;text-underline-offset:4px}
+#save{display:inline-block;color:#20142a;background:#efc9a7;border-radius:32px;padding:13px 22px;text-decoration:none;font-weight:600;margin:0 12px 12px 0}
+#save[hidden]{display:none}#title{overflow-wrap:anywhere}figure{margin:28px 0 0;background:url(press/field.jpg) center/cover;height:clamp(110px,24vw,220px)}
+button{font:inherit;border:0;border-radius:32px;padding:13px 22px;cursor:pointer;background:#d6befb;color:#130f23;margin:0 12px 12px 0}
+iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e1c}
+#close{position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;font-size:14px;background:#161125df;color:#ffeede}
+</style>
+<main><header>G L Y P H H <a href="about.html">About the instrument</a></header>
+<section><h1 id="title">One string,<br><i>many forms.</i></h1>
+<p id="status" role="status">Glyphh changes form. The performance stays with you.</p>
+<button hidden id="play">Play full screen</button><a hidden id="save" download>Download the score ↓</a><a href="./">Open the player ↗</a></section>
+<section><small>01　/　LISTEN</small><h2>Start with a single touch.</h2>
+<p>In the web player, choose <b>Open a .txt record</b> and select the file you saved. In Glyphh Studio, choose <b>Open a string</b> to add the text or original PNG to History. Keep that file. It holds the drawing and the score.</p>
+<figure aria-label="Comet Shower in coloured text"></figure>
+<p><a href="01.html#1">Try Comet Shower</a> · Touch the sky to play a note. Open the three dots and choose <b>Paint light</b> to move the picture without adding sound.</p></section>
+<section><small>02　/　READ</small><h2>Hold the instant.</h2>
+<p>A finger crosses the sky. You hear a note decay. In a photograph, you can spend a minute with the light it left behind.</p>
+<p>In <a href="press/01.pdf">the Comet Shower magazine</a>, the score travels with the pages. <a href="scan.html">Open a Glyphh PNG, PDF or QR</a> to bring it back into play. A Studio score PNG holds the full text. Send the original file to keep it intact. On paper, the QR opens the published score online.</p></section>
+<section><small>03　/　PLAY</small><h2>Give it another ending.</h2>
+<p>In Studio, open the string, change the instruments and record a new take. Save the Glyph record to play it again, the sound to listen, or the video to share. Keep the original beside your version.</p></section>
+<p><a href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a></p></main>
+<iframe hidden id="frame" title="Full performance" allow="autoplay; fullscreen"></iframe>
+<button hidden id="close">‹ Score</button>
+<script>
+const id=location.hash.slice(1),byId=id=>document.getElementById(id)
+async function read(){
+ if(!id)return
+ const status=byId('status')
+ status.textContent='Opening the score…'
+ try{
+  if(id!=='sky'&&!/^[a-f0-9]{20}$/.test(id))throw Error()
+  const response=await fetch(id==='sky'?'press/01.txt':id+'.txt',{cache:'no-store'})
+  if(!response.ok)throw Error()
+  const blob=await response.blob(),name=(await blob.slice(0,1024).text()).match(/^# Glyph record: (.+)/)
+  if(!name)throw Error()
+  byId('title').textContent=name[1]
+  const save=byId('save')
+  save.download=id==='sky'?'Comet Shower.txt':id+'.txt'
+  save.href=URL.createObjectURL(blob);save.hidden=false
+  const play=byId('play'),close=byId('close'),frame=byId('frame')
+  play.hidden=false
+  if(!document.fullscreenEnabled)play.textContent='Play full score'
+  let audio
+  close.onclick=()=>{
+   frame.onload=null;frame.hidden=close.hidden=true;frame.src='about:blank'
+   audio?.close().catch(()=>{});audio=null
+   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+  }
+  play.onclick=async()=>{
+   try{
+    audio=new (window.AudioContext||window.webkitAudioContext)()
+    const ready=audio.resume(),mine=audio
+    document.documentElement.requestFullscreen?.().catch(()=>{})
+    close.hidden=frame.hidden=false
+    const loaded=new Promise((resolve,reject)=>{
+     frame.onload=()=>frame.contentWindow.playRecord?resolve():reject()
+     frame.src='./?deck'
+    })
+    const [text]=await Promise.all([blob.text(),ready,loaded])
+    if(mine!==audio)return
+    const player=frame.contentWindow
+    player.document.body.classList.add('portal')
+    player.addEventListener('glyph-ended',()=>close.click(),{once:true})
+    await player.playRecord(1,audio,text)
+   }catch{close.click();status.textContent='Unable to play. Try downloading the score.'}
+  }
+  status.textContent='This performance fits in one text file. Keep it and play it your way.'
+ }catch{status.textContent='This score is unavailable. It may still be private. Check your connection or try Comet Shower below.'}
+}
+addEventListener('hashchange',()=>location.reload())
+read()
+</script></html>

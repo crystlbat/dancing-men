@@ -290,8 +290,8 @@ body.embedded #store :is(header,#library,footer){display:none}
 </div>
 <div class="verse"><div><h2>Did you see<br>the letters?</h2><p class="definition">glyph &nbsp; /ɡlɪf/ &nbsp; noun<br>A visible mark. A character. A sign.</p></div>
 <div><p>From a distance, a valley. Up close, a hillside made of punctuation. Somewhere between the two, your eyes stopped reading and started seeing.</p>
-<p>I built Glyphh because I wanted to see a thought take shape. I give an AI a few words. Around them, a world gathers, mark by mark. Is it the place I imagined, or the one the machine did?</p>
-<p>I still don’t know. But I can play the drawing.</p><p class="signature">GLYPHS</p></div></div>
+<p>Glyphh is an instrument. I touch the hillside and hear a note. On the page, that same instant becomes a patch of light. The touch lasts a fraction of a second. I can keep the page for years.</p>
+<p>One string of text holds the performance. You can read it, play it, or give it a different ending. <a href="score.html">Open the guide ↗</a></p><p class="signature">GLYPHS</p></div></div>
 <div class="coda"><canvas id="night" aria-hidden="true"></canvas><div><h2>Read the sky.</h2>
 <p>One continuous string of text.<br>A comet passes through it.</p>
 <button id="listenSky">▶　Play Comet Shower as text</button></div></div>
@@ -2538,7 +2538,7 @@ here.along=({audio,now,barAt,paused})=>{
    const cut=letters(text)
    rec=await unseal(text);printed.set(rec,cut.body)
    const o=overture(rec,instruments)
-   if(!(rec.length>0&&rec.length-o.from+.6<=300))throw Error('Record exceeds five minutes.')
+   if(!Number.isFinite(rec.length)||rec.length<=0)throw Error('Invalid record duration.')
    taken=true;leave();back.href='./?record='+i;page.add('gone')
    const stage=await ready(true),letter=wall(cut,stage,o.waves,o.bar||2)
    leaf.eye=letter.eye;open_(letter(-1e9))

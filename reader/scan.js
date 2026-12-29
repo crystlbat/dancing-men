@@ -55,12 +55,26 @@ async function verifyRecord(data){
  $('#save').href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));$('#save').hidden=false
  offer(6)
 }
+async function original(data){
+ const text=new TextDecoder().decode(data),title=text.match(/^# Glyph record: (.+)/)
+ if(!title)throw Error('Choose an original Glyphh score.')
+ if(recovered)URL.revokeObjectURL($('#save').href)
+ recovered=text
+ stop()
+ $('#save').href=URL.createObjectURL(new Blob([data],{type:'text/plain'}))
+ $('#save').download='Glyphh.txt'
+ $('#save').hidden=$('#play').hidden=false
+ $('#hint').textContent=title[1]
+ $('#play').textContent='Play full score'
+ tell(data.byteLength.toLocaleString()+' bytes recovered from your file.')
+}
 async function read(image,max){
  const hits=await ZXingWASM.readBarcodes(image,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:max})
  for(const hit of hits){
   const a=hit.bytes
   if(a.length<180){
    const link=new TextDecoder().decode(a)
+   if(/^https:\/\/crystlbat\.github\.io\/dancing-men\/score\.html#[a-f0-9]{20}$/.test(link)){stop();location.assign(link);return true}
    if(link==='https://crystlbat.github.io/dancing-men/?play=1'||link.replace(/#[1-6]$/,'')==='https://crystlbat.github.io/dancing-men/01.html'){offer(1);return true}
    const cue=link.match(/^https:\/\/crystlbat\.github\.io\/dancing-men\/scan\.html\?disc=([1-6])$/)
    if(cue){offer(cue[1]);return true}
@@ -171,15 +185,33 @@ async function readBook(file){
 }
 $('#files').onchange=async e=>{
  if(working)return
- stop();working=true;$('#scan').disabled=true
+ stop()
+ if(recovered){
+  const img=$('#scene img')
+  URL.revokeObjectURL(img.src);img.src='reader/cover.jpg';img.alt='Comet Shower in coloured text'
+  URL.revokeObjectURL($('#save').href);recovered=''
+  $('#play').hidden=$('#save').hidden=true
+  $('#play').textContent='Play Comet Shower';$('#save').download='Comet Shower.txt'
+ }
+ working=true;$('#scan').disabled=true
  try{
   for(const file of e.target.files){
    tell('Reading '+file.name+'…')
    if(file.type==='application/pdf'||/\.pdf$/i.test(file.name))await readBook(file)
    else if(file.type==='text/plain'||/\.txt$/i.test(file.name)){
-    if(file.size!==374615)throw Error('Choose the original Comet Shower text file.')
-    await verifyRecord(await file.arrayBuffer())
-   }else await photo(file)
+    return await original(await file.arrayBuffer())
+   }else{
+    if(file.type==='image/png'||/\.png$/i.test(file.name)){
+     const data=await (await import('./photo.js')).readPhoto(file)
+     if(data){
+      await original(data)
+      const img=$('#scene img')
+      URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(file);img.alt=$('#hint').textContent
+      return
+     }
+    }
+    await photo(file)
+   }
   }
   if(recovered)offer(6)
   else if(statusLine.textContent.startsWith('Reading'))tell('No new symbols found. Try a sharper crop.')
