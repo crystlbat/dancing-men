@@ -16,7 +16,7 @@ iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e
 <main><header>G L Y P H H <a href="about.html">About the instrument</a></header>
 <section><h1 id="title">One string,<br><i>many forms.</i></h1>
 <p id="status" role="status">Glyphh changes form. The performance stays with you.</p>
-<button hidden id="play">Play full screen</button><a hidden id="save" download>Download the score ↓</a><a href="./">Open the player ↗</a></section>
+<button hidden id="play">Play full screen</button><a hidden id="save" download>Download the score ↓</a><a id="libraryLink" href="./">Open the player ↗</a></section>
 <section><small>01　/　LISTEN</small><h2>Start with a single touch.</h2>
 <p>In the web player, choose <b>Open a .txt record</b> and select the file you saved. In Glyphh Studio, choose <b>Open a string</b> to add the text or original PNG to History. Keep that file. It holds the drawing and the score.</p>
 <figure aria-label="Comet Shower in coloured text"></figure>
@@ -37,6 +37,10 @@ async function read(){
  status.textContent='Opening the score…'
  try{
   if(id!=='sky'&&!/^[a-f0-9]{20}$/.test(id))throw Error()
+  if(id!=='sky'){
+   byId('libraryLink').href='https://glyphh-player-25.netlify.app/library.html?play='+id
+   byId('libraryLink').textContent='Open this in Glyph Player ↗'
+  }
   const sheetUrl=new URL(id==='sky'?'press/sky-sheet.png':id+'.png',location.href)
   let blob,art,pattern
   if(id!=='sky')blob=await glyphCloud(id).catch(()=>null)
@@ -98,7 +102,9 @@ async function read(){
     if(mine===audio)await player.playRecord(1,audio,text)
    }catch{close.click();status.textContent='Unable to play. Try downloading the score.'}
   }
-  status.textContent='This performance fits in one text file. Keep it and play it your way.'
+  play.textContent='▶ Play '+name[1]
+  status.textContent='Tap Play to start the picture and sound.'
+  if(id!=='sky')document.querySelector('figure').hidden=true
  }catch{status.textContent='This score is unavailable. It may still be private. Check your connection or try Comet Shower below.'}
 }
 addEventListener('hashchange',()=>location.reload())
