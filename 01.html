@@ -130,7 +130,7 @@ function redraw(t){
  }
  glow.setTransform(k,0,0,k,0,0)
  const beat=reduce||!epoch?0:(t-epoch)/1000
- const v=1.13+.06*Math.sin(beat*2)
+ const v=1.04+.012*Math.sin(beat)
  const u=pull?(reduce?1:Math.min(1,Math.max(0,(t-pull)/2200))):0
  const zoom=u*u*(3-2*u)
  const width=Math.max(w,h*16/9)*v*(1-zoom)+Math.min(w*.94,h*.6*16/9)*zoom,height=width*9/16
@@ -140,10 +140,10 @@ function redraw(t){
   for(let y=0;y<h;y+=4){
    if(y<(h-height)/2-4||y>(h+height)/2)continue
    const s=y/h
-   let dx=beat?Math.sin(s*11-beat*4)*12+Math.sin(s*21+beat*3)*5:0
+   let dx=beat?Math.sin(s*11-beat*1.5)*3+Math.sin(s*21+beat)*1.5:0
    for(const a of waves){
     const age=(t-a.time)/1400,dy=Math.abs(y-a.y)
-    dx+=Math.sin(dy*.047-age*15)*Math.exp(-dy/230)*35*(1-age)**2
+    dx+=Math.sin(dy*.047-age*15)*Math.exp(-dy/230)*12*(1-age)**2
    }
    glow.drawImage(source,0,(.5+(y-h/2)/height)*source.height,source.width,4.4/height*source.height,(w-width)/2+dx*(1-.9*zoom),y,width,4.4)
   }
@@ -285,6 +285,7 @@ async function play(){
   },{once:true})
   await opening
   if(id!==session)return
+  if(pull)player.document.body.classList.add('revealed')
   await player.playRecord(1,audio,score)
   if(id===session&& !veil.hidden)throw Error('player')
  }catch{

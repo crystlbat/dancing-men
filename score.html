@@ -29,7 +29,7 @@ iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e
 <p><a href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a></p></main>
 <iframe hidden id="frame" title="Full performance" allow="autoplay; fullscreen"></iframe>
 <button hidden id="close">‹ Score</button>
-<script src="reader/bloom.js"></script><script>
+<script src="reader/cloud.js"></script><script src="reader/bloom.js"></script><script>
 const id=location.hash.slice(1),byId=id=>document.getElementById(id)
 async function read(){
  if(!id)return
@@ -39,6 +39,8 @@ async function read(){
   if(id!=='sky'&&!/^[a-f0-9]{20}$/.test(id))throw Error()
   const sheetUrl=new URL(id==='sky'?'press/sky-sheet.png':id+'.png',location.href)
   let blob,art,pattern
+  if(id!=='sky')blob=await glyphCloud(id).catch(()=>null)
+  if(!blob){
   try{
    blob=await new Promise((resolve,reject)=>{
     const worker=new Worker('reader/sheet.js')
@@ -59,6 +61,7 @@ async function read(){
    const response=await fetch(id==='sky'?'press/01.txt':id+'.txt',{cache:'no-store'})
    if(!response.ok)throw Error()
    blob=await response.blob()
+  }
   }
   if(art)document.querySelector('figure').style.backgroundImage='url('+art+')'
   const name=(await blob.slice(0,1024).text()).match(/^# Glyph record: (.+)/)

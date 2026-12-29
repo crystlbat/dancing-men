@@ -360,6 +360,7 @@ $('#play').onclick=async()=>{
   try{
    if(!frame.contentWindow.playRecord)throw Error()
    frame.hidden=$('#back').hidden=false
+   frame.contentWindow.document.body.classList.add('portal')
    frame.contentWindow.playRecord(1,audio,recovered)
   }catch{audio.close();tell('Could not load the player. Try again.');$('#play').disabled=false}
  }

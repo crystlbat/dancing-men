@@ -168,7 +168,7 @@ export const columns=576,rows=270,tall=[324,480]  // tall: as many letters again
 
 export const looks={
  Photo:{crisp:1.6,clarity:.5,grain:.03},
- Realistic:{},
+ Realistic:{crisp:1.68,clarity:.83,grain:.045},
  Hyperrealistic:{close:.86,crisp:1.95,clarity:.95,grain:.04},
  Abstract:{painted:true,crisp:1.7,grain:.05},
  Ink:{paper:true,crisp:1.9,clarity:1}
