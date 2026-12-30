@@ -281,3 +281,12 @@ body.portalPage #openMenu{display:none}
  body.portalPage #story img{max-height:22vh;object-fit:cover}
  body.portalPage #story{gap:18px}
 }
+.giftPaper[role=button][aria-disabled=false]{cursor:pointer;transition:transform .3s}
+.giftPaper[role=button][aria-disabled=false]:is(:hover,:focus-visible){transform:rotate(1deg) translateY(-4px)}
+.giftPaper[role=button] figcaption{gap:12px}
+.giftPaper[role=button] figcaption span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.giftPaper[role=button][aria-disabled=true]{background:#252333;color:#ece8fa}
+@media(max-width:760px){
+ #experience:has(.giftPaper[aria-disabled=false]):has(#digits:valid) figure{order:-1;width:min(74%,300px);margin:0 auto}
+ #experience:has(#digits:valid) .invitation>p:first-of-type,#experience:has(#digits:valid) h1{display:none}
+}
