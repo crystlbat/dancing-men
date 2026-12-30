@@ -11,9 +11,11 @@ h2{font-size:32px}p{max-width:58ch;color:#d3cbd6}a{color:#e2beff;text-underline-
 #save[hidden]{display:none}#title{overflow-wrap:anywhere}figure{margin:28px 0 0;background:url(press/field.jpg) center/cover;height:clamp(110px,24vw,220px)}
 button{font:inherit;border:0;border-radius:32px;padding:13px 22px;cursor:pointer;background:#d6befb;color:#130f23;margin:0 12px 12px 0}
 iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e1c}
-#close{position:fixed;z-index:7;top:max(16px,env(safe-area-inset-top));left:16px;font-size:14px;background:#161125df;color:#ffeede}
+#close{position:fixed;z-index:2147483647;border:1px solid #eee6da66;min-height:46px;top:max(16px,env(safe-area-inset-top));left:16px;font-size:14px;background:#161125df;color:#ffeede}
+#close{left:auto;right:max(14px,env(safe-area-inset-right));margin:0}
+@media(max-width:390px){#close{top:max(66px,env(safe-area-inset-top))}}
 </style>
-<main><header>G L Y P H H <a href="about.html">About the instrument</a></header>
+<main><header><a href="./">← Player</a> <a href="about.html">About the instrument</a></header>
 <section><h1 id="title">One string,<br><i>many forms.</i></h1>
 <p id="status" role="status">Glyphh changes form. The performance stays with you.</p>
 <button hidden id="play">Play full screen</button><a hidden id="save" download>Download the score ↓</a><a id="libraryLink" href="./">Open the player ↗</a></section>
@@ -28,17 +30,23 @@ iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e
 <p>In Studio, open the string, change the instruments and record a new take. Save the Glyph record to play it again, the sound to listen, or the video to share. Keep the original beside your version.</p></section>
 <p><a href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a></p></main>
 <iframe hidden id="frame" title="Full performance" allow="autoplay; fullscreen"></iframe>
-<button hidden id="close">‹ Score</button>
+<button hidden id="close">← Back to score</button>
 <script src="reader/cloud.js"></script><script src="reader/bloom.js"></script><script>
 const id=location.hash.slice(1),byId=id=>document.getElementById(id)
 async function read(){
+ if(/^[a-f0-9]{20}$/.test(id)){
+  try{
+   const rows=await fetch('performances.json',{cache:'no-store'}).then(r=>r.json())
+   if(rows.some(row=>row.id===id)){location.replace('library.html?play='+id);return}
+  }catch{}
+ }
  if(!id)return
  const status=byId('status')
  status.textContent='Opening the score…'
  try{
   if(id!=='sky'&&!/^[a-f0-9]{20}$/.test(id))throw Error()
   if(id!=='sky'){
-   byId('libraryLink').href='https://glyphh-player-25.netlify.app/library.html?play='+id
+   byId('libraryLink').href='library.html?play='+id
    byId('libraryLink').textContent='Open this in Glyph Player ↗'
   }
   const sheetUrl=new URL(id==='sky'?'press/sky-sheet.png':id+'.png',location.href)
@@ -78,12 +86,24 @@ async function read(){
   play.hidden=false
   if(!document.fullscreenEnabled)play.textContent='Play full score'
   let audio
-  close.onclick=()=>{
-   frame.onload=null;frame.hidden=close.hidden=true;frame.src='about:blank'
+  const exit=()=>{
+   if(!audio)return
+   frame.onload=null;frame.hidden=close.hidden=true;frame.contentWindow.location.replace('about:blank');play.focus({preventScroll:true})
    audio?.close().catch(()=>{});audio=null
    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
   }
+  const escape=e=>{if(e.key==='Escape'&&audio){e.preventDefault();close.click()}}
+  close.onclick=()=>{
+   exit()
+   if(history.state?.playing)history.back()
+  }
+  addEventListener('popstate',exit)
+  addEventListener('pagehide',exit)
+  addEventListener('keydown',escape,true)
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&audio)close.click()})
   play.onclick=async()=>{
+   if(audio)return
+   history.pushState({playing:true},'',location.href)
    try{
     audio=new (window.AudioContext||window.webkitAudioContext)()
     const ready=audio.resume(),mine=audio
@@ -91,12 +111,12 @@ async function read(){
     close.hidden=frame.hidden=false
     const loaded=new Promise((resolve,reject)=>{
      frame.onload=()=>frame.contentWindow.playRecord?resolve():reject()
-     frame.src='./?deck'
+     frame.contentWindow.location.replace('./?deck')
     })
     const [text]=await Promise.all([blob.text(),ready,loaded])
     if(mine!==audio)return
     const player=frame.contentWindow
-    player.document.body.classList.add('portal')
+    player.addEventListener('keydown',escape,true);player.document.body.classList.add('portal');close.focus({preventScroll:true})
     player.addEventListener('glyph-ended',()=>close.click(),{once:true})
     if(pattern)await bloom(art,pattern)
     if(mine===audio)await player.playRecord(1,audio,text)

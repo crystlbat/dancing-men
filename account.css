@@ -1,0 +1,19 @@
+#store #accountButton[hidden],#glyphAccount [hidden]{display:none!important}
+#glyphAccount{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(410px,94vw);height:fit-content;max-height:92dvh;overflow:auto;background:#1b1820;color:#faf3e9;border:1px solid #534957;border-radius:20px;padding:32px;text-align:left;font:15px/1.5 'DM Sans',system-ui}
+#glyphAccount::backdrop{background:#0c0911cb;backdrop-filter:blur(10px)}
+#glyphAccount small{color:#d6afd7;letter-spacing:.16em}
+#glyphAccount h2{font:normal 34px/1.15 Georgia;margin:14px 0 24px}
+#glyphAccount button{display:block;position:static;font:inherit;padding:9px 0;cursor:pointer;background:none;color:#d5c0ed;border:0}
+#glyphAccount #dismiss{position:absolute;right:15px;top:5px;font-size:26px;width:42px}
+#glyphAccount label{display:block}
+#glyphAccount input,#glyphAccount button[type=submit]{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #564f60;border-radius:8px;background:#121016;color:inherit;font:16px system-ui;margin:6px 0 16px}
+#glyphAccount button[type=submit]{background:#e1c6ee;color:#281828;font-weight:600}
+#glyphAccount p{color:#c9bfce;overflow-wrap:anywhere}
+#myRecords div{display:flex;justify-content:space-between;border-top:1px solid #423946}
+#myRecords button:last-child{color:#ffd596;font-size:24px;min-width:44px}
+@media(max-width:700px){#store header{height:auto;flex-wrap:wrap;padding:16px 0;gap:12px}#store header nav{flex-wrap:wrap;gap:14px}}
+#cloudBar{position:fixed;top:10px;left:18px;z-index:25;display:flex;gap:16px;align-items:center;font:14px system-ui}
+#cloudBar a,#cloudBar button,#glyphAccount a{background:#231c31;color:#decff3;padding:9px;border-radius:10px;font:inherit}
+#glyphAccount a{display:block;margin:6px 0;text-align:center}
+body:has(#cloudBar) #switchPlayer{display:none}
+body.play #cloudBar{display:none}

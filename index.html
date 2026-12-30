@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glyphh · Drawn music</title><meta name="description" content="This is a text file. Play it.">
+<html lang="en"><head><script>
+if(!location.search&&!location.hash)location.replace('home.html')
+else if(location.search==='?records')location.replace('library.html')
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glyphh · Drawn music 2.5</title><meta name="description" content="This is a text file. Play it.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 11'%3E%3Cpath fill='%23ba9aff' fill-rule='evenodd' d='M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2zM3 5v2h2V5zm5 0v2h2V5z'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--title:"Avenir Next","Segoe UI Variable Display",system-ui,sans-serif}
@@ -133,6 +136,14 @@ body.portal.printFit #stage canvas+canvas{width:min(100vw,160dvh);aspect-ratio:8
 body.portal.printFit.tall #stage canvas+canvas{width:min(100vw,50.625dvh);aspect-ratio:81/160}
 body.portal #stage canvas:first-child{filter:blur(54px) saturate(.75) brightness(.5)}
 body.portal:not(.immersive) #bar{opacity:1;visibility:visible;translate:-50% 0}
+#skyKeys{position:fixed;z-index:12;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(7,1fr);width:min(380px,90vw);gap:5px;text-align:center}
+#skyKeys[hidden],body:not(.immersive) #skyKeys{display:none}
+#skyKeys p{grid-column:1/-1;margin:0 0 6px;color:#e3daf9;font:14px system-ui;text-shadow:0 1px 5px black}
+#skyKeys button{height:54px;background:#171328de;color:#ded1ff;border:1px solid #cbbbff47;border-radius:9px;cursor:pointer;font:22px monospace}
+#skyKeys button:active{background:#cbbaff;color:#171326;transform:translateY(3px)}
+@media(max-width:780px) and (min-height:620px){#skyKeys{bottom:18dvh}}
+@media(max-height:520px){#skyKeys{display:none}}
+#skyKeys button{min-width:0;width:100%;padding:0;box-sizing:border-box}
 @font-face{font-family:Newsreader;src:url("./fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"DM Sans";src:url("./fonts/dm-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
 #store{background:#121115;color:#faf8f2;font:16px/1.5 "DM Sans",system-ui,sans-serif;text-align:left;letter-spacing:normal}
@@ -279,13 +290,13 @@ body.embedded #store :is(header,#library,footer){display:none}
 #store #local{border:1px solid #92879f;border-radius:30px;padding:0 18px;min-height:48px;color:#eee4ff;font-weight:600}
 #store #local:hover,#store #local:focus-visible{background:#32283e}
 @media(max-width:580px){#store #local{flex-basis:100%;min-height:44px}}
-</style></head>
+#returnHome{left:auto;right:14px}body:not(.embedded) #store>header{padding-top:64px}@media(max-width:390px){#returnHome{top:66px}}</style></head>
 <body>
 <div id="stage"><canvas width="240" height="135" aria-hidden="true"></canvas><canvas width="1920" height="1080" role="img" aria-label="The picture in this glyph record"></canvas></div>
 <canvas id="glyph" aria-hidden="true"></canvas>
 <section id="store" aria-label="Glyphh records">
-<header><a href="./" class="logo"><svg width="31" height="28" viewBox="0 0 13 11" aria-hidden="true"><path fill="#bdabff" fill-rule="evenodd" d="M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2zM3 5v2h2V5zm5 0v2h2V5z"/></svg>Glyphh</a>
-<nav><a id="aboutLink" href="about.html">About Glyphh</a><button id="create">Play your name ↗</button></nav></header>
+<header><a href="./" class="logo"><svg width="31" height="28" viewBox="0 0 13 11" aria-hidden="true"><path fill="#bdabff" fill-rule="evenodd" d="M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2zM3 5v2h2V5zm5 0v2h2V5z"/></svg>Glyphh <small>2.5</small></a>
+<nav><a href="library.html">Library</a><a href="photos.html">Photos</a><a href="mix.html">Mixer</a><a id="aboutLink" href="about.html">About Glyphh</a><button id="create">Turn a name into music ↗</button></nav></header>
 <div id="library">
 <div class="hero">
 <button class="sleeve" id="sleeve" aria-label="Play featured record"><span class="disc"></span><canvas width="840" height="840"></canvas></button>
@@ -552,7 +563,7 @@ void main(){vec2 step_=grid*crop.zw/px,g=crop.xy*grid+vec2(gl_FragCoord.x,px.y-g
 function open(){
  if(gl&&!gl.isContextLost())return
  pages.clear();stacked=null;const canvas=document.createElement('canvas');gl=canvas.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true})
- if(!gl)throw Error('This browser cannot draw the picture. Try a current Chrome, Safari or Firefox.')
+ if(!gl)throw Error('WebGL 2 unavailable')
  program=gl.createProgram()
  for(const [type,text] of [[gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,setter]]){const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Type: '+gl.getShaderInfoLog(s));gl.attachShader(program,s)}
  gl.bindAttribLocation(program,0,'p');gl.linkProgram(program);gl.useProgram(program)
@@ -575,8 +586,76 @@ function page(cells,slot){
  pages.set(cells,t);if(pages.size>6){const [old,gone]=pages.entries().next().value;gl.deleteTexture(gone);pages.delete(old)}
 }
 const paperOf=cells=>cells.paper?[1,1,1]:[.02,.0235,.039]
+let software=false,flatCanvas,maskAtlas
+const flatPages=new Map()
+function flatSheet(cells){
+ if(flatPages.has(cells))return flatPages.get(cells)
+ const {W,H,text,rgb}=cells
+ if(!maskAtlas){
+  const a=document.createElement('canvas');a.width=95*5;a.height=7
+  const g=a.getContext('2d')
+  g.scale(5/cellW,7/cellH);g.font=font;g.textAlign='center';g.textBaseline='middle';g.lineWidth=.8
+  for(let i=0;i<95;i++){
+   const letter=String.fromCharCode(32+i)
+   g.fillText(letter,(i+.5)*cellW,cellH/2+drop)
+   g.strokeText(letter,(i+.5)*cellW,cellH/2+drop)
+  }
+  maskAtlas=g.getImageData(0,0,a.width,7).data
+ }
+ const c=document.createElement('canvas');c.width=W*5;c.height=H*7
+ const g=c.getContext('2d'),img=g.createImageData(c.width,c.height),d=img.data
+ const [r,b,z]=paperOf(cells).map(x=>255*x)
+ for(let y=0;y<c.height;y++){
+  let dest=4*y*c.width
+  for(let i=Math.floor(y/7)*W,end=i+W;i<end;i++){
+   let src=4*((y%7)*475+(text[i]-32)*5)+3
+   for(let k=0;k<5;k++,src+=4){
+    const a=maskAtlas[src]/255
+    d[dest++]=r+(rgb[i*3]-r)*a
+    d[dest++]=b+(rgb[i*3+1]-b)*a
+    d[dest++]=z+(rgb[i*3+2]-z)*a
+    d[dest++]=255
+   }
+  }
+ }
+ g.putImageData(img,0,0)
+ if(flatPages.size>=2)flatPages.delete(flatPages.keys().next().value)
+ flatPages.set(cells,c)
+ return c
+}
+function flatFrame(cells,w,h,before,t,[x,y,u,v],hits,touch){
+ const c=flatCanvas??=document.createElement('canvas')
+ if(c.width!==w)c.width=w
+ if(c.height!==h)c.height=h
+ const g=c.getContext('2d')
+ function layer(page,alpha){
+  const s=flatSheet(page)
+  g.globalAlpha=alpha
+  g.drawImage(s,x*s.width,y*s.height,u*s.width,v*s.height,0,0,w,h)
+ }
+ g.save()
+ if(t<1&&before!==cells){layer(before,1);layer(cells,Math.max(0,t))}
+ else layer(cells,1)
+ g.globalAlpha=1
+ function glow(px,py,age,strength){
+  if(age<0||age>1.2||!(strength>0))return
+  const radius=w*(.025+.08*age)
+  const color=g.createRadialGradient(px,py,0,px,py,radius)
+  color.addColorStop(0,'rgba(197,177,255,'+Math.min(.55,strength*Math.exp(-4*age))+')')
+  color.addColorStop(1,'rgba(197,177,255,0)')
+  g.fillStyle=color;g.fillRect(px-radius,py-radius,2*radius,2*radius)
+ }
+ for(const [a,b,age,s] of hits)glow((a/cells.W-x)*w/u,(b/cells.H-y)*h/v,age,s*.35)
+ for(const [a,b,age,s] of touch?.trail||[])glow(a*w,b*h,age,s)
+ g.restore()
+ return c
+}
 function typeset(cells,w,h,{before=cells,t=1,noise=0,time=0,crop=[0,0,1,1],hits=[],push=0,things,swirl=0,touch}={}){
- open();if(gl.canvas.width!==w||gl.canvas.height!==h){gl.canvas.width=w;gl.canvas.height=h}
+ if(!software){
+  try{open()}catch(err){software=true;console.warn('Using Canvas 2D for playback',err)}
+ }
+ if(software)return flatFrame(cells,w,h,before,t,crop,hits,touch)
+ if(gl.canvas.width!==w||gl.canvas.height!==h){gl.canvas.width=w;gl.canvas.height=h}
  gl.viewport(0,0,w,h);page(cells,1);page(before,2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,letters)
  const at=name=>gl.getUniformLocation(program,name)
  if(things&&stacked?.of!==things){
@@ -1280,6 +1359,7 @@ function band(ctx,{id,group,bpm,grid=16,hall,bright,worn,wow=worn?1:.35,clean,pu
    else{late.setValueCurveAtTime(held(len,x=>1-x),t,len);arm.gain.setValueAtTime(1,t+.7*len);arm.gain.linearRampToValueAtTime(0,t+.98*len)}
   },
    touch(k,{filter:f=0,wobble=0,echo:e=0,mix=0},t=ctx.currentTime){
+    t=Math.max(ctx.currentTime,t)
     const h=fingers[k],to=(name,v,...ps)=>{v=+v.toPrecision(4);if(h.was[name]===v)return;h.was[name]=v;for(const p of ps)p.setTargetAtTime(v,t,.025)}
     to('dark',f<0?20000*.011**-f:20000,h.dark.frequency);to('thin',f>0?20*110**f:20,h.thin.frequency);to('deep',.0021*wobble,h.deep.gain);to('thrown',.62*e,h.thrown.gain)
     to('beat',mix>0?(1-mix)**2:1,...h.beat);to('song',mix<0?(1+mix)**2:1,...h.song)
@@ -2513,7 +2593,7 @@ here.along=({audio,now,barAt,paused})=>{
  function escape(e){if(e.key==='Escape'&&host.classList.contains('widePlayer'))expand()}
  addEventListener('keydown',escape)
  document.addEventListener('fullscreenchange',view)
- set(portal);choosePaint(false);view()
+ set(portal&&document.body.dataset.instrument!=='listen');choosePaint(false);view()
  if(portal)window.dispatchEvent(new Event('glyph-ready'))
  paint.onclick=()=>{set(false);choosePaint(!painting);sync()}
  lock.onclick=()=>{choosePaint(false);set(!enabled);sync();if(enabled&& !paused())audio.resume().catch(()=>{})}
@@ -2553,6 +2633,28 @@ here.along=({audio,now,barAt,paused})=>{
   flash.style.left=e.clientX+'px';flash.style.top=e.clientY+'px'
   pad.append(flash);setTimeout(()=>flash.remove(),700)
  }
+ let keys
+ if(portal&&document.body.dataset.instrument){
+  menu.textContent='Controls'
+  menu.style.cssText='width:auto;padding:0 16px;letter-spacing:0;font:14px system-ui'
+  keys=document.createElement('section')
+  keys.id='skyKeys'
+  keys.setAttribute('aria-label','Play along')
+  const cue=document.createElement('p')
+  cue.textContent='Tap the artwork or play the keys'
+  keys.append(cue)
+  for(let i=0;i<7;i++){
+   const key=document.createElement('button')
+   key.textContent='·:+*#%@'[i]
+   key.setAttribute('aria-label','Play tone '+(i+1))
+   key.onclick=e=>{
+    e.stopPropagation()
+    touch({button:0,clientX:innerWidth*(i+1)/8,clientY:innerHeight*(7-i)/8})
+   }
+   keys.append(key)
+  }
+  document.body.append(keys)
+ }
  pad.onpointerdown=touch
  pad.onpointermove=e=>{if(e.buttons&&(painting||audio.currentTime-last>.145))touch(e)}
  pad.onclick=e=>e.stopPropagation()
@@ -2561,11 +2663,12 @@ here.along=({audio,now,barAt,paused})=>{
   const level=enabled?bar.loud:0
   if(level!==previous){bus.gain.setTargetAtTime(level,audio.currentTime,.012);previous=level}
   lock.disabled=paint.disabled=paused()
+  if(keys)keys.hidden=!enabled||paused()
  }
  sync()
  const timer=setInterval(sync,75)
  return ()=>{
-  menu.remove();page.remove('immersive')
+  keys?.remove();menu.remove();page.remove('immersive')
   clearInterval(timer);bus.disconnect();pad.remove();tools.remove();set(false);choosePaint(false);delete here.paintLight
   page.remove('concert');host.classList.remove('widePlayer')
   full.onclick=original;full.hidden=hidden
@@ -2886,7 +2989,7 @@ async function glyphCloud(id){
  shelf.style.cssText='display:flex;flex-wrap:wrap;gap:12px;max-height:9rem;overflow:auto'
  $('rack').append(shelf)
  async function refresh(){
-  if(document.hidden||$('store').hidden)return
+  if(location.search==='?deck'||document.hidden||$('store').hidden)return
   try{
    const items=await glyphCloud()
    shelf.replaceChildren(...items.filter(r=>/^[0-9a-f]{20}$/.test(r.id)).map(r=>{
@@ -2899,4 +3002,4 @@ async function glyphCloud(id){
  refresh();setInterval(refresh,60000)
 })()
 
-</script></body></html>
+</script><link rel="stylesheet" href="account.css"></body></html>
