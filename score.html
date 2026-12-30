@@ -27,8 +27,8 @@ iframe{position:fixed;inset:0;width:100%;height:100dvh;border:0;background:#100e
 <p>A finger crosses the sky. You hear a note decay. In a photograph, you can spend a minute with the light it left behind.</p>
 <p>In <a href="press/01.pdf">the Comet Shower magazine</a>, the score travels with the pages. <a href="scan.html">Open a Glyphh PNG, PDF or QR</a> to bring it back into play. A Studio score PNG holds the full text. Send the original file to keep it intact. On paper, the QR opens the published score online.</p></section>
 <section><small>03　/　PLAY</small><h2>Give it another ending.</h2>
-<p>In Studio, open the string, change the instruments and record a new take. Save the Glyph record to play it again, the sound to listen, or the video to share. Keep the original beside your version.</p></section>
-<p><a href="https://www.youtube.com/@playedbyGLYPHH">GLYPHS on YouTube ↗</a></p></main>
+<p>In Studio, open the string, change the instruments and record a new take. Save the Glyphh record to play it again, the sound to listen, or the video to share. Keep the original beside your version.</p></section>
+<p><a href="https://www.youtube.com/@playedbyGLYPHH">GLYPHH on YouTube ↗</a></p></main>
 <iframe hidden id="frame" title="Full performance" allow="autoplay; fullscreen"></iframe>
 <button hidden id="close">← Back to score</button>
 <script src="reader/cloud.js"></script><script src="reader/bloom.js"></script><script>
@@ -47,7 +47,7 @@ async function read(){
   if(id!=='sky'&&!/^[a-f0-9]{20}$/.test(id))throw Error()
   if(id!=='sky'){
    byId('libraryLink').href='library.html?play='+id
-   byId('libraryLink').textContent='Open this in Glyph Player ↗'
+   byId('libraryLink').textContent='Open this in Glyphh Player ↗'
   }
   const sheetUrl=new URL(id==='sky'?'press/sky-sheet.png':id+'.png',location.href)
   let blob,art,pattern

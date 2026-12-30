@@ -2603,7 +2603,7 @@ addEventListener('drop',async e=>{e.preventDefault();page.remove('drag');const [
 const {disc}=(()=>{
 function disc(c,groove,label){
  const R=c.width/2,g=c.getContext('2d'),turn=2*Math.PI;g.clearRect(0,0,2*R,2*R);g.save();g.beginPath();g.arc(R,R,R-1,0,turn);g.clip();const black=g.createRadialGradient(R,R,R*.3,R,R,R);black.addColorStop(0,'#17151f');black.addColorStop(.97,'#08070b');black.addColorStop(1,'#2a2735');g.fillStyle=black;g.fillRect(0,0,2*R,2*R)
- g.font=`600 ${R*.043}px Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';const wide=R*.027,pitch=R*.047,text=groove||'GLYPH'
+ g.font=`600 ${R*.043}px Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';const wide=R*.027,pitch=R*.047,text=groove||'GLYPHH'
  for(let at=0,far=R*.955,i=0;far>R*.43;i++){const shine=Math.max(0,Math.cos(2*(at-.7)))**6;g.fillStyle=`rgba(${190+40*shine},${180+40*shine},255,${.26+.6*shine})`;g.setTransform(-Math.sin(at),Math.cos(at),-Math.cos(at),-Math.sin(at),R+far*Math.cos(at),R+far*Math.sin(at));g.fillText(text[i%text.length],0,0);const a=wide/far;at+=a;far-=pitch*a/turn}
  g.setTransform(1,0,0,1,0,0);g.beginPath();g.arc(R,R,R*.38,0,turn);g.clip();if(label)g.drawImage(label,R*.62,R*.62,R*.76,R*.76);g.restore()
  g.beginPath();g.arc(R,R,R*.38,0,turn);g.strokeStyle='#0008';g.lineWidth=R*.012;g.stroke();g.beginPath();g.arc(R,R,R*.028,0,turn);g.fillStyle='#050509';g.fill()

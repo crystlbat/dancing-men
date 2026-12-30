@@ -24,7 +24,7 @@ function stop(){
 }
 function offer(n){
  stop();$('#play').hidden=false
- $('#hint').textContent='Comet Shower · Drawn music by GLYPHS'
+ $('#hint').textContent='Comet Shower · Drawn music by GLYPHH'
  if(!recovered){
   $('#save').href='press/01.txt';$('#save').hidden=false
  }
@@ -274,7 +274,7 @@ $('#study').onclick=async()=>{
   link.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}))
   link.hidden=$('#startOver').hidden=false
   $('#hint').textContent='New drawing from a photograph · No original music or messages recovered.'
-  tell('In Studio, choose Seed from Glyph to draw a variation, or Open a string to view this canvas.')
+  tell('In Studio, choose Seed from Glyphh to draw a variation, or Open a string to view this canvas.')
  }catch{tell('Could not read this picture. Try a clear PNG or JPEG.')}
  finally{image?.close();working=false;$('#study').disabled=$('#scan').disabled=false}
 }
