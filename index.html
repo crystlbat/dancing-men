@@ -170,6 +170,34 @@ body.portal #framing{display:none!important}
  body.portal #bar #all{grid-row:1;grid-column:4;text-align:right}
 }
 body.portal:has(#listenStart) #loading{visibility:hidden}
+
+/* The same hand controls used while recording in Studio. */
+body.portal #interaction:has(#hand_){
+ width:min(760px,94vw);bottom:calc(90px + env(safe-area-inset-bottom));max-height:calc(100dvh - 175px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;
+ padding:12px;gap:8px;align-items:center;background:#111019f5;border:1px solid #ffffff24;box-shadow:0 10px 36px #0005;backdrop-filter:blur(18px)
+}
+#hand_{width:100%;display:grid;gap:8px}
+#hand_>div{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+body.portal #interaction #hand_ :is(button,select){min-height:38px;height:auto;box-sizing:border-box;padding:8px 12px;border:0;border-radius:10px;background:#ffffff0d;color:#eeeaf8;font:500 14px/1.25 system-ui;cursor:pointer}
+body.portal #interaction #hand_ .does button{flex:1;font-weight:600}
+body.portal #interaction #hand_ :is(button[aria-pressed=true],.mine select){background:#d6c5ff;color:#181421}
+body.portal #interaction #hand_ select{max-width:152px;color-scheme:dark}
+body.portal #interaction #hand_ option{color:CanvasText;background:Canvas}
+body.portal #interaction:has(#hand_) label:not([hidden]){flex:1 1 210px;max-width:340px;gap:8px}
+#touchCue{width:100%;margin:0;text-align:center;font:400 13px/1.5 system-ui;color:#d0cadd;text-wrap:balance}
+body.portal #interaction:has(#hand_) button:focus-visible{outline:2px solid white;outline-offset:1px}
+@media(max-width:780px){
+ body.portal #interaction:has(#hand_){bottom:calc(136px + env(safe-area-inset-bottom));max-height:calc(100dvh - 266px - env(safe-area-inset-bottom))}
+ #hand_ .which{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.portal #interaction #hand_ .which :is(button,select){padding:6px 3px;width:100%;justify-content:center;font-size:13px}
+ body.portal #interaction #hand_ .does button{padding:8px 5px}
+}
+@media(max-height:520px){body.portal #interaction:has(#hand_){right:12px;left:auto;transform:none;width:min(360px,56vw);max-height:calc(100dvh - 210px)}}
+body.portal #interaction #hand_ button{justify-content:center}
+body.portal #interaction #hand_ .which{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+body.portal #interaction #hand_ .which select{width:100%}
+body.portal #interaction #hand_ .which button{padding-inline:4px}
+@media(max-width:390px){body.portal #interaction #hand_ .which{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @font-face{font-family:Newsreader;src:url("./fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"DM Sans";src:url("./fonts/dm-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
 #store{background:#121115;color:#faf8f2;font:16px/1.5 "DM Sans",system-ui,sans-serif;text-align:left;letter-spacing:normal}
@@ -958,8 +986,11 @@ const instruments={
  crash:['Crash','Effects',0,0,'d'],swell:['Cymbal swell','Effects',0,0,'d'],rise:['Riser','Effects',0,0,'d'],tam:['Great gong','Effects',0,0,'d'],hit:['Trailer hit','Effects',0,0,'d'],drop:['Sub drop','Effects',0,0,'d']}
 
 return {instruments}})()
-const {creature,ceiling,replay,pressed,presses,overture,tour,cook,touches,hand,hints,touching,gridOf,speedOf,deck,projector,moment,letters,unseal,seal,hands,steady,evenOut}=(()=>{
+const {creature,performanceMenu,ceiling,replay,pressed,presses,overture,tour,cook,touches,hand,hints,touching,gridOf,speedOf,deck,projector,moment,letters,unseal,seal,hands,steady,evenOut}=(()=>{
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,between=(v,a,b)=>Math.max(a,Math.min(b,v))
+const el=(tag,about={},...inside)=>{const e=Object.assign(document.createElement(tag),about);e.append(...inside);return e}
+const button=(sign,label,onclick,about)=>{const b=el('button',{type:'button',title:label,onclick,...about});b.setAttribute('aria-label',label);if(/^[a-z]+-|^[a-z0-9]+$/.test(sign))b.innerHTML=`<i data-lucide="${sign}"></i>`;else b.textContent=sign;return b}
+const pick=(label,groups,value,onpick)=>{const s=el('select',{title:label,onchange:()=>onpick(s.value)});s.setAttribute('aria-label',label);for(const [name,list] of groups){const own=list.map(([id,text])=>new Option(text,id));s.append(...name?[el('optgroup',{label:name},...own)]:own)}s.value=value;return el('span',{className:'pick'},s)}
 function creature(me){
  const canvas=$('glyph'),spot=$('spot'),g=canvas.getContext('2d'),TAU=2*Math.PI,ramp='.:-=+*#%@',skin=[],any=(a,b)=>a+(b-a)*Math.random(),hold=(v,a,b)=>Math.min(b,Math.max(a,v)),fall=2600
  const wind=(mid,size,rings,part)=>{for(let r=0;r<rings;r++){const up=((r+.5)/rings-.5)*Math.PI,n=Math.max(5,Math.round(TAU*Math.cos(up)*size[0]/.1));for(let i=0;i<n;i++)skin.push({mid,size,part,r,i,n,up:Math.sin(up),out:Math.cos(up),a:(i/n+r*.037)*TAU,far:any(0,TAU),late:Math.random()})}}
@@ -1686,6 +1717,24 @@ function slicePicker(n){
  }
 }
 
+const pads=[['Stutter','roll fast'],['Chop','chop'],['Triplets','triplets fast'],['Glitch','glitch'],['Reverse','reverse'],['Slow','slow'],['Echo','delay'],['Reverb','wash']]
+function performanceMenu(root,instruments,changed){
+ const chosen={mode:'mix',fx:pads[0][1],who:'sax',...(()=>{try{return JSON.parse(localStorage.glyphTouch)}catch{}})()},few=[['kit','Drum kit'],['kick','Kick'],['conga','Congas'],['finger','Bass'],['sax','Sax'],['flute','Flute'],['violin','Violin'],['grand','Piano'],['nylon','Guitar'],['kalimba','Kalimba']]
+ const sayings=()=>{const {mode,who}=chosen,drum=who==='kit'||instruments[who]?.[4]==='d';return mode==='fx'?[['hold','Press','the effect runs'],['side','Left, right','darker, thinner'],['up','Let go','back to the song']]:mode==='play'?[['tap','Tap',drum?'one hit':'one note'],['hold','Rest your hand','it keeps playing'],...who==='kit'?[['up','Bottom to top','kick, snare, congas, hats']]:drum?[]:[['up','Up, down','higher, lower']],['side','Left to right','soft and slow to strong and quick']]:null}
+ if(!['mix','fx','play'].includes(chosen.mode))chosen.mode='mix'
+ if(!pads.some(([,id])=>id===chosen.fx))chosen.fx=pads[0][1]
+ if(chosen.who!=='kit'&&!Object.hasOwn(instruments,chosen.who))chosen.who='sax'
+ function choose(what){
+  if(what){Object.assign(chosen,what);try{localStorage.glyphTouch=JSON.stringify(chosen)}catch{};changed(sayings())}
+  const tab=(on,label,what,title)=>{const b=button('',title||label,()=>choose(what));b.append(label);b.setAttribute('aria-pressed',on);return b},{mode,fx,who}=chosen
+  const more=pick('More instruments',[['',[['','More…']]],...[...new Set(Object.values(instruments).map(i=>i[1]))].filter(s=>s!=='Effects').map(s=>[s,Object.entries(instruments).filter(([,i])=>i[1]===s).map(([id,[text]])=>[id,text])])],few.some(f=>f[0]===who)?'':who,v=>v&&choose({who:v}));more.classList.toggle('mine',!few.some(f=>f[0]===who))
+  root.replaceChildren(el('div',{role:'group',ariaLabel:'What your touch does',className:'does'},tab(mode==='mix','Mix',{mode:'mix'},'Your touch changes the song itself'),tab(mode==='fx','Effect',{mode:'fx'},'Your touch holds down one effect'),tab(mode==='play','Instrument',{mode:'play'},'Your touch plays an instrument, always in key')),
+   ...mode==='mix'?[]:[el('div',{role:'group',ariaLabel:mode==='fx'?'Effect':'Instrument',className:'which'},...mode==='fx'?pads.map(([label,told])=>tab(fx===told,label,{fx:told})):[...few.map(([id,label])=>tab(who===id,label,{who:id})),more])])
+ }
+ choose()
+ return {chosen,sayings}
+}
+
 const lead=4
 const turnAt=({from,open,ms},gone)=>{const k=ms?between(gone/ms,0,1):1,t=k*k*(3-2*k);return {turned:t,noise:from+(open-from)*t}}
 function projector(typeset,canvas,halo,{words=false,print=()=>false}={}){
@@ -1970,7 +2019,7 @@ function hints(box,hold='a new effect every time'){
   say(list){all=list||usual_;this.open(true)},
   close(){box.classList.remove('on')}}
 }
-function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,hit,grid,layer=0,film,ways,press,tool=()=>({})}){
+function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,hit,grid,layer=0,film,ways,press,surface=window,active=()=>true,level=()=>1,tool=()=>({})}){
  const voice=['koto','guzheng','sitar','kalimba','steelpan'].find(w=>cast.includes(w))||(cast.includes('thump')?'bell':'harp')
  const mine=hand(events,grid),fingers=new Map();let ready_='',act=null,all=null,on=false,rest=0,faded=0,last=-1,before=0,tempo=1,many=null,roll=null,turned=1
  const plain=()=>clock.bpm()/turned,go_=k=>{clock.turn(k);turned=k},even=steadied(go_,plain)
@@ -1982,6 +2031,7 @@ function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,h
  const none=()=>{for(const id of [...fingers.keys()])free(id)},menu=e=>e.preventDefault()
  const middle=()=>{const l=[...fingers.values()];return [l.reduce((a,h)=>a+h.x,0)/l.length,l.reduce((a,h)=>a+h.y,0)/l.length]}
  const moved=e=>{
+  if(!active())return
   const at=spot(e),id=key(e);if(id==='press'&&!e.buttons&&!fingers.get(id)?.late)free(id);const h=fingers.get(id)
   if(h?.tool){h.at=at;if(h.tool.fx&&!h.late)put_(0,[+between(.5+at[0]-h.from[0],0,1).toFixed(3),at[1]]);return}
   if(h){h.at=at;h.x=e.clientX;h.y=e.clientY
@@ -1990,13 +2040,14 @@ function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,h
   if(id==='press'&&!tool().fx&&!tool().who){put_(0,at);clearTimeout(rest);rest=setTimeout(()=>put_(0),900)}
  }
  const down=e=>{
-  if(e.target.closest?.('button,input,a,select'))return;const id=key(e),at=spot(e);free(id);const h={at,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,k:null},mine_=tool();fingers.set(id,h)
+  if(!active()||!all||e.target.closest?.('button,input,a,select'))return;const id=key(e),at=spot(e);free(id);const h={at,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,k:null},mine_=tool();fingers.set(id,h)
   if(mine_.fx||mine_.who){Object.assign(h,{tool:mine_,from:at,since:clock.now()});mine_.fx?grip(h,2,[...at,mine_.fx]):sound(h,true);return}
   if(fingers.size>1){for(const h of fingers.values())grip(h,null);const [x,y]=middle();many={x,y,tempo,axis:null,echo:fingers.size>3};if(many.echo)put_(4,at);return}
   h.timer=setTimeout(()=>hold_(h),210);tapped(at,e.clientY/innerHeight);ways.did('tap')
  },up=e=>{
   const id=key(e),h=fingers.get(id),left=h?.tool?.fx?60/clock.bpm()-(clock.now()-h.since):0;if(left>.03){h.late=true;setTimeout(()=>fingers.get(id)===h&&free(id),1000*left)}else free(id)}
  const scroll=e=>{
+  if(!active())return
   e.preventDefault();if(e.ctrlKey)return;const notch=!/Mac/.test(navigator.platform)&&Math.abs(e.deltaY)>=90&&!e.deltaX,by=e.deltaMode?30:1;clearTimeout(faded);faded=setTimeout(()=>{if(roll?.axis==='x')put_(3);roll=null},700)
   roll??={x:0,y:0,axis:null};roll.x+=e.deltaX*by;roll.y+=e.deltaY*by;if(!roll.axis&&Math.hypot(roll.x,roll.y)>6)roll.axis=Math.abs(roll.x)>Math.abs(roll.y)?'x':'y'
   if(roll.axis==='y')speed_(tempo*Math.exp((notch?-1:1)*.00028*e.deltaY*by));else if(roll.axis)fade_(.5+roll.x*.0011)
@@ -2004,7 +2055,7 @@ function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,h
  function note(at,s,aim,loud,len,x,y,seen=at){
   const bar=barAt(at+.01);if(!bar)return;const tones=[...new Set(bar[5].filter(n=>n[1]>=0&&n[4]>20&&!/^(Bass|Kick)$/.test(instruments[n[0]]?.[1])).map(n=>(Math.round(n[4])%12+12)%12))];if(!tones.length)return
   const near=Array.from({length:44},(_,i)=>50+i).filter(n=>tones.includes(n%12)).sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),n=near[0]===before&&near[1]?near[1]:near[0],one=[+at.toFixed(4),bar[1],'tap',s,bar[4],[[voice,seat,0,loud,n,len,0,x,y,0]]];before=n
-  notes.push(one);all.bar(Object.assign([{who:voice,from:seat,step:0,late:0,loud,note:n,len,say:0,x,y}],{harmony:{key:bar[4]},tap:true}),clock.when(one[0]),s/clock.speed());hit?.({at:seen,c:0,loud,x,y})
+  notes.push(one);all.bar(Object.assign([{who:voice,from:seat,step:0,late:0,loud:loud*level(),note:n,len,say:0,x,y}],{harmony:{key:bar[4]},tap:true}),clock.when(one[0]),s/clock.speed());hit?.({at:seen,c:0,loud,x,y})
  }
  function along(){
   const now=clock.now(),[at,s]=grid(now+.03),h=mine.fingers[0];if(at<=last+.01)return;last=at;if(!h.on||h.speed<.12||h.speed<.75&&Math.round(at/s)%2)return
@@ -2027,7 +2078,7 @@ function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,h
    const reach=now-last_.at>1.2?99:first?12:7;if(Math.abs(note-last_.note)>reach){const l=(strong?chord:ladder).filter(n=>Math.abs(n-last_.note)<=reach);if(l.length)note=near(l,note)}
    h.holds=kind==='h';len=put2(Math.max(1,(then-at)/s)*(h.holds?n<per/2?.7:1.04:1.3));if(h.holds){loud=.85;lean(h,clock.when(Math.max(now,at-.006)))}
   }
-  const [px,py]=page(x,y).map(v=>+v.toFixed(3)),e={who,from:own,step:0,late:0,loud,note,len,say:0,x:px,y:py}
+  const [px,py]=page(x,y).map(v=>+v.toFixed(3)),e={who,from:own,step:0,late:0,loud:loud*level(),note,len,say:0,x:px,y:py}
   all.bar(Object.assign([e],{harmony:{key:harmony().key},tap:true}),clock.when(at),s/clock.speed());hit?.({at,c:0,loud,x:px,y:py})
   h.step=(h.step||0)+1;h.said={at,s,len,e};last_={at,note};h.due=next(h,at+.35*n*s)
  }
@@ -2037,9 +2088,10 @@ function touching({instruments,band,barAt,cast,seat,clock,events,notes=[],page,h
   note(at,s,90-34*high,.85,3,...page(x,y).map(v=>+v.toFixed(3)),Math.max(at,now))
  }
  const beat=setInterval(()=>{const b=band();if(!b)return;const {who}=tool();if(who&&(who!==ready_||b!==all)){ready_=who;b.ready(who==='kit'?cast.concat('hat','conga','snare','kick').filter(w=>instruments[w]?.[4]==='d').map(who=>({who,note:0})):Array.from({length:12},(_,i)=>({who,note:instruments[who][4]==='d'?i%4:instruments[who][2]+3*i})),true)}if(b!==all){all=b;b.ready(Array.from({length:16},(_,i)=>({who:voice,note:48+3*i})),true);
-  act=steer(b,layer,clock.when)}mine.to(clock.now(),act);const c=mine.state.cut;if(on&&c&&c.to==null)ways.did('hold',moves[c.move.main].name,c.move.tints.map(x=>tones[x].name).join(', '));for(const h of [...fingers.values()])if(on&&h.did){const l=h.did.tell();if(l)ways.did('hold',l[0],l[1]||' ')}if(on&&all)for(const h of fingers.values())if(h.tool?.who){const now=clock.now();h.due=next(h,h.said.at+.35*quick(h,grid(now)[2])*h.said.s);if(h.due.at-now<.05)sound(h);else if(now-(h.leant||0)>.05){h.leant=now;lean(h,clock.when(now),.05)}}if(on&&!tool().who&&!tool().fx)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll],['contextmenu',menu],['blur',none]]
- for(const [k,f] of listen)addEventListener(k,f,{passive:false});document.body.style.touchAction='none'
- return {hand:mine,go(){on=true;ways.open(!!clock.turn)},stop(end=t()){on=false;even.stop();none();ways.close();clearInterval(beat);clearTimeout(rest);clearTimeout(faded);for(const k of new Set(events.map(e=>e[1])))events.push([+end.toFixed(3),k]);for(const [k,f] of listen)removeEventListener(k,f);document.body.style.touchAction=''}}
+  act=steer(b,layer,clock.when)}mine.to(clock.now(),act);const c=mine.state.cut;if(on&&c&&c.to==null)ways.did('hold',moves[c.move.main].name,c.move.tints.map(x=>tones[x].name).join(', '));for(const h of [...fingers.values()])if(on&&h.did){const l=h.did.tell();if(l)ways.did('hold',l[0],l[1]||' ')}if(on&&all)for(const h of fingers.values())if(h.tool?.who&&h.said){const now=clock.now();h.due=next(h,h.said.at+.35*quick(h,grid(now)[2])*h.said.s);if(h.due.at-now<.05)sound(h);else if(now-(h.leant||0)>.05){h.leant=now;lean(h,clock.when(now),.05)}}if(on&&!tool().who&&!tool().fx)along()},16),listen=[['pointermove',moved],['pointerdown',down],['pointerup',up],['pointercancel',up],['wheel',scroll],['contextmenu',menu],['blur',none]]
+ const target=k=>k==='blur'||k==='pointerup'||k==='pointercancel'?window:surface
+ for(const [k,f] of listen)target(k).addEventListener(k,f,{passive:false});document.body.style.touchAction='none'
+ return {hand:mine,release:none,go(){on=true;ways.open(!!clock.turn)},stop(end=t()){on=false;even.stop();none();ways.close();clearInterval(beat);clearTimeout(rest);clearTimeout(faded);for(const k of new Set(events.map(e=>e[1])))events.push([+end.toFixed(3),k]);for(const [k,f] of listen)target(k).removeEventListener(k,f);document.body.style.touchAction=''}}
 }
 function tour({tape,show={},hands=[],form=[],gone,length},instruments,from=0){
  const list=[],told=new Set(),end=(gone||length)-.4,add=(at,weight,head,line)=>{line=String(line||'').trim();if(!line||show.cam&&weight!==3||at<from-3||told.has(line))return;told.add(line);list.push({at:Math.max(at,from+.6),weight,head,line:line.length>130?line.slice(0,130).replace(/\s+\S*$/,'')+' …':line})}
@@ -2119,7 +2171,7 @@ function cook(rec,instruments,{seconds=100}={}){
  const {speed:_,...rest}=rec;return {...rest,gone,length:r(gone+outro),bands:rec.bands.map((b,n)=>({...b,bpm:speed[n]})),tape:tape.sort((a,b)=>a[0]-b[0]),show,born:rec.born?.map(([x,v])=>[x<1e6?grow(x):x,v]),hands:[events.sort((a,b)=>a[0]-b[0])],form:sections}
 }
 
-return {creature,ceiling,replay,pressed,presses,overture,tour,cook,touches,hand,hints,touching,gridOf,speedOf,deck,projector,moment,letters,unseal,seal,hands,steady,evenOut}})()
+return {creature,performanceMenu,ceiling,replay,pressed,presses,overture,tour,cook,touches,hand,hints,touching,gridOf,speedOf,deck,projector,moment,letters,unseal,seal,hands,steady,evenOut}})()
 
 const {clean,small,letterAt,tune,named,sheet,loop}=(()=>{
 const beat=60/122,step=beat/4,bar=16*step,minor=[0,3,5,7,10],sum=s=>[...s].reduce((a,c)=>a+c.codePointAt(0),0)
@@ -2587,9 +2639,9 @@ const bar=(()=>{
  const paint=v=>{reveal.move(v/Number($('seek').max));$('seek').style.setProperty('--u',100*v/$('seek').max+'%');const text=clock(v);if(text!==shown){shown=$('at').textContent=text;$('seek').ariaValueText=text+' of '+$('all').textContent}}
  $('vol').oninput=()=>volume(+$('vol').value);$('seek').oninput=()=>{dragged=true;paint(+$('seek').value);near()};$('seek').onchange=()=>{dragged=false;if(film_)jump(+$('seek').value)}
  addEventListener('pointermove',()=>film_&&near());addEventListener('pointerdown',e=>{mouse=e.pointerType!=='touch';if(film_)near()})
- addEventListener('click',e=>{if(film_&&mouse&&!e.composedPath().some(n=>n.id==='bar'||/^(BUTTON|A|INPUT)$/.test(n.nodeName)))toggle()})
+ addEventListener('click',e=>{if(film_&&mouse&&!e.target.closest?.('#hand_,#interaction')&&!e.composedPath().some(n=>n.id==='bar'||/^(BUTTON|A|INPUT)$/.test(n.nodeName)))toggle()})
  addEventListener('keydown',e=>{
-  if(!film_||e.ctrlKey||e.metaKey||e.altKey)return;near();const own=e.target.closest?.('button,input,a'),k=e.key.toLowerCase(),step={arrowleft:-5,arrowright:5}[k],louder={arrowup:.1,arrowdown:-.1}[k],slid=e.target.type==='range'
+  if(e.target.closest?.('select,#hand_')||!film_||e.ctrlKey||e.metaKey||e.altKey)return;near();const own=e.target.closest?.('button,input,a'),k=e.key.toLowerCase(),step={arrowleft:-5,arrowright:5}[k],louder={arrowup:.1,arrowdown:-.1}[k],slid=e.target.type==='range'
   if((k===' '&&!own)||k==='k')toggle();else if(step&&!slid)jump(film_.now()+step);else if(louder&&e.target.id!=='vol')volume((muted?0:level)+louder);else if(k==='m')mute();else if(k==='f'&&document.fullscreenEnabled)full();else return;e.preventDefault()
  })
  return {setVolume:volume,loud:(muted?0:level)**2,open(of){film_=of;page.toggle('hand',!!of.live);still_=dragged=false;shown='';$('seek').max=of.length;$('all').textContent=clock(of.length);$('seek').disabled=!of.seek;face('go','pause','Pause');voice();page.add('play');near()},to(t,has){$('seek').style.setProperty('--b',Math.min(100,100*has/$('seek').max)+'%');if(dragged)return;$('seek').value=t;paint(t)},close(){reveal.close();film_=null;clearTimeout(timer);page.remove('play','near','hand')}}
@@ -2609,7 +2661,8 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
   try{await audio.resume()}finally{removeEventListener('pointerdown',unlock);removeEventListener('keydown',unlock);$('note').textContent=''}
  }
  if(whole_)try{box=await deck(ctx,whole_);while(!whole_.enough)await wait(80)}catch(e){console.error(e);whole_=null}
- const tape=!whole_?replay(ctx,{...rec,tape:o.tape},letter?from:drop):live?replay(ctx,{...rec,tape:[],hands:[]}):null;if(!whole_&&rec.bands.length)await tape.ready();ready=true;if(live)await wait(1500)
+ const interactive=!live&&page.contains('portal')&&here.along&&rec.bands.length&&rec.tape.some(e=>e[2]==='bar')
+ const tape=!whole_?replay(ctx,{...rec,tape:o.tape},letter?from:drop):live||interactive?replay(ctx,{...rec,tape:[],hands:[]}):null;if(!whole_&&rec.bands.length)await tape.ready();ready=true;if(live)await wait(1500)
  const mine_=ctx,wake=()=>{if(paused||waiting)return;if(mine_.state!=='running'){mine_.resume();$('note').textContent='Tap to go on'}else if($('note').textContent==='Tap to go on')$('note').textContent=''},wakes=['pointerdown','keydown','focus'];ctx.onstatechange=wake;for(const k of wakes)addEventListener(k,wake)
  const {rise,begin}=o;let lit=[],seen=old.map(h=>hand(h,grid)),hit=false
  let at0=ctx.currentTime,p0=begin,r=1,turned=1;const even=whole_?evenOut(rec.tape,rec.bands,rec.speed):[];let base;const based=()=>base=speedOf(whole_?steady()?even:rec.speed:[]),speed=[],filmAt=t=>p0+(t-at0)*r,when=p=>at0+(p-p0)/r
@@ -2620,8 +2673,9 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
  const events=[],notes=[],bars=rec.tape.filter(e=>e[2]==='bar'),barAt=t=>bars.findLast(b=>b[0]<=t)||bars[0],played=rec.tape.flatMap(e=>/^(bar|tap)$/.test(e[2])?e[5]:[])
  const mine=live?touching({instruments,band:()=>tape.now(),barAt,cast:[...rec.bands.flatMap(b=>b.cast),...played.map(n=>n[0])],seat:Math.max(0,...played.map(n=>n[1]))+1,events,notes,page:screen.page,hit:screen.hit,grid,layer:whole_?0:old.length,film,ways,
   clock:{now:()=>filmAt(ctx.currentTime),when,speed:()=>r,bpm(){const b=barAt(filmAt(ctx.currentTime));return 240/(rec.bands[b[1]].grid||16)/b[3]*r},...box&&{turn(k){turned=k;pace()}}}}):null
- const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0,until=0;box?.connect(out);if(live&&whole_)tape.first().record(out);else{out.connect(ceiling(ctx,loud,.8,.85));loud.connect(ctx.destination)}const volume=v=>{loud.gain.setTargetAtTime(v,ctx.currentTime,.02);if(!hushed)tape?.volume(v)};loud.gain.value=bar.loud;tape?.volume(bar.loud)
- const seek=t=>{t=hold(t,begin,rec.length-.3);r=base(t)*turned;run(t,ctx.currentTime+.06);shone=whole_.hits.findIndex(h=>h.at>=t);if(shone<0)shone=whole_.hits.length;lit=[];screen=projector(typeset,film,halo,{words:true,print:()=>page.contains("printFit")});seen=old.map(h=>hand(h,grid));hit=t>=drop}
+ const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0,until=0;box?.connect(out);if((live||interactive)&&whole_)tape.first().record(out);else{out.connect(ceiling(ctx,loud,.8,.85));loud.connect(ctx.destination)}const volume=v=>{loud.gain.setTargetAtTime(v,ctx.currentTime,.02);if(!hushed)tape?.volume(v)};loud.gain.value=bar.loud;tape?.volume(bar.loud)
+ let restartHand
+ const seek=t=>{t=hold(t,begin,rec.length-.3);r=base(t)*turned;run(t,ctx.currentTime+.06);shone=whole_.hits.findIndex(h=>h.at>=t);if(shone<0)shone=whole_.hits.length;lit=[];screen=projector(typeset,film,halo,{words:true,print:()=>page.contains("printFit")});seen=old.map(h=>hand(h,grid));hit=t>=drop;restartHand?.()}
  if(whole_)seek(begin);else if(rise)riser(ctx,ctx.currentTime+drop-rise-begin,ctx.currentTime+drop-begin,out)
  const stock=()=>{const has=whole_.done,p=filmAt(ctx.currentTime)-whole_.from;if(has>=whole_.long||p+(waiting?4:.5)<has){if(waiting){waiting=false;$('note').textContent='';if(!paused)ctx.resume()}}else if(!waiting){waiting=true;$('note').textContent='One moment';ctx.suspend()}}
  const feed=()=>{if(whole_){stock();for(const h=whole_.hits;h[shone]?.at<filmAt(ctx.currentTime)+.8;)lights(h[shone++]);return}tape.play(at0-p0,document.hidden?2.5:.8,lights);if(!hushed&&filmAt(ctx.currentTime)>rec.length-2.4){hushed=true;tape.hush(.55)}},timer=setInterval(feed,90);feed()
@@ -2633,9 +2687,23 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
   line++;title.className='off';$('note').textContent=hint;if(hint)setTimeout(()=>$('note').textContent='',9000)
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,film.width,film.height);page.add('show');page.remove('low','wall');if(mine){mine.go();page.add('remix')}
  }
- const stopAlong=!live&&here.along?.({audio,now,barAt,paused:()=>paused||waiting})
+ const stopAlong=!live&&here.along?.({audio,now,barAt,paused:()=>paused||waiting,
+  attach:interactive&&(({surface,tool,active,level,ways})=>{
+   const cast=[...new Set([...rec.bands.flatMap(b=>b.cast||[]),...played.map(n=>n[0])])]
+   const seat=played.reduce((m,n)=>Math.max(m,n[1]+1),1)
+   const clock={now:()=>filmAt(audio.currentTime),when,speed:()=>r,bpm(){const b=barAt(clock.now());return 240/(rec.bands[b[1]].grid||16)/b[3]*r},...box&&{turn(k){turned=k;pace()}}}
+   let hand_
+   restartHand=()=>{
+    hand_?.stop()
+    hand_=touching({instruments,band:()=>whole_?tape.first():tape.now(),barAt,cast,seat,events:[],page:(x,y)=>screen.page(x,y),hit:d=>screen.hit(d),grid,layer:whole_?0:old.length,film,ways,clock,surface,active,level,
+     tool:()=>({...tool(),mark(x,y){const [a,b]=screen.page(x,y);return picture.text[Math.min(picture.H-1,Math.floor(b*picture.H))*picture.W+Math.min(picture.W-1,Math.floor(a*picture.W))]||0}})})
+    hand_.go()
+   }
+   restartHand()
+   return {release:()=>hand_.release(),stop:()=>hand_.stop(),get hand(){return hand_.hand}}
+  })})
  if(!live)reveal.open(rec,picture)
- bar.open({live,length:rec.length-begin,now:()=>now()-begin,pause(on){paused=on;on?ctx.suspend():waiting||ctx.resume();reveal.pause(on)},volume,...whole_&&!live&&{seek:t=>seek(t+begin)}})
+ bar.open({live,length:rec.length-begin,now:()=>now()-begin,pause(on){if(on)stopAlong?.release?.();paused=on;on?ctx.suspend():waiting||ctx.resume();reveal.pause(on)},volume,...whole_&&!live&&{seek:t=>seek(t+begin)}})
  const enough=()=>{if(live&&scene==='film')until||=now()},leave=e=>{if(e.key==='Escape')enough()};$('enough').onclick=enough;if(live)addEventListener('keydown',leave)
  await new Promise(done=>{const frame=()=>{
   pace();const t=now(),left=drop-t;cutPhone(t,drop,rec.length,o.bar,begin);if(t>rec.length&&!until&&!rec.gift&&!rec.signature&&location.search==="?deck")window.dispatchEvent(new Event("glyph-ended"));if(t>rec.length||until)return done()
@@ -2651,7 +2719,7 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
    }else put(picture,{swirl:calm?0:soft(k),noise:.05+.2*k*k,time:t-begin,crop:whole,touch:here.paintLight?.(touches([],t))})
   }else{
    turn('film');if(t>=drop&&!hit){hit=true;if(!page.contains('printFit'))$('flash').animate([{opacity:.3},{opacity:0}],{duration:900,easing:'ease-out'})}
-   for(const h of seen)h.to(t);const movement=touches(mine?[...seen,mine.hand]:seen,t);screen.draw(t,{...moment(rec,pages,things,t),touch:here.paintLight?.(movement)??movement});glow();toured(t)
+   for(const h of seen)h.to(t);const movement=touches(mine?[...seen,mine.hand]:stopAlong?.hand?[...seen,stopAlong.hand]:seen,t);screen.draw(t,{...moment(rec,pages,things,t),touch:here.paintLight?.(movement)??movement});glow();toured(t)
   }
   if(!live)bar.to(hold(t-begin,0,rec.length-begin),whole_?whole_.done+whole_.from-begin:1e9);requestAnimationFrame(frame)
  };frame()});if(stopAlong)stopAlong();bar.close();$('tour').classList.remove('on')
@@ -2698,7 +2766,7 @@ function cutPhone(t,drop,end,beat,begin){
 }
 
 // A separate live voice follows the current chord. It never writes to the record.
-here.along=({audio,now,barAt,paused})=>{
+here.along=({audio,now,barAt,paused,attach})=>{
  const lock=document.createElement('button'),pad=document.createElement('div'),full=$('full')
  lock.id='playAlong';pad.id='touchMusic'
  const paint=document.createElement('button'),tools=document.createElement('div')
@@ -2799,12 +2867,70 @@ here.along=({audio,now,barAt,paused})=>{
  if(portal)window.dispatchEvent(new Event('glyph-ready'))
  paint.onclick=()=>{set(false);choosePaint(!painting);sync()}
  lock.onclick=()=>{choosePaint(false);set(!enabled);sync();if(enabled&& !paused())audio.resume().catch(()=>{})}
- const bus=audio.createGain()
  const mix=document.createElement('label')
  mix.innerHTML='Live notes <input type="range" min="0" max="100" value="70"><output>70%</output>'
  const balance=mix.querySelector('input')
  balance.oninput=()=>{mix.querySelector('output').textContent=balance.value+'%'}
  if(portal)tools.append(mix)
+ if(attach){
+  const dock=document.createElement('section'),cue=document.createElement('p')
+  dock.id='hand_';cue.id='touchCue'
+  tools.prepend(dock);tools.append(cue)
+  let live,tempo=false
+  function guide(){
+   const text=painting?'Drag to paint light without playing notes.':!enabled?'Choose Play along to use the picture.':chosen.mode==='mix'?
+    'Tap for a note. Hold for an effect. Slide sideways to change tone. '+(tempo?'Scroll or use two fingers for tempo and balance.':''):
+    chosen.mode==='fx'?'Hold to apply. Slide sideways to change tone. Release to return.':
+   chosen.who==='kit'?'Play low for kick, high for hats. Hold to repeat.':'Move up for higher notes, right for faster repeats. Hold to keep playing.'
+   cue.textContent=text
+  }
+  const {chosen,sayings}=performanceMenu(dock,instruments,()=>{
+   live?.release();choosePaint(false);set(true);sync()
+  })
+  const ways={open(on){tempo=on;guide()},close(){},did(id,label,detail){
+   if(!label)return
+   const text=[label,detail].filter(Boolean).join(' · ')
+   if(cue.textContent!==text)cue.textContent=text
+   clearTimeout(feedback);feedback=setTimeout(guide,850)
+  }}
+  let feedback,lastChord
+  function harmony(){
+   const current=barAt(now()),key=current[4]||0
+   const tones=[...new Set(current[5].filter(n=>n[4]>20&&instruments[n[0]]?.[4]!=='d').map(n=>(Math.round(n[4])-key+120)%12))]
+   if(tones.length)lastChord={key,tones,sung:tones,root:tones[0]}
+   return lastChord||{key,tones:[0],sung:[0],root:0}
+  }
+  const tool=()=>chosen.mode==='fx'?{fx:chosen.fx}:chosen.mode==='play'?{who:chosen.who,harmony}:{}
+  live=attach({surface:pad,active:()=>enabled&&!paused(),level:()=>+balance.value/100,tool,ways})
+  function sync(){
+   mix.hidden=!enabled||chosen.mode==='fx'
+   lock.textContent=enabled?'Listen only':'Play along'
+   guide()
+  }
+  lock.onclick=()=>{live.release();choosePaint(false);set(!enabled);sync()}
+  paint.onclick=()=>{live.release();set(false);choosePaint(!painting);sync()}
+  pad.onpointerdown=e=>{
+   if(paused())return
+   if(!page.contains('immersive'))menu.click()
+   pad.setPointerCapture(e.pointerId);mark(e)
+  }
+  pad.onpointermove=e=>{if(!paused()&&!calm)pending=e}
+  pad.onclick=e=>e.stopPropagation()
+  menu.textContent='Controls';menu.setAttribute('aria-expanded','false')
+  menu.style.cssText='width:auto;padding:0 16px;letter-spacing:0;font:14px system-ui'
+  if(enabled)menu.click()
+  sync()
+  const stop=()=>{
+   live.stop();clearTimeout(feedback);menu.remove();pad.remove();tools.remove()
+   page.remove('immersive','concert','playingAlong');delete here.paintLight
+   full.onclick=original;full.hidden=hidden
+   removeEventListener('keydown',escape);document.removeEventListener('fullscreenchange',view)
+  }
+  stop.release=live.release
+  Object.defineProperty(stop,'hand',{get:()=>enabled?live.hand:null})
+  return stop
+ }
+ const bus=audio.createGain()
  bus.connect(audio.destination)
  function touch(e){
   if(painting&&!paused()&&e.button<=0)return mark(e)
@@ -3004,7 +3130,7 @@ async function glyphCloud(id){
   start.id='listenStart'
   start.innerHTML='<h2></h2><p></p><label>Volume <input type="range" min="0" max="100" step="2"><output></output></label><button>Start playback</button>'
   start.querySelector('h2').textContent=name||'Glyphh'
-  start.querySelector('p').textContent=document.body.dataset.instrument==='listen'?'Listen to the recording. Open Controls to play along.':'Tap the picture to play a note. Drag up for higher notes, down for lower ones. Move left or right to pan, or play in the center.'
+  start.querySelector('p').textContent=document.body.dataset.instrument==='listen'?'Listen to the recording. Open Controls to play along.':'Tap the picture to play a note. Choose Mix, hold an Effect or play an Instrument. Your changes stay in this session.'
   const slider=start.querySelector('input'),button=start.querySelector('button')
   slider.value=Math.min(30,Math.round(100*Math.sqrt(bar.loud)))
   slider.oninput=()=>{start.querySelector('output').textContent=slider.value+'%'}
