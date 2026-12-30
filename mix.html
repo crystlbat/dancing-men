@@ -540,7 +540,7 @@ function page(cells,slot){
  pages.set(cells,t);if(pages.size>6){const [old,gone]=pages.entries().next().value;gl.deleteTexture(gone);pages.delete(old)}
 }
 const paperOf=cells=>cells.paper?[1,1,1]:[.02,.0235,.039]
-let software=false,flatCanvas,maskAtlas
+let software=false,flatCanvas,flatWater,maskAtlas
 const flatPages=new Map()
 function flatSheet(cells){
  if(flatPages.has(cells))return flatPages.get(cells)
@@ -600,7 +600,25 @@ function flatFrame(cells,w,h,before,t,[x,y,u,v],hits,touch){
   g.fillStyle=color;g.fillRect(px-radius,py-radius,2*radius,2*radius)
  }
  for(const [a,b,age,s] of hits)glow((a/cells.W-x)*w/u,(b/cells.H-y)*h/v,age,s*.35)
- for(const [a,b,age,s] of touch?.trail||[])glow(a*w,b*h,age,s)
+ if(touch?.trail?.length){
+  const copy=flatWater??=document.createElement('canvas')
+  if(copy.width!==w)copy.width=w
+  if(copy.height!==h)copy.height=h
+  copy.getContext('2d').drawImage(c,0,0)
+  const step=Math.max(1,Math.ceil(h/120))
+  for(let row=0;row<h;row+=step){
+   let offset=0
+   for(const [a,b,dx,dy] of touch.trail){
+    const d=(row+step/2)/h-b
+    if(Math.abs(d)<.32)offset+=(dx*Math.cos(a*9)+dy*Math.sin(d*14))*Math.exp(-60*d*d)
+   }
+   const shift=Math.round(h*.024*Math.tanh(offset))
+   if(shift){
+    const width=w-Math.abs(shift),height=Math.min(step,h-row)
+    if(width>0)g.drawImage(copy,Math.max(0,-shift),row,width,height,Math.max(0,shift),row,width,height)
+   }
+  }
+ }
  g.restore()
  return c
 }
@@ -1473,10 +1491,10 @@ function projector(typeset,canvas,halo,{words=false,print=()=>false}={}){
    const e=calm?0:hops[k]??(power[(k-1)%Math.max(1,power.length)]||0),s=calm?0:1,b=things.born?.[k],x=b?between((t-b[0])/b[1],0,1):things.born?0:1;things.pose[k][3]=x*x*(3-2*x);if(!k)continue
    things.pose[k]=[s*(1.6*Math.sin(t/unit*1.57+k*2.1)-(cam[1][0]-.5)*9*k/things.n),-4.5*e,1+.05*e,things.pose[k][3]];things.mid[k][2]=s*.014*Math.sin(t/unit*.785+k*1.7);things.mid[k][3]=.5*e
   }
-  const touch=calm||framed?v.touch:act(t,v,dt),hits=drops.filter(d=>d.heard).sort((a,b)=>b.at-a.at).slice(0,32).map(d=>[d.x*page.W,d.y*page.H,clock-d.at,d.loud])
-  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(typeset(page,canvas.width,canvas.height,{before:v.before,t:v.turned,noise:framed?.25*(v.noise||0):v.noise,time:t,crop,hits,push:calm?0:(framed?.35:1.7)*page.W/576,things,swirl:framed?.15*(v.swirl||0):v.swirl,touch}),0,0)
+  const touch=calm?v.touch:act(t,v,dt),hits=drops.filter(d=>d.heard).sort((a,b)=>b.at-a.at).slice(0,32).map(d=>[d.x*page.W,d.y*page.H,clock-d.at,d.loud])
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(typeset(page,canvas.width,canvas.height,{before:v.before,t:v.turned,noise:v.noise,time:t,crop,hits,push:calm?0:1.7*page.W/576,things,swirl:v.swirl,touch}),0,0)
   soft.filter='blur(3px)';soft.drawImage(canvas,0,0,halo.width,halo.height);g.setTransform(fit,0,0,fit,0,0)
-  if(!page.paper){g.globalCompositeOperation='lighter';g.globalAlpha=framed?.07+.035*beat:.14+.2*beat;g.drawImage(halo,0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=shade;g.fillRect(0,0,W,H)}
+  if(!page.paper){g.globalCompositeOperation='lighter';g.globalAlpha=.14+.2*beat;g.drawImage(halo,0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=shade;g.fillRect(0,0,W,H)}
   title(t,v)
  }
  let hands=null,thought='',waves=[],grief=0
@@ -2068,10 +2086,15 @@ let rate=0
 const fresh=live=>{if(ctx&&!used)return;const old=ctx,make=more=>new (window.AudioContext||webkitAudioContext)({latencyHint:live?'balanced':'playback',...more});ctx=make(rate&&{sampleRate:rate});if(!rate){rate=Math.min(48000,ctx.sampleRate);if(rate!==ctx.sampleRate){ctx.close();ctx=make({sampleRate:rate})}}used=false;if(old)setTimeout(()=>old.close(),1800)}
 if(navigator.audioSession)navigator.audioSession.type='playback'
 const songs=new WeakMap();let made=0
+function playbackScore(letter){
+ if(page.contains('portal'))return {from:0,drop:0,begin:0,rise:0,waves:[],tape:rec.tape}
+ const o=overture(rec,instruments,letter?undefined:0),rise=riseOf(o,letter)
+ return {...o,rise,begin:letter?o.from-.6:o.drop-rise-.2}
+}
 function song(letter){
- if(!songs.has(rec))songs.set(rec,{});const mine=songs.get(rec),k=letter?'open':'plain';if(mine[k])return mine[k]
- const o=overture(rec,instruments,letter?undefined:0),rise=riseOf(o,letter),from=letter?o.from-.6:o.drop-rise-.2;made=0
- return mine[k]=pressed(rec,o.tape,letter?o.from:o.drop,{from,rate,also:(c,start)=>riser(c,start+o.drop-rise,start+o.drop),tell:k=>made=k}).then(s=>{if(!s)made=1;return s},e=>{made=1;console.error(e)})
+ if(!songs.has(rec))songs.set(rec,{});const mine=songs.get(rec),k=page.contains('portal')?'record':letter?'open':'plain';if(mine[k])return mine[k]
+ const o=playbackScore(letter),{rise,begin:from}=o;made=0
+ return mine[k]=pressed(rec,o.tape,letter?o.from:o.drop,{from,rate,also:!rise?undefined:(c,start)=>riser(c,start+o.drop-rise,start+o.drop),tell:k=>made=k}).then(s=>{if(!s)made=1;return s},e=>{made=1;console.error(e)})
 }
 const riseOf=(o,letter)=>letter?Math.min(3.4,o.bar||3.4):3.4
 const count=(k,what)=>$('note').textContent=what+' '+Math.round(100*k)+'%'
@@ -2360,7 +2383,7 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
  shape(picture);line++;title.className='off';fresh(live);used=true
  const audio=ctx,unlock=()=>{if(audio.state!=='running')audio.resume().catch(()=>{})}
  unlock()
- const o=overture(rec,instruments,letter?undefined:0),{from,drop}=o,old=rec.hands||[],grid=gridOf(rec.tape,rec.bands),late=()=>ctx.outputLatency||ctx.baseLatency||0
+ const o=playbackScore(letter),{from,drop}=o,old=rec.hands||[],grid=gridOf(rec.tape,rec.bands),late=()=>ctx.outputLatency||ctx.baseLatency||0
  let screen=projector(typeset,film,halo,{words:true,print:()=>page.contains("printFit")}),ready=false,paused=false,waiting=false;page.add('low','lit');if(!letter){page.remove('wall');animate(1e9,(u,ms)=>{put(picture,{noise:Math.min(.05,ms/20000),time:ms/1000,crop:whole});return !ready&&!calm})}
  let whole_=await song(!!letter),box=null
  if(audio.state!=='running'){
@@ -2371,7 +2394,7 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
  if(whole_)try{box=await deck(ctx,whole_);while(!whole_.enough)await wait(80)}catch(e){console.error(e);whole_=null}
  const tape=!whole_?replay(ctx,{...rec,tape:o.tape},letter?from:drop):live?replay(ctx,{...rec,tape:[],hands:[]}):null;if(!whole_&&rec.bands.length)await tape.ready();ready=true;if(live)await wait(1500)
  const mine_=ctx,wake=()=>{if(paused||waiting)return;if(mine_.state!=='running'){mine_.resume();$('note').textContent='Tap to go on'}else if($('note').textContent==='Tap to go on')$('note').textContent=''},wakes=['pointerdown','keydown','focus'];ctx.onstatechange=wake;for(const k of wakes)addEventListener(k,wake)
- const rise=riseOf(o,letter),begin=letter?from-.6:drop-rise-.2;let lit=[],seen=old.map(h=>hand(h,grid)),hit=false
+ const {rise,begin}=o;let lit=[],seen=old.map(h=>hand(h,grid)),hit=false
  let at0=ctx.currentTime,p0=begin,r=1,turned=1;const even=whole_?evenOut(rec.tape,rec.bands,rec.speed):[];let base;const based=()=>base=speedOf(whole_?steady()?even:rec.speed:[]),speed=[],filmAt=t=>p0+(t-at0)*r,when=p=>at0+(p-p0)/r
  based();if(!live){$('even').hidden=!even.some(e=>e[1]!==1);const told=()=>$('even').ariaPressed=steady();told();$('even').onclick=()=>{try{localStorage.steady=steady()?'off':'on'}catch{}told();based()}}const run=(p,at)=>{at0=at;p0=p;box?.go(at,p-whole_.from,r)},pace=()=>{if(!box)return;const p=filmAt(ctx.currentTime),want=+hold(base(p)*turned,.5,2).toFixed(4);if(want===r)return;const at=ctx.currentTime+.03,p1=filmAt(at);r=want;run(p1,at);if(live){if(speed.length&&p1-speed.at(-1)[0]<.05)speed.at(-1)[1]=r;else speed.push([+p1.toFixed(3),r])}}
  const lines=live?[]:tour(rec,instruments,drop);let wants=true,shows=null;try{wants=localStorage.tour!=='off'}catch{}
@@ -2382,11 +2405,11 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
   clock:{now:()=>filmAt(ctx.currentTime),when,speed:()=>r,bpm(){const b=barAt(filmAt(ctx.currentTime));return 240/(rec.bands[b[1]].grid||16)/b[3]*r},...box&&{turn(k){turned=k;pace()}}}}):null
  const out=ctx.createGain(),loud=ctx.createGain(),lights=d=>{screen.hit(d);lit.push(d)};let hushed=false,shone=0,until=0;box?.connect(out);if(live&&whole_)tape.first().record(out);else{out.connect(ceiling(ctx,loud,.8,.85));loud.connect(ctx.destination)}const volume=v=>{loud.gain.setTargetAtTime(v,ctx.currentTime,.02);if(!hushed)tape?.volume(v)};loud.gain.value=bar.loud;tape?.volume(bar.loud)
  const seek=t=>{t=hold(t,begin,rec.length-.3);r=base(t)*turned;run(t,ctx.currentTime+.06);shone=whole_.hits.findIndex(h=>h.at>=t);if(shone<0)shone=whole_.hits.length;lit=[];screen=projector(typeset,film,halo,{words:true,print:()=>page.contains("printFit")});seen=old.map(h=>hand(h,grid));hit=t>=drop}
- if(whole_)seek(begin);else riser(ctx,ctx.currentTime+drop-rise-begin,ctx.currentTime+drop-begin,out)
+ if(whole_)seek(begin);else if(rise)riser(ctx,ctx.currentTime+drop-rise-begin,ctx.currentTime+drop-begin,out)
  const stock=()=>{const has=whole_.done,p=filmAt(ctx.currentTime)-whole_.from;if(has>=whole_.long||p+(waiting?4:.5)<has){if(waiting){waiting=false;$('note').textContent='';if(!paused)ctx.resume()}}else if(!waiting){waiting=true;$('note').textContent='One moment';ctx.suspend()}}
  const feed=()=>{if(whole_){stock();for(const h=whole_.hits;h[shone]?.at<filmAt(ctx.currentTime)+.8;)lights(h[shone++]);return}tape.play(at0-p0,document.hidden?2.5:.8,lights);if(!hushed&&filmAt(ctx.currentTime)>rec.length-2.4){hushed=true;tape.hush(.55)}},timer=setInterval(feed,90);feed()
  const now=()=>filmAt(ctx.currentTime-late())
- if(letter&&!tricks)setTimeout(()=>say(rec.name).then(()=>wait(3300)).then(()=>say('')),700)
+ if(rise&&letter&&!tricks)setTimeout(()=>say(rec.name).then(()=>wait(3300)).then(()=>say('')),700)
  let scene='';const turn=to=>{
   if(scene===to)return;scene=to
   if(to==='opening'){page.remove('show');page.add('low');if(letter)page.add('wall');return}
@@ -2403,7 +2426,8 @@ async function play({pages,things,picture},{letter,near,live,hint=''}){
    turn('opening');const k=hold(1-left/rise,0,1)
    if(page.contains('printFit')){
     page.remove('wall')
-    put(picture,{crop:[0,0,1,1],time:t,touch:here.paintLight?.(touches([],t))})
+    const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*across,d.y*down,t-d.at,d.loud])
+    put(picture,{crop:[0,0,1,1],time:t,hits,push:calm?0:1.7,touch:here.paintLight?.(touches([],t))})
    }else if(letter){
     const u=hold((t-from)/(drop-rise-from),0,1),names=o.waves.filter(w=>w.at<=t+.05).map(w=>w.name);$('note').textContent=k?'':[...new Set(names)].join(', ')
     const hits=lit.filter(d=>d.at<=t&&t-d.at<1.7).slice(-32).map(d=>[d.x*across,d.y*down,t-d.at,d.loud]);put(u===1?picture:letter(t),{crop:near(soft(u)**1.7),hits,push:calm?0:1.7,swirl:calm?0:soft(k),noise:.2*k*k,time:t,touch:here.paintLight?.(touches([],t))})
