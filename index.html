@@ -130,12 +130,12 @@ body.playingAlong #bar{opacity:1;visibility:visible;translate:-50% 0;z-index:82}
 @media(orientation:portrait) and (max-width:900px){#interaction{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 128px)}body.play.concert #tour{bottom:210px}body.play.concert #note{bottom:198px!important}}
 #touchMenu{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));width:48px;height:42px;z-index:86;border-radius:28px;background:#100d1b99;color:#f4e9ff;letter-spacing:2px;cursor:pointer}
 body.portal.play:not(.hand) #framing{right:76px}
-body.portal.immersive :is(#bar,#interaction,#framing,#note,#tour){display:none!important}
+body.portal.immersive :is(#interaction,#framing,#note,#tour){display:none!important}
 body.portal #stage canvas+canvas{mask-image:none!important;-webkit-mask-image:none!important}
 body.portal.printFit #stage canvas+canvas{width:min(100vw,160dvh);aspect-ratio:8/5;transform:scale(var(--reveal,1));transition:none}
 body.portal.printFit.tall #stage canvas+canvas{width:min(100vw,50.625dvh);aspect-ratio:81/160}
 body.portal #stage canvas:first-child{filter:blur(54px) saturate(.75) brightness(.5)}
-body.portal:not(.immersive) #bar{opacity:1;visibility:visible;translate:-50% 0}
+body.portal.play #bar{opacity:1;visibility:visible;translate:-50% 0}
 #skyKeys{position:fixed;z-index:12;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(7,1fr);width:min(380px,90vw);gap:5px;text-align:center}
 #skyKeys[hidden],body:not(.immersive) #skyKeys{display:none}
 #skyKeys p{grid-column:1/-1;margin:0 0 6px;color:#e3daf9;font:14px system-ui;text-shadow:0 1px 5px black}
@@ -144,6 +144,32 @@ body.portal:not(.immersive) #bar{opacity:1;visibility:visible;translate:-50% 0}
 @media(max-width:780px) and (min-height:620px){#skyKeys{bottom:18dvh}}
 @media(max-height:520px){#skyKeys{display:none}}
 #skyKeys button{min-width:0;width:100%;padding:0;box-sizing:border-box}
+#listenStart{position:fixed;z-index:150;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,90vw);max-height:70dvh;overflow:auto;box-sizing:border-box;padding:26px;background:#12111bf7;border:1px solid #ffffff29;border-radius:20px;box-shadow:0 20px 90px #0009;color:#faf6ff;font:500 15px/1.5 system-ui;text-align:left}
+#listenStart h2{font:600 23px/1.23 system-ui;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}
+#listenStart p{font:400 15px/1.5 system-ui;color:#cdc9dd;margin:12px 0 16px}
+#listenStart label,#interaction label:not([hidden]){display:flex;align-items:center;gap:12px;font:500 14px/1.5 system-ui;color:#edeafa}
+#listenStart input,#interaction input{flex:1;min-width:0;accent-color:#cfbaff;height:40px}
+#listenStart output,#interaction output{width:42px;font-variant-numeric:tabular-nums}
+#listenStart button{width:100%;border-radius:24px;background:#d3beff;color:#171226;font:600 16px/1.4 system-ui;min-height:46px;margin-top:16px;cursor:pointer}
+body.portal #interaction:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;width:min(350px,94vw);background:#100e19ec;padding:10px;border-radius:18px;box-sizing:border-box}
+body.portal #interaction label{width:92%}
+body.portal #skyKeys{bottom:104px}
+body.portal #bar #vol{display:block;min-width:84px}
+body.portal #bar #mute{display:flex}
+body.portal #bar #tell{display:none}
+body.portal #framing{display:none!important}
+@media(max-width:780px){body.portal #skyKeys,body.portal #interaction{bottom:calc(138px + env(safe-area-inset-bottom))}body.portal #skyKeys p{font-size:13px}}
+@media(max-width:780px){
+ body.portal.play:not(.hand) #bar{display:grid;grid-template-columns:48px 1fr 44px minmax(74px,24vw);gap:4px 6px;align-items:center;padding:8px 12px;box-sizing:border-box}
+ body.portal #bar #ribbon,body.portal #bar #even,body.portal #bar #full{display:none!important}
+ body.portal #bar #go{grid-row:2;grid-column:1}
+ body.portal #bar #mute{grid-row:2;grid-column:3}
+ body.portal #bar #vol{grid-row:2;grid-column:4;min-width:0;width:100%}
+ body.portal #bar #seek{grid-row:1;grid-column:2/4;min-width:0;width:100%}
+ body.portal #bar #at{grid-row:1;grid-column:1}
+ body.portal #bar #all{grid-row:1;grid-column:4;text-align:right}
+}
+body.portal:has(#listenStart) #loading{visibility:hidden}
 @font-face{font-family:Newsreader;src:url("./fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"DM Sans";src:url("./fonts/dm-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
 #store{background:#121115;color:#faf8f2;font:16px/1.5 "DM Sans",system-ui,sans-serif;text-align:left;letter-spacing:normal}
@@ -337,7 +363,7 @@ body.embedded #store :is(header,#library,footer){display:none}
 <div id="bar" role="group" aria-label="Player"><button id="go" type="button"></button><span id="at">0:00</span><canvas id="ribbon" aria-hidden="true"></canvas><input id="seek" type="range" min="0" step="0.1" aria-label="Position in the film"><span id="all">0:00</span><button id="mute" type="button"></button><input id="vol" type="range" min="0" max="1" step="0.02" aria-label="Volume"><button id="tell" type="button" title="Tells what is happening">Tour</button><button id="even" type="button" title="Keeps one tempo" hidden>Steady</button><button id="full" type="button"></button></div>
 <p id="mark">Made with Glyphh Engine™</p><div id="ways"></div><button id="enough" type="button">Stop and play</button><div id="tour"><svg viewBox="0 0 13 11" aria-hidden="true"><path fill-rule="evenodd" d="M2 0h2v2H2zm7 0h2v2H9zM4 2h5v1h2v2h2v5h-2V8H2v2H0V5h2V3h2zM3 5v2h2V5zm5 0v2h2V5zM3 9h2v2H3zm5 0h2v2H8z"/></svg><p aria-live="polite"></p></div><p id="note" role="status"></p><div id="flash"></div>
 <script type="module">
-const {ascii,cellW,cellH,drop,font}=(()=>{
+const {ascii,fills,cellW,cellH,drop,font}=(()=>{
 const cellW=9,cellH=12,drop=1,font='bold 16px Menlo, monospace'
 const code='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 const measured='AAAAAAAAAAAAAuAAtAAUAAhAhXgJGJAAAAAAKqritpzzjcbBVxVnsHGmsZyVqfAgkTQepAShfiKkrJxh1grmAsAAMAAAAAAAAsBFrAFrAAtBBsAArFArFBtAAOAftefweASAASASwSVxVAUAAAAAAAAPABzAAAALNMdigAAAAAAAAAAQAApAAIfAiFFiAfIAlplxfyuXuRuRY5AAxAAxActnZglAcbVjAlteWhmFybCGvitWByddhdtyvAOUnhRjuXBGugtSghTwsftIxRsYYopAjRCyBNYAngnexeuGuXsXrhjwaxKcsarOAFAAzAAQAApAAFAAzAAQAB2AAAMbpadoXABPAAAkpklplAAAMAAapbXodPBAUfnAnPAhAAgAakhlmwjkooYaL9LclctstkAkxetyslxB0jpbbrbsJAoQEKshwplwD1wLyiqOrjYrubrJBftjplapvdpLBdHAhncyNWuRvNtiwFwwvwwFwiDiV5VAzAAzAeteGoiARiHThjuNzZh07DzedkCmiRAiRAiRAYtp4f4u5usNsfAfzUtulttfxgIkomp0A0yHyTvTsjwshxsUEfFAomp0A0yHyT0gxkqxljxdhjCmsdWgvOGLxgsYc5cAzAAzAAkAzAzzAzyDyYvYxCxkYkVzVGtGpJor5qwrxfPgncoH+HX0YkEkuQvQ8QA0AAkAYoyBvMdeAltqCvDCtACtACvCgIAFiAAiFAIgCrIAnIAnICqIZvZNANAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAHSFVktyayfkjuRGuhwuIzhobBRJgjUpMCNscGRuwhuzIubohDSEsgu1gfVqgK4XQ3SAyAAjAGOMugwyJwUnwqUGqkqqNseJfIdAN3AAyAdrlHbELyIAqIArIqJNqvSqwSeJjTrAHrAHtAAmeNONvyuqpqeddKOGqkqqNseJfDSDsdsyDyVsVLNGuhwuIzuqbGNLvhuzIubquGLQXvZXcAQTAESHnhOMmjZoXRxLX0RFtABmcLDKtNqsQqZpeMAMrMrXvYEtFJAJoXor2rdWdNDNZyZL8LhOhNANrQtT3VB4CKPLPqkOsBfocAwHIwARtAAwAAoAAoAAoAAoAHwAAwIAtRAvAAAAdQFSinAAA'
@@ -486,7 +512,7 @@ function inksOf(cells){
  return {counts,apply}
 }
 
-return {ascii,cellW,cellH,drop,font}})()
+return {ascii,fills,cellW,cellH,drop,font}})()
 const {columns,rows,tall,blank,written,fromImage,fold,unfold,apart,typeset}=(()=>{
 const columns=576,rows=270,tall=[324,480]
 const looks={
@@ -724,7 +750,152 @@ function fold(about,sheets){
  }
  return out
 }
+function splitASCII(cells,requested=9){
+ if(!Number.isInteger(requested)||requested<1||requested>16)throw RangeError('Choose 1 to 16 layers.')
+ const {W,H,paper,text,rgb}=cells,light=new Float32Array(text.length),marks=[]
+ for(let i=0;i<text.length;i++){
+  if(text[i]===32)continue
+  const k=3*i,y=(.299*rgb[k]+.587*rgb[k+1]+.114*rgb[k+2])/255
+  light[i]=fills[text[i]]*(paper?1-y:y)
+  marks.push(i)
+ }
+ const n=Math.min(requested,Math.max(1,marks.length)),edges=[],tones=[]
+ for(const i of marks){
+  const x=i%W,t=light[i]
+  const jump=Math.max(x?Math.abs(t-light[i-1]):0,x<W-1?Math.abs(t-light[i+1]):0,
+   i>=W?Math.abs(t-light[i-W]):0,i<W*(H-1)?Math.abs(t-light[i+W]):0)
+  if(n>1&&jump>Math.max(.025,.48*t))edges.push(i)
+  else tones.push(i)
+ }
+ if(tones.length<n-1||edges.length<1){tones.length=0;edges.length=0;for(const i of marks)tones.push(i)}
+ tones.sort((a,b)=>light[a]-light[b])
+ const bands=n-Number(edges.length>0)
+ const sheets=[]
+ for(let z=0;z<n;z++){
+  const outline=z===bands
+  const indices=outline?edges:tones.slice(Math.floor(z*tones.length/bands),Math.floor((z+1)*tones.length/bands))
+  sheets.push(indices)
+ }
+ return sheets
+}
+const partitionTag='GLYPH\nPartitions 1\n'
+function gridBytes(input,W,H,decode=false){
+ const out=decode?new Uint8Array(4*W*H):[],source=decode?out:input
+ let pos=0
+ function bits(n,v=0){
+  let result=0
+  for(let i=0;i<n;i++,pos++){
+   const j=pos>>>3
+   if(decode){
+    if(j>=input.length)throw Error('Truncated layer data')
+    result|=((input[j]>>>(pos&7))&1)<<i
+   }else out[j]=(out[j]||0)|(((v>>>i)&1)<<(pos&7))
+  }
+  return result
+ }
+ const N=source.length/4,block=new Uint8Array(128)
+ const predict=i=>{
+  const l=i%W?source[i-1]:0
+  if(i%N<W)return l
+  const u=source[i-W],d=i%W?source[i-W-1]:0
+  return Math.min(Math.max(l,u),Math.max(Math.min(l,u),l+u-d))
+ }
+ for(let start=0;start<source.length;start+=block.length){
+  const size=Math.min(block.length,source.length-start)
+  let k=0
+  if(!decode){
+   let sum=0
+   for(let j=0;j<size;j++){
+    const i=start+j,d=((source[i]-predict(i)+128)&255)-128
+    sum+=block[j]=(d<<1)^(d>>31)
+   }
+   k=Math.min(7,Math.floor(Math.log2(1+sum/size)))
+  }
+  if(decode)k=bits(3);else bits(3,k)
+  for(let j=0;j<size;j++){
+   const i=start+j
+   if(decode){
+    let q=0
+    while(!bits(1))if(++q>(255>>k))throw Error('Invalid layer data')
+    const v=(q<<k)|bits(k)
+    out[i]=(predict(i)+((v>>>1)^-(v&1)))&255
+   }else{
+    bits(block[j]>>>k);bits(1,1);bits(k,block[j])
+   }
+  }
+ }
+ if(decode&&Math.ceil(pos/8)!==input.length)throw Error('Extra layer data')
+ return decode?out:Uint8Array.from(out)
+}
+
+function gridCheck(bytes){
+ let hash=2166136261
+ for(const b of bytes)hash=Math.imul(hash^b,16777619)
+ return hash>>>0
+}
+
+function printGrid(bytes){
+ let text=''
+ for(let i=0;i<bytes.length;i+=4){
+  let n=0,row=''
+  for(let j=0;j<4;j++)n=n*256+(bytes[i+j]||0)
+  for(let j=0;j<5;j++){row=String.fromCharCode(33+n%85)+row;n=Math.floor(n/85)}
+  text+=row.slice(0,Math.min(5,bytes.length-i+1))
+ }
+ return text
+}
+function readGrid(text){
+ if(text.length%5===1||/[^!-u]/.test(text))throw Error('Invalid layer text')
+ const bytes=new Uint8Array(Math.floor(text.length*4/5))
+ for(let i=0,k=0;i<text.length;i+=5){
+  let n=0
+  for(let j=0;j<5;j++)n=n*85+(i+j<text.length?text.charCodeAt(i+j)-33:84)
+  if(n>4294967295)throw Error('Invalid layer bytes')
+  for(let j=0;j<4&&k<bytes.length;j++)bytes[k++]=n>>>(24-8*j)
+ }
+ return bytes
+}
+function foldPartition(about,cells,count=9){
+ const {W,H,text,rgb,paper}=cells,N=W*H,bytes=new Uint8Array(4*N)
+ if(!Number.isInteger(count)||count<1||count>16)throw Error('Expected 1 to 16 layers')
+ bytes.set(text)
+ for(let i=0;i<N;i++){
+  const g=rgb[i*3+1]
+  bytes[N+i]=g;bytes[2*N+i]=rgb[i*3]-g;bytes[3*N+i]=rgb[i*3+2]-g
+ }
+ const packed=gridBytes(bytes,W,H)
+ return partitionTag+JSON.stringify({...about,partition:count,columns:W,rows:H,paper:!!paper,check:gridCheck(bytes)})+'\n'+printGrid(packed)+'\n'
+}
+
+function unfoldPartition(string){
+ const at=string.indexOf('\n',partitionTag.length),about=JSON.parse(string.slice(partitionTag.length,at))
+ const {columns:W,rows:H,paper,partition}=about,N=W*H
+ if(![[columns,rows],tall].some(([w,h])=>w===W&&h===H)||!Number.isInteger(partition)||partition<1||partition>16||string.length-at>3e6)throw Error('Invalid layer dimensions')
+ const bytes=gridBytes(readGrid(string.slice(at+1).replace(/\s/g,'')),W,H,true)
+ if(gridCheck(bytes)!==about.check)throw Error('Damaged layer data')
+ const cells=blank(paper,W,H),all=blank(paper,W,H)
+ for(let i=0;i<N;i++){
+  const c=bytes[i],g=bytes[N+i]
+  if(c<32||c>126)throw Error('Invalid character')
+  cells.text[i]=c
+  cells.rgb.set([(bytes[2*N+i]+g)&255,g,(bytes[3*N+i]+g)&255],3*i)
+  if(c===32)all.rgb.set(cells.rgb.subarray(3*i,3*i+3),3*i)
+ }
+ const groups=splitASCII(cells,partition)
+ const sheets=groups.map((indices,z)=>{
+  const layer=blank(paper,W,H),on=new Uint8Array(N)
+  for(const i of indices){
+   on[i]=255;all.text[i]=layer.text[i]=cells.text[i]
+   const rgb=cells.rgb.subarray(i*3,i*3+3)
+   layer.rgb.set(rgb,i*3);all.rgb.set(rgb,i*3)
+  }
+  return {name:z===groups.length-1?'Detail':'Tone '+(z+1),on,cells:layer,all:{...all,text:all.text.slice(),rgb:all.rgb.slice()}}
+ })
+ return {about,sheets,cells}
+}
 function unfold(string){
+ if(string.startsWith('GLYPH\r\nPartitions'))string=string.replaceAll('\r\n','\n')
+ if(string.startsWith(partitionTag))return unfoldPartition(string)
  const [cover,...pages]=string.replace(/\r\n?/g,'\n').split('\f'),about=JSON.parse(cover.slice(cover.indexOf('{'))),{columns:W,rows:H}=about,paper=!!about.paper,bare=paper?255:0
  if(!cover.startsWith('GLYPH')||![[columns,rows],tall].some(([w,h])=>w===W&&h===H)||!pages.length||pages.length>99)throw Error('it is not a string of '+columns+' by '+rows+' characters from Glyphh')
  let all=blank(paper,W,H)
@@ -743,8 +914,8 @@ function unfold(string){
  })
  return {about,sheets,cells:all}
 }
-function apart({sheets,cells}){
- const {W,H,paper}=cells,n=Math.min(16,Math.max(1,sheets.length-1)),data=new Uint8Array(W*H*4*n),mid=[],share=[]
+function apart({sheets,cells,about}){
+ const {W,H,paper}=cells,n=Math.min(16,Math.max(1,sheets.length-(about?.partition?0:1))),data=new Uint8Array(W*H*4*n),mid=[],share=[]
  const put=(k,i,{text,rgb})=>{const at=(k*W*H+i)*4;data[at]=rgb[i*3];data[at+1]=rgb[i*3+1];data[at+2]=rgb[i*3+2];data[at+3]=text[i]-31}
  for(let k=0;k<n;k++){let x=0,low=0,many=0;for(let i=0;i<W*H;i++)if(!k||sheets[k].on[i]){put(k,i,sheets[k].all);x+=i%W;many++;if(k)low=Math.floor(i/W)}
   mid.push([many?x/many:W/2,k?low:H/2,0,0]);share.push(many/W/H)}
@@ -2421,7 +2592,7 @@ const bar=(()=>{
   if(!film_||e.ctrlKey||e.metaKey||e.altKey)return;near();const own=e.target.closest?.('button,input,a'),k=e.key.toLowerCase(),step={arrowleft:-5,arrowright:5}[k],louder={arrowup:.1,arrowdown:-.1}[k],slid=e.target.type==='range'
   if((k===' '&&!own)||k==='k')toggle();else if(step&&!slid)jump(film_.now()+step);else if(louder&&e.target.id!=='vol')volume((muted?0:level)+louder);else if(k==='m')mute();else if(k==='f'&&document.fullscreenEnabled)full();else return;e.preventDefault()
  })
- return {loud:(muted?0:level)**2,open(of){film_=of;page.toggle('hand',!!of.live);still_=dragged=false;shown='';$('seek').max=of.length;$('all').textContent=clock(of.length);$('seek').disabled=!of.seek;face('go','pause','Pause');voice();page.add('play');near()},to(t,has){$('seek').style.setProperty('--b',Math.min(100,100*has/$('seek').max)+'%');if(dragged)return;$('seek').value=t;paint(t)},close(){reveal.close();film_=null;clearTimeout(timer);page.remove('play','near','hand')}}
+ return {setVolume:volume,loud:(muted?0:level)**2,open(of){film_=of;page.toggle('hand',!!of.live);still_=dragged=false;shown='';$('seek').max=of.length;$('all').textContent=clock(of.length);$('seek').disabled=!of.seek;face('go','pause','Pause');voice();page.add('play');near()},to(t,has){$('seek').style.setProperty('--b',Math.min(100,100*has/$('seek').max)+'%');if(dragged)return;$('seek').value=t;paint(t)},close(){reveal.close();film_=null;clearTimeout(timer);page.remove('play','near','hand')}}
 })()
 const talk=async(line,ms)=>{page.remove('show');page.add('low');await say(line,ms)}
 const ways=hints($('ways'))
@@ -2542,7 +2713,7 @@ here.along=({audio,now,barAt,paused})=>{
   framingMode=1;labelMode()
   document.body.append(menu)
   page.add('immersive')
-  menu.onclick=()=>{menu.ariaExpanded=String(!page.toggle('immersive'))}
+  menu.onclick=()=>{const open=!page.toggle('immersive');menu.ariaExpanded=String(open);menu.textContent=open?'Done':'Controls'}
  }
  function choosePaint(on){
   painting=on
@@ -2629,6 +2800,11 @@ here.along=({audio,now,barAt,paused})=>{
  paint.onclick=()=>{set(false);choosePaint(!painting);sync()}
  lock.onclick=()=>{choosePaint(false);set(!enabled);sync();if(enabled&& !paused())audio.resume().catch(()=>{})}
  const bus=audio.createGain()
+ const mix=document.createElement('label')
+ mix.innerHTML='Live notes <input type="range" min="0" max="100" value="70"><output>70%</output>'
+ const balance=mix.querySelector('input')
+ balance.oninput=()=>{mix.querySelector('output').textContent=balance.value+'%'}
+ if(portal)tools.append(mix)
  bus.connect(audio.destination)
  function touch(e){
   if(painting&&!paused()&&e.button<=0)return mark(e)
@@ -2672,7 +2848,7 @@ here.along=({audio,now,barAt,paused})=>{
   keys.id='skyKeys'
   keys.setAttribute('aria-label','Play along')
   const cue=document.createElement('p')
-  cue.textContent='Tap the artwork or play the keys'
+  cue.textContent='Drag up or down for pitch · Left or right to pan'
   keys.append(cue)
   for(let i=0;i<7;i++){
    const key=document.createElement('button')
@@ -2695,7 +2871,8 @@ here.along=({audio,now,barAt,paused})=>{
  pad.onclick=e=>e.stopPropagation()
  let previous=-1
  const sync=()=>{
-  const level=enabled?bar.loud:0
+  const level=enabled?bar.loud*(portal?+balance.value/100:1):0
+  mix.hidden=!enabled
   if(level!==previous){bus.gain.setTargetAtTime(level,audio.currentTime,.012);previous=level}
   lock.disabled=paint.disabled=paused()
   if(keys)keys.hidden=!enabled||paused()
@@ -2822,6 +2999,26 @@ async function glyphCloud(id){
   }finally{sheet.remove();glass.remove()}
  }
  here.opened=(_,cut)=>readThrough(cut.body)
+ function startListening(name){
+  const start=document.createElement('div')
+  start.id='listenStart'
+  start.innerHTML='<h2></h2><p></p><label>Volume <input type="range" min="0" max="100" step="2"><output></output></label><button>Start playback</button>'
+  start.querySelector('h2').textContent=name||'Glyphh'
+  start.querySelector('p').textContent=document.body.dataset.instrument==='listen'?'Listen to the recording. Open Controls to play along.':'Tap the picture to play a note. Drag up for higher notes, down for lower ones. Move left or right to pan, or play in the center.'
+  const slider=start.querySelector('input'),button=start.querySelector('button')
+  slider.value=Math.min(30,Math.round(100*Math.sqrt(bar.loud)))
+  slider.oninput=()=>{start.querySelector('output').textContent=slider.value+'%'}
+  slider.oninput()
+  document.body.append(start)
+  window.dispatchEvent(new Event('glyph-ready'))
+  slider.focus()
+  return new Promise(resolve=>{
+   button.onclick=()=>{
+    bar.setVolume(+slider.value/100)
+    ctx.resume().then(()=>{start.remove();resolve()},()=>{button.textContent='Tap to retry'})
+   }
+  })
+ }
  async function spin(i,asText=false,scanned){
   if(busy)return
   choose(i);busy=true
@@ -2841,6 +3038,7 @@ async function glyphCloud(id){
    taken=true;leave();back.href='./?record='+i;page.add('gone')
    const stage=await ready(true),letter=wall(cut,stage,o.waves,o.bar||2)
    leaf.eye=letter.eye;open_(letter(-1e9))
+   if(page.contains('portal'))await startListening(rec.name)
    await Promise.all([warm(),asText&&readThrough(cut.body)]);await perform(stage,letter)
   }catch(error){
    console.error(error);busy=taken=false

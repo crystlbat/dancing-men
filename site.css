@@ -290,3 +290,38 @@ body.portalPage #openMenu{display:none}
  #experience:has(.giftPaper[aria-disabled=false]):has(#digits:valid) figure{order:-1;width:min(74%,300px);margin:0 auto}
  #experience:has(#digits:valid) .invitation>p:first-of-type,#experience:has(#digits:valid) h1{display:none}
 }
+
+/* The preview always shows the physical film, even for borderless printer files. */
+body.portalPage #studioPrint{max-width:1110px;margin:clamp(20px,4vh,48px) auto;gap:clamp(26px,5vw,80px);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+body.portalPage #studioPrint .proof{background:none;padding:0;display:grid;place-items:center;width:100%;max-width:none}
+body.portalPage #studioPrint .paper{padding:0;transform:none;width:min(100%,42vh);aspect-ratio:54/86;overflow:hidden;border-radius:4px}
+body.portalPage #studioPrint .paper.landscape{width:100%;aspect-ratio:86/54}
+#studioPrint>div{min-width:0;max-width:100%}
+body.portalPage #studioPrint h1{font-size:clamp(40px,4vw,64px);margin:12px 0 4px}
+body.portalPage #studioPrint p{font:400 16px/1.5 DM,system-ui;margin:0 0 18px;color:var(--muted)}
+body.portalPage #studioPrint label,body.portalPage #box label{display:block;min-height:0;font:550 14px/1.45 DM,system-ui;letter-spacing:0;margin:0 0 5px;color:#d6d2e3}
+body.portalPage #studioPrint select{width:100%;max-width:none;min-height:44px;padding:10px 12px;margin:0 0 13px;text-overflow:ellipsis;font:450 16px/1.4 DM,system-ui}
+body.portalPage #studioPrint #printHint,body.portalPage #box p,body.portalPage #photoHelp,body.portalPage #status{font:400 14px/1.5 DM,system-ui;letter-spacing:0;color:var(--muted)}
+body.portalPage #studioPrint #printHint{margin:0 0 6px}
+body.portalPage #studioPrint :is(#jpeg,#tryPrint){min-height:46px;vertical-align:middle}
+body.portalPage :is(#studioPrint,#box,.mast) :focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+@media(max-width:780px){
+ body.portalPage #studioPrint{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+ body.portalPage #studioPrint .paper{width:min(48vw,23svh)}
+ body.portalPage #studioPrint .paper.landscape{width:min(80vw,45svh)}
+ body.portalPage #studioPrint h1{font-size:36px;margin:6px 0}
+ body.portalPage #studioPrint p{margin-bottom:12px;font-size:15px}
+}
+body.portalPage #studioPrint label{padding:0;line-height:20px}
+body.portalPage #studioPrint select{margin-bottom:12px;appearance:none;background:#181823 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%23cbb9ff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 15px center;padding-right:40px}
+@media(max-width:780px){
+ body.portalPage header.mast.expanded a[data-page]{min-height:44px;line-height:1.4;letter-spacing:0}
+ body.portalPage #studioPrint .paper{width:min(42vw,19svh)}
+ body.portalPage #studioPrint .kicker{display:none}
+ body.portalPage #studioPrint{gap:12px}
+}
+body.portalPage #liveMix{top:max(14px,env(safe-area-inset-top));left:16px;right:auto;bottom:auto;min-height:42px;box-sizing:border-box}
+@media(max-width:780px){
+ body.portalPage:has(#player:not([hidden])) #back{top:max(14px,env(safe-area-inset-top));left:12px;min-height:42px}
+ body.portalPage #liveMix{left:12px;top:max(66px,calc(env(safe-area-inset-top) + 52px));font-size:14px}
+}

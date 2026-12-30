@@ -45,15 +45,16 @@ body{padding-top:62px}#back{left:auto;right:max(16px,env(safe-area-inset-right))
 #opening{position:fixed;top:45%;left:50%;transform:translateX(-50%);z-index:10;pointer-events:none;padding:12px;color:#eee;background:#10101acc;border-radius:12px}</style>
 <link rel="stylesheet" href="/dancing-men/site.css">
 <body class="portalPage" data-pages>
-<header class="mast"><a class="wordmark" href="/dancing-men/home.html">Glyph</a><button id="openMenu" aria-expanded="false">Menu</button><a data-page="experience" href="/dancing-men/experience.html">Experience Glyph</a><a data-page="library" href="/dancing-men/library.html">Library</a><a data-page="photos" href="/dancing-men/photos.html">Prints</a><a data-page="mix" href="/dancing-men/mix.html">Mixer</a><a data-page="about" href="/dancing-men/about.html">About</a><span id="identity" hidden></span><button id="sign">Sign in</button></header>
+<header class="mast"><a class="wordmark" href="/dancing-men/home.html">Glyphh</a><button id="openMenu" aria-expanded="false">Menu</button><a data-page="experience" href="/dancing-men/experience.html">Experience Glyphh</a><a data-page="library" href="/dancing-men/library.html">Library</a><a data-page="photos" href="/dancing-men/photos.html">Prints</a><a data-page="mix" href="/dancing-men/mix.html">Mixer</a><a data-page="about" href="/dancing-men/about.html">About</a><span id="identity" hidden></span><button id="sign">Sign in</button></header>
 <script>const menuButton=document.getElementById('openMenu')
 menuButton.onclick=()=>menuButton.setAttribute('aria-expanded',String(menuButton.closest('header').classList.toggle('expanded')))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuButton.ariaExpanded==='true')menuButton.click()})
 </script>
 <section id="studioPrint" class="feature" hidden>
 <div class="proof"><div class="paper" id="paper"><img id="preview" alt="Instax Mini preview"></div></div>
-<div><small class="kicker">Print studio　/　Instax Mini</small><h1>Hold a Glyph.</h1><p>Choose full image for your printer. Use the white frame for sharing on screen.</p>
+<div><small class="kicker">Print studio　/　Instax Mini</small><h1>Hold a Glyphh.</h1><p>Preview your print on Instax Mini film.</p>
 <label for="printPick">Performance</label><select id="printPick"></select>
+<label for="orientation">Orientation</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
 <label for="edge">Number placement</label><select id="edge"><option value="-clean">Art only</option><option value="">Bottom edge</option><option value="-side">Right edge</option></select>
 <label for="finish">JPEG format</label><select id="finish"><option value="bare">Full image · Instax printer</option><option value="frame">White film frame · digital keepsake</option></select>
 <p id="printHint" role="status"></p><a class="main" id="jpeg" download>Save JPEG</a><button class="soft" id="tryPrint">Play</button>
@@ -61,39 +62,39 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuButton.ariaExpa
 <section id="home" hidden>
  <img src="/dancing-men/solar/system.gif" alt="Planets made of letters and punctuation">
  <h1>A drawing you can hear.</h1>
- <a href="/dancing-men/experience.html"><span>Experience Glyph<small>I have a photo or a code</small></span>↗</a>
+ <a href="/dancing-men/experience.html"><span>Experience Glyphh<small>I have a photo or a code</small></span>↗</a>
  <a href="/dancing-men/library.html"><span>Play Glyphs<small>Browse the collection and play along</small></span>↗</a>
- <a href="/dancing-men/about.html">The story of Glyph →</a>
+ <a href="/dancing-men/about.html">The story of Glyphh →</a>
 </section>
 <section class="feature" id="story" hidden>
  <img src="/dancing-men/solar/system.gif" alt="The Solar System drawn in moving characters">
  <div><small class="kicker">An instrument by GLYPHS</small>
  <h1>I draw the music.</h1>
  <p>It started with two words. <em>Roses Valley.</em> I imagined a painter who couldn’t see the valley and someone who offered to be their eyes. How would they know they were imagining the same place?</p>
- <p>That question became Glyph. In Studio, I describe a scene. The canvas draws it in letters and punctuation. I watch it take shape and play it with my hands. A single string of text keeps the drawing, the music and the timing of my touch together.</p>
+ <p>That question became Glyphh. In Studio, I describe a scene. The canvas draws it in letters and punctuation. I watch it take shape and play it with my hands. A single string of text keeps the drawing, the music and the timing of my touch together.</p>
  <p>Now it’s your turn. Touch a planet. You’ll hear a note and see the letters move. The next note is yours.</p>
  <a class="main" id="aboutPlay" href="/dancing-men/library.html">Play Solar System</a><a class="soft" href="https://www.youtube.com/@playedbyGLYPHH">YouTube ↗</a></div>
 </section>
 <main id="experience" hidden>
  <div class="invitation">
-  <small class="kicker">Experience Glyph</small>
+  <small class="kicker">Experience Glyphh</small>
   <h1>What does a picture sound like?</h1>
   <p>Someone gave you a print or a five-digit code? Bring it here. When the picture starts to move, touch it to play a note.</p>
   <form id="findPrint">
    <label for="digits">Your five-digit code</label>
-   <div class="entry"><input id="digits" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="· · · · ·" required autocomplete="off"><button class="main" type="submit">Play Glyph ↗</button></div>
+   <div class="entry"><input id="digits" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="· · · · ·" required autocomplete="off"><button class="main" type="submit">Play Glyphh ↗</button></div>
    <output id="match" role="status"></output>
   </form>
   <label class="photoEntry"><input id="giftPhoto" type="file" accept="image/*"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>Choose a photo</label>
-  <p id="photoHelp">Open a saved Glyph image or a photo of your print. Your image stays on this device.</p>
+  <p id="photoHelp">Open a saved Glyphh image or a photo of your print. Your image stays on this device.</p>
   <p class="sample">No code? <button id="trySky">Try Solar System →</button></p>
  </div>
  <figure><div class="giftPaper"><img id="giftArt" src="/dancing-men/solar/instax-clean.jpg" alt="Solar System drawn in tiny characters"><figcaption><span>Solar System</span><b></b></figcaption></div></figure>
 </main>
 <div id="collection">
-<section class="cover"><img id="motion" alt=""><button id="motionToggle" aria-label="Pause artwork">Ⅱ</button><div><small>Featured performance　·　5 min</small><h1>Solar System</h1><p>Play to listen, or choose Play Glyph to add your own notes by touching the artwork.</p><a class="listen" href="/dancing-men/score.html#940aa7e7ab2b93c3c8f4">▶　Play along</a><a id="remix" href="/dancing-men/mix.html?remix=solar">Remix</a></div></section>
+<section class="cover"><img id="motion" alt=""><button id="motionToggle" aria-label="Pause artwork">Ⅱ</button><div><small>Featured performance　·　5 min</small><h1>Solar System</h1><p>Play to listen, or choose Play Glyphh to add your own notes by touching the artwork.</p><a class="listen" href="/dancing-men/score.html#940aa7e7ab2b93c3c8f4">▶　Play along</a><a id="remix" href="/dancing-men/mix.html?remix=solar">Remix</a></div></section>
 <section class="heading"><h2>Library</h2><button id="filterLive" aria-pressed="false" hidden>Interactive only</button>
-<div class="tools"><button class="main" id="claim">Claim a 12-digit stamp</button><label>＋ Open Glyph file<input type="file" accept=".txt,text/plain" id="add"></label></div></section>
+<div class="tools"><button class="main" id="claim">Claim a 12-digit stamp</button><label>＋ Open Glyphh file<input type="file" accept=".txt,text/plain" id="add"></label></div></section>
 <nav><button>New</button><button>Owned</button><button>My mixes</button><button>Published</button></nav>
 <p id="status" role="status"></p><main id="list"></main></div>
 <dialog id="box"><form method="dialog"><button>Close</button></form><section id="inside"></section><p role="status" id="message"></p></dialog>
@@ -101,5 +102,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuButton.ariaExpa
 <canvas width="960" height="600" id="scene"></canvas>
 <div id="transport"><h2 id="now"></h2><button id="prev" aria-label="Previous performance">‹</button><button id="next" aria-label="Next performance">›</button>
 <audio id="sound" controls controlslist="nodownload" preload="none"></audio><div class="saves" id="downloads"></div><p id="issue" role="status"></p></div></section>
-<div id="opening" role="status" hidden>Opening the score…</div><a hidden id="liveMix" href="/dancing-men/mix.html">Remix this Glyph ↗</a><iframe hidden id="player"  title="Performance" allow="autoplay; fullscreen"></iframe><button hidden id="back">← Back to library</button>
+<div id="opening" role="status" hidden>Opening the score…</div><a hidden id="liveMix" href="/dancing-men/mix.html">Remix this Glyphh ↗</a><iframe hidden id="player"  title="Performance" allow="autoplay; fullscreen"></iframe><button hidden id="back">← Back to library</button>
 <script src="reader/zxing.js"></script><script src="reader/cloud.js"></script><script type="module" src="library.js"></script></html>
